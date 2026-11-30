@@ -1379,7 +1379,7 @@ function fpgWizard(o){
   Object.keys(EXW).forEach(n => { AYUDA[n] = PLA[EXW[n].p] || ''; });
   const gExtra = g => (o.extras || []).filter(x => g === 'asesor' ? x.p !== 'D' : x.g === g).map(x => x.n);
   const FORMAS = (GRUPOS[o.grupo || 'tr'] || GRUPOS.tr).concat(gExtra(o.grupo || 'tr')).filter(f => permitidas.indexOf(f) >= 0).filter((f, i, A) => !o.forma || A.indexOf(o.forma) < 0 || f === o.forma);   // fpt1: forma elegida desde el botón
-  const FPG_APAGADAS = {'Préstamo empleado': 1, 'Descuento inventario': 1};   // fpg18: se ven transparentes, aún no se usan
+  const FPG_APAGADAS = {'Préstamo empleado': 1};   /* fdi1 30-nov: Descuento inventario activo */   // fpg18: se ven transparentes, aún no se usan
   const solo = FORMAS.length === 1;
   const NCM = solo && FORMAS[0] === 'Nota de crédito';   // fnc1: la NC pide primero la factura devuelta y al final la nueva
   const CUENTAS = o.cuentas && o.cuentas.length ? o.cuentas : BANCOS;   // fpg8: cuentas de la empresa (Diego las define)
@@ -1584,7 +1584,7 @@ function fpgWizard(o){
 const FPT_F = [['Deuna', 'd!', '#00a19a', 'QR, con comprobante', 'tr'], ['Tipti', 'Tipti', '#7cb518', 'Con n.º de pedido', 'tr'], ['Transferencias', '🏦', '#006B9E', 'A cuenta de Tefes', 'tr'],
   ['Nota de crédito', 'NC', '#6d28d9', 'Devolución anterior', 'ot'], ['Otra', '✎', '#475569', 'Shopping, MobiSol…', 'tr'], ['Préstamo empleado', '$', '#b45309', 'Compra de empleado', 'ot'],
   ['Descuento inventario', '▤', '#9f1239', 'Faltante de inventario', 'ot']];
-const FPT_APAGADAS = {'Préstamo empleado': 1, 'Descuento inventario': 1};
+const FPT_APAGADAS = {'Préstamo empleado': 1};   /* fdi1 */
 const FPT_CORTO = {'Transferencias': 'Transferencia', 'Nota de crédito': 'NC', 'Préstamo empleado': 'Préstamo', 'Descuento inventario': 'Descuento'};
 function fptNueva(forma, grupo){
   fpgWizard({api: d => api('apiFPGRegistrar', d), subirFoto: async (f, n) => (await api('apiSubirFoto', await reducirFoto(f, 'Pago ' + n.replace(/\D/g, '')), n)), subirOk: r => (r && r.url) || r,
