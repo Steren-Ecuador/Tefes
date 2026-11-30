@@ -2483,6 +2483,7 @@ function pintarMapa(todas){
 /* ---------- Flash de Ventas: venta del día y del mes contra presupuesto, desde el ERP (igual que el panel admin, Diego 2026-10-25) ---------- */
 /* ---------- gt1: garantías extendidas (igual que el admin; aquí llegan por apiGarantiasPanel, GarantiasTienda.gs) ---------- */
 function stockBtn(u){ /* stk1 */ return u ? '<a class="stock-btn" href="' + esc(u) + '" target="_blank" rel="noopener"><span class="sb-ico">🔍</span><span><b>Consultar stock</b><small>Escanea o escribe un código y mira cuánto hay en cada tienda</small></span><span class="sb-fl">›</span></a>' : ''; }
+/* ge1 */ (function(){ const x = document.createElement('style'); x.textContent = '.ef{display:inline-block;min-width:44px;text-align:center;font-weight:700;padding:1px 7px;border-radius:9px}.ef.g{background:#e3f4e8;color:#1d6b35}.ef.y{background:#fff1cc;color:#7a5200}.ef.r{background:#fdecec;color:#a12020}.ef-p{display:block;opacity:.7;font-size:12px;font-weight:400}'; document.head.appendChild(x); })();
 function renderGar(){
   const el = $('#garBody'); if (!el) return;
   if (st.gar === undefined) { el.innerHTML = '<div class="skeleton">Cargando garantías…</div>'; return; }
@@ -2501,8 +2502,16 @@ function renderGar(){
     const t = T[x.tienda] = T[x.tienda] || {tienda: x.tienda, orden: x.orden, a: {q: 0, usd: 0}, p: {q: 0, usd: 0}, as: {}};
     const k = m === mA ? 'a' : 'p'; t[k].q += x.q; t[k].usd += x.usd;
     const a = t.as[x.asesor] = t.as[x.asesor] || {asesor: x.asesor, a: {q: 0, usd: 0}, p: {q: 0, usd: 0}}; a[k].q += x.q; a[k].usd += x.usd; });
-  const L = Object.values(T).sort((a, b) => b.a.usd - a.a.usd);
+  /* ge1: % efectividad = garantías POS ÷ piezas oportunidad Tableau del mismo mes */
+  const OP = {}; let opH = ''; (G.op || []).forEach(r => { const m = String(r[0]).slice(0, 7), k = m === mA ? 'a' : m === mP ? 'p' : ''; if (!k) return;
+    (OP[r[2]] = OP[r[2]] || {})[k] = +r[3] || 0; if (k === 'a' && String(r[1]) > opH) opH = String(r[1]); });
+  const hayOp = Object.keys(OP).length > 0;
+  Object.values(T).forEach(t => { const o = OP[t.tienda] || {}; ['a', 'p'].forEach(k => { t[k].pz = o[k] || 0; t[k].ef = t[k].pz ? t[k].q / t[k].pz : null; }); });
+  const L = Object.values(T).sort((a, b) => hayOp ? (b.a.ef ?? -1) - (a.a.ef ?? -1) || b.a.usd - a.a.usd : b.a.usd - a.a.usd);
+  const efC = v => v == null ? '<span class="zero">–</span>' : `<span class="ef ${v >= .3 ? 'g' : v >= .2 ? 'y' : 'r'}">${Math.round(v * 100)}%</span>`;
+  const efCel = t => `${efC(t.a.ef)}${mP && t.p.ef != null ? `<span class="ef-p">${esc(nomMes(mP).slice(0, 3))} ${Math.round(t.p.ef * 100)}%</span>` : ''}`;
   const tot = L.reduce((s, t) => ({a: {q: s.a.q + t.a.q, usd: s.a.usd + t.a.usd}, p: {q: s.p.q + t.p.q, usd: s.p.usd + t.p.usd}}), {a: {q: 0, usd: 0}, p: {q: 0, usd: 0}});
+  ['a', 'p'].forEach(k => { tot[k].pz = L.reduce((s, t) => s + (t[k].pz || 0), 0); tot[k].ef = tot[k].pz ? L.reduce((s, t) => s + (t[k].pz ? t[k].q : 0), 0) / tot[k].pz : null; });   /* ge1 */
   const cel = v => v.q || v.usd ? `<span class="q">${v.q}</span><span class="u">${usd.format(v.usd)}</span>` : '<span class="zero">–</span>';
   const proy = v => v.usd * fac;
   const flecha = (v, ant) => { if (!mP || !ant.usd) return ''; return proy(v) >= ant.usd ? ` <span class="gar-up" title="Va por encima de ${esc(nomMes(mP))}">▲</span>` : ` <span class="gar-dn" title="Va por debajo de ${esc(nomMes(mP))}">▼</span>`; };
@@ -2510,18 +2519,19 @@ function renderGar(){
   const abierta = st.garT || '';
   const filas = L.map(t => {
     const as = Object.values(t.as).filter(a => a.a.q || a.p.q).sort((x, y) => y.a.usd - x.a.usd || y.p.usd - x.p.usd);
-    return `<tr class="click" data-gt="${esc(t.tienda)}"><td class="store">${esc(t.tienda)}</td>${mP ? `<td class="num">${cel(t.p)}</td>` : ''}<td class="num">${cel(t.a)}</td>${completo ? '' : `<td class="num hide-sm">${usd0.format(proy(t.a))}${flecha(t.a, t.p)}</td>`}</tr>` +
-      (abierta === t.tienda ? as.map(a => `<tr class="as"><td>${esc(a.asesor)}</td>${mP ? `<td class="num">${cel(a.p)}</td>` : ''}<td class="num">${cel(a.a)}</td>${completo ? '' : '<td class="hide-sm"></td>'}</tr>`).join('') : '');
+    return `<tr class="click" data-gt="${esc(t.tienda)}"><td class="store">${esc(t.tienda)}</td>${mP ? `<td class="num">${cel(t.p)}</td>` : ''}<td class="num">${cel(t.a)}</td>${hayOp ? `<td class="num" title="${t.a.pz ? t.a.q + ' garantías de ' + t.a.pz + ' piezas Steren de 700 pesos MX o más' : 'Sin piezas de Tableau'}">${efCel(t)}</td>` : ''}${completo ? '' : `<td class="num hide-sm">${usd0.format(proy(t.a))}${flecha(t.a, t.p)}</td>`}</tr>` +
+      (abierta === t.tienda ? as.map(a => `<tr class="as"><td>${esc(a.asesor)}</td>${mP ? `<td class="num">${cel(a.p)}</td>` : ''}<td class="num">${cel(a.a)}</td>${hayOp ? '<td></td>' : ''}${completo ? '' : '<td class="hide-sm"></td>'}</tr>`).join('') : '');
   }).join('');
-  el.innerHTML = `<div class="sec-h"><h2>Garantías extendidas</h2><span class="hint">${tomTxt ? `Datos tomados del POS Steren el ${esc(tomTxt)} · ventas hasta el ${fd(hasta)}` : 'Cantidad y dólares por tienda, del POS Steren'}. Toca una tienda para ver sus asesores.</span></div>
+  el.innerHTML = `<div class="sec-h"><h2>Garantías extendidas</h2><span class="hint">${tomTxt ? `Datos tomados del POS Steren el ${esc(tomTxt)} · ventas hasta el ${fd(hasta)}` : 'Cantidad y dólares por tienda, del POS Steren'}. Toca una tienda para ver sus asesores.${hayOp ? ` % efectividad = garantías del POS ÷ piezas Steren de 700 pesos MX o más (Tableau${opH ? ' al ' + fd(opH) : ''}); 🟢 30% o más, 🟡 20 a 29%, 🔴 menos de 20%.` : ''}</span></div>
     <div class="kpis">
       <div class="kpi acc"><b>${tot.a.q}</b><span>garantías en ${esc(nomMes(mA))}${completo ? '' : ' (al ' + fd(hasta) + ')'}</span></div>
       <div class="kpi"><b>${usd.format(tot.a.usd)}</b><span>vendidos</span></div>
+      ${tot.a.ef != null ? `<div class="kpi"><b>${Math.round(tot.a.ef * 100)}%</b><span>efectividad</span></div>` : ''}
       ${completo ? '' : `<div class="kpi"><b>${usd0.format(proy(tot.a))}</b><span>proyección del mes</span></div>`}
       ${mP ? `<div class="kpi"><b>${tot.p.q} · ${usd0.format(tot.p.usd)}</b><span>${esc(nomMes(mP))} completo</span></div>` : ''}
     </div>
-    <div class="panel flush scroll" style="margin-top:12px"><table class="exec gar-t"><thead><tr><th>Tienda</th>${mP ? `<th class="num">${esc(nomMes(mP))}</th>` : ''}<th class="num">${esc(nomMes(mA))}${completo ? '' : ' al ' + fd(hasta)}</th>${completo ? '' : '<th class="num hide-sm">Proyección</th>'}</tr></thead>
-      <tbody>${filas}<tr class="fl-tot"><td>Total tiendas</td>${mP ? `<td class="num">${cel(tot.p)}</td>` : ''}<td class="num">${cel(tot.a)}</td>${completo ? '' : `<td class="num hide-sm">${usd0.format(proy(tot.a))}${flecha(tot.a, tot.p)}</td>`}</tr></tbody></table></div>`;
+    <div class="panel flush scroll" style="margin-top:12px"><table class="exec gar-t"><thead><tr><th>Tienda</th>${mP ? `<th class="num">${esc(nomMes(mP))}</th>` : ''}<th class="num">${esc(nomMes(mA))}${completo ? '' : ' al ' + fd(hasta)}</th>${hayOp ? '<th class="num">% efectividad</th>' : ''}${completo ? '' : '<th class="num hide-sm">Proyección</th>'}</tr></thead>
+      <tbody>${filas}<tr class="fl-tot"><td>Total tiendas</td>${mP ? `<td class="num">${cel(tot.p)}</td>` : ''}<td class="num">${cel(tot.a)}</td>${hayOp ? `<td class="num">${efCel(tot)}</td>` : ''}${completo ? '' : `<td class="num hide-sm">${usd0.format(proy(tot.a))}${flecha(tot.a, tot.p)}</td>`}</tr></tbody></table></div>`;
   el.querySelectorAll('[data-gt]').forEach(r => r.onclick = () => { st.garT = st.garT === r.dataset.gt ? '' : r.dataset.gt; renderGar(); });
 }
 const AUC_EDITA = false;
