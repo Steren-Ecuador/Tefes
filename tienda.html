@@ -1265,7 +1265,7 @@ const FPGS = {lista: null, formas: [], cargando: false, error: '', todos: false,
 const FPG_GRUPOS = [['tr', 'Transferencia', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg>'], ['ot', 'Otras', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>'], ['ac', 'Autoconsumos', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>']];   // fpg8 + fac1 */ /* fac1 */
 const FPG_OTROS = ['Nota de crédito', 'Préstamo empleado', 'Descuento inventario'], fpgGrupo = x => FPG_OTROS.indexOf(x.forma) >= 0 || (FPGS.extras || []).some(e => e.n === x.forma && e.g === 'ot') ? 'ot' : 'tr';
 const fpgNom = f => ({'Transferencias': 'Transferencia', 'Préstamo empleado': 'Préstamo a empleado', 'Descuento inventario': 'Descuento por inventario'})[f] || f;
-const fpgRefTxt = x => x.forma === 'Nota de crédito' ? 'NC ' + x.pedido + (x.banco ? ' · devuelta ' + x.banco : '') + (x.otra ? ' · ' + x.otra : '') : x.forma === 'Préstamo empleado' ? 'Empleado ' + (x.otra || '') + ' · ' + x.pedido + (x.pedido == 1 ? ' cuota de ' : ' cuotas de ') + fpgUsd(Math.floor(x.valor * 100 / (Number(x.pedido) || 1)) / 100) + ' al mes' : x.forma === 'Descuento inventario' ? 'Empleado ' + (x.otra || '') + ' · inventario ' + x.pedido + ' · ' + x.banco + (x.banco == 1 ? ' cuota de ' : ' cuotas de ') + fpgUsd(Math.floor(x.valor * 100 / (Number(x.banco) || 1)) / 100) + ' al mes' :
+const fpgRefTxt = x => x.forma === 'Nota de crédito' ? 'NC ' + x.pedido + (x.banco ? ' · devuelta ' + x.banco : '') + (x.otra ? ' · ' + x.otra : '') : x.forma === 'Préstamo empleado' ? 'Empleado ' + (x.otra || '') + ' · ' + x.pedido + (x.pedido == 1 ? ' cuota de ' : ' cuotas de ') + fpgUsd(Math.floor(x.valor * 100 / (Number(x.pedido) || 1)) / 100) + ' al mes' : x.forma === 'Descuento inventario' && !x.otra ? 'Inventario ' + x.pedido /* fdi2: sin empleado */ : x.forma === 'Descuento inventario' ? 'Empleado ' + (x.otra || '') + ' · inventario ' + x.pedido + ' · ' + x.banco + (x.banco == 1 ? ' cuota de ' : ' cuotas de ') + fpgUsd(Math.floor(x.valor * 100 / (Number(x.banco) || 1)) / 100) + ' al mes' :
   (x.forma === 'Tipti' ? 'Pedido ' : 'Comprobante ') + x.pedido + (x.banco ? ' · ' + x.banco : '');
 
 const fpgUsd = n => '$' + Number(n || 0).toFixed(2).replace('.', ',');
@@ -1379,7 +1379,7 @@ function fpgWizard(o){
   Object.keys(EXW).forEach(n => { AYUDA[n] = PLA[EXW[n].p] || ''; });
   const gExtra = g => (o.extras || []).filter(x => g === 'asesor' ? x.p !== 'D' : x.g === g).map(x => x.n);
   const FORMAS = (GRUPOS[o.grupo || 'tr'] || GRUPOS.tr).concat(gExtra(o.grupo || 'tr')).filter(f => permitidas.indexOf(f) >= 0).filter((f, i, A) => !o.forma || A.indexOf(o.forma) < 0 || f === o.forma);   // fpt1: forma elegida desde el botón
-  const FPG_APAGADAS = {'Préstamo empleado': 1, 'Descuento inventario': 1};   // fpg18: se ven transparentes, aún no se usan
+  const FPG_APAGADAS = {'Préstamo empleado': 1};   /* fdi1 30-nov: Descuento inventario activo */   // fpg18: se ven transparentes, aún no se usan
   const solo = FORMAS.length === 1;
   const NCM = solo && FORMAS[0] === 'Nota de crédito';   // fnc1: la NC pide primero la factura devuelta y al final la nueva
   const CUENTAS = o.cuentas && o.cuentas.length ? o.cuentas : BANCOS;   // fpg8: cuentas de la empresa (Diego las define)
@@ -1583,10 +1583,11 @@ function fpgWizard(o){
 /* fpt1 (Diego 22-nov): "por registrar" en rojo, "por revisar" en amarillo, botones por forma de pago y "ya registradas" en verde, con guía */
 const FPT_F = [['Deuna', 'd!', '#00a19a', 'QR, con comprobante', 'tr'], ['Tipti', 'Tipti', '#7cb518', 'Con n.º de pedido', 'tr'], ['Transferencias', '🏦', '#006B9E', 'A cuenta de Tefes', 'tr'],
   ['Nota de crédito', 'NC', '#6d28d9', 'Devolución anterior', 'ot'], ['Otra', '✎', '#475569', 'Shopping, MobiSol…', 'tr'], ['Préstamo empleado', '$', '#b45309', 'Compra de empleado', 'ot'],
-  ['Descuento inventario', '▤', '#9f1239', 'Faltante de inventario', 'ot']];
-const FPT_APAGADAS = {'Préstamo empleado': 1, 'Descuento inventario': 1};
+  ['Descuento inventario', '▤', '#9f1239', 'Factura del faltante', 'ot']];
+const FPT_APAGADAS = {'Préstamo empleado': 1};   /* fdi1 */
 const FPT_CORTO = {'Transferencias': 'Transferencia', 'Nota de crédito': 'NC', 'Préstamo empleado': 'Préstamo', 'Descuento inventario': 'Descuento'};
 function fptNueva(forma, grupo){
+  if (forma === 'Descuento inventario') return fdiNueva();   // fdi2
   fpgWizard({api: d => api('apiFPGRegistrar', d), subirFoto: async (f, n) => (await api('apiSubirFoto', await reducirFoto(f, 'Pago ' + n.replace(/\D/g, '')), n)), subirOk: r => (r && r.url) || r,
     formas: FPGS.formas, extras: FPGS.extras, grupo: grupo, forma: forma, prefijo: FPGS.prefijo, hoy: FPGS.hoy || (S.data && S.data.hoy), lista: (FPGS.lista || []).slice(), quienHtml: vfQuien('fwQuien'), desde: 'Tienda',
     alGuardar: r => { if (window.REG) REG.ev('Forma de pago', r.id + ' · ' + r.factura); FPGS.lista = [r].concat((FPGS.lista || []).filter(x => x.id !== r.id)); if (S.vista === 'pago') renderPago(); }});
@@ -1771,6 +1772,36 @@ function fpgRapido(p){
     } catch (e) { b.disabled = false; b.textContent = 'Guardar'; error((e && e.message) || 'No se pudo guardar. Revisa tu internet.'); }
   }
   pintar();
+}
+/* fdi2 (Diego 30-nov): Descuento por inventario en una sola pantalla: factura, valor de la factura y N° de inventario. */
+function fdiNueva(){
+  const hoy = FPGS.hoy || (S.data && S.data.hoy) || new Date().toISOString().slice(0, 10);
+  const D = {pto: (localStorage.getItem('fpgPto') || FPGS.prefijo || '').trim(), sec: '', valor: '', inv: '', quien: ''};
+  const fac = () => { const s = String(D.sec).replace(/\D/g, ''); return /^\d{3}-\d{3}$/.test(D.pto) && s && Number(s) ? D.pto + '-' + ('00000000' + s).slice(-9) : ''; };
+  openModal('<h3 style="margin:0 0 2px">Descuento por inventario</h3><p class="small muted" style="margin:0 0 10px">La factura del faltante de inventario.</p>' +
+    '<label class="f">N° de factura</label><div style="display:flex;gap:6px;align-items:center"><input class="fr-in" id="fdPto" inputmode="numeric" placeholder="005-001" maxlength="7" style="max-width:96px" value="' + esc(D.pto) + '"><span>-</span><input class="fr-in" id="fdSec" inputmode="numeric" placeholder="000004800" maxlength="9"></div>' +
+    '<label class="f">Valor de la factura (con IVA)</label><input class="fr-in" id="fdVal" inputmode="decimal" placeholder="Ej.: 45,90">' +
+    '<label class="f">N° de inventario</label><input class="fr-in" id="fdInv" placeholder="S49" maxlength="3" style="text-transform:uppercase">' +
+    '<label class="f">¿Quién registra?</label>' + vfQuien('fdQuien') +
+    '<div class="fr-err" id="fdErr" hidden></div><div class="row" style="margin-top:14px"><button class="btn ghost grow" id="fdNo">Cancelar</button><button class="btn primary grow" id="fdSi">Guardar</button></div>');
+  const v = id => ($(id) && $(id).value || '').trim(), error = t => { const e = $('#fdErr'); if (e) { e.textContent = '⚠️ ' + t; e.hidden = false; } };
+  $('#fdNo').onclick = closeModal;
+  $('#fdSi').onclick = async () => {
+    D.pto = v('#fdPto').replace(/[^\d-]/g, ''); D.sec = v('#fdSec'); D.valor = v('#fdVal'); D.inv = v('#fdInv').toUpperCase().replace(/\s+/g, ''); D.quien = v('#fdQuien');
+    if (!fac()) return error('Escribe la factura completa: punto de emisión (005-001) y número.');
+    if (!/^\$?\s*\d{1,6}([.,]\d{1,2})?$/.test(D.valor) || !(Number(D.valor.replace('$', '').replace(',', '.')) > 0)) return error('Escribe el valor de la factura (ej. 45,90).');
+    if (!/^S\d{2}$/.test(D.inv)) return error('Escribe el N° de inventario como S49.');
+    if (!D.quien) return error('Elige quién registra.');
+    const b = $('#fdSi'); b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const r = await api('apiFPGRegistrar', {factura: fac(), fechaFac: hoy, valorFac: D.valor, forma: 'Descuento inventario', pedido: D.inv, valor: D.valor, otra: '', banco: '', foto: '',
+        registro: D.quien, vendedor: D.quien, desde: 'Tienda', confirmo: true});
+      localStorage.setItem('fpgPto', D.pto);
+      if (window.REG) REG.ev('Forma de pago', r.id + ' · ' + r.factura + ' · descuento inventario');
+      closeModal(); toast('✅ Registrado ' + r.id + ' · Descuento por inventario ' + fpgUsd(r.valor));
+      FPGS.lista = [r].concat((FPGS.lista || []).filter(x => x.id !== r.id)); if (S.vista === 'pago') renderPago();
+    } catch (e) { b.disabled = false; b.textContent = 'Guardar'; error((e && e.message) || 'No se pudo guardar. Revisa tu internet.'); }
+  };
 }
 function fpgFormulario(){   // fpg5: asistente de 4 pasos
   fpgWizard({api: d => api('apiFPGRegistrar', d), subirFoto: async (f, n) => (await api('apiSubirFoto', await reducirFoto(f, 'Pago ' + n.replace(/\D/g, '')), n)), subirOk: r => (r && r.url) || r,
