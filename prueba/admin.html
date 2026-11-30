@@ -739,6 +739,7 @@ tr.fl-tot td{font-weight:700;border-bottom:0;background:var(--surface-2)}
     <button data-v="reclamos" title="El número son los reclamos abiertos">Clientes<span class="n bad" id="nRec"></span></button>
     <button data-v="guias">Manuales y guías</button>
     <button data-v="universidad">Universidad</button>
+    <button data-v="perfotos" title="Fotos de góndolas y perchas que sube cada tienda">Fotos de perchas</button>
     <button data-v="perchas" hidden title="Solo tú: layouts de exhibición y revisión por tienda">Perchas</button>
     <button data-v="equipo">Equipo</button>
     <button data-v="enlaces">Contactos</button>
@@ -842,6 +843,10 @@ tr.fl-tot td{font-weight:700;border-bottom:0;background:var(--surface-2)}
     <div id="invBody"><div class="skeleton">Cargando inventario…</div></div>
   </div>
 
+
+  <div class="view" data-view="perfotos" hidden>
+    <div id="pchBody"><div class="skeleton">Cargando fotos de perchas…</div></div>
+  </div>
 
   <div class="view" data-view="politicas" hidden>
     <div id="polBody"><div class="skeleton">Cargando políticas…</div></div>
@@ -1756,7 +1761,7 @@ function hlPintar(filas, todas){
 }
 /* mn1: sub-opciones del menú por temas (Diego 8-nov): una vista muestra solo la parte elegida */
 (function(){
-  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["transferencias", "", "Transferencias"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "uso": [["equipo", "per", "Uso por perfil"], ["equipo", "hora", "Por hora"], ["equipo", "sup", "Equipo de supervisión"]], "contactos": [["enlaces", "tel", "Teléfonos"], ["enlaces", "wa", "WhatsApp"], ["enlaces", "mail", "Correos"], ["enlaces", "hor", "Horarios de atención"], ["enlaces", "lk", "Enlaces para compartir"]], "clientes": [["reclamos", "pf", "Proformas"], ["reclamos", "vf", "Lista de espera"]], "sistema": [["fuentes", "", "Fuentes"], ["mispendientes", "", "Mis pendientes"], ["catalogo", "", "Catálogo de colaboradores"], ["menus", "", "Menús por perfil"], ["vercomo", "", "Ver como"]]};
+  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["transferencias", "", "Transferencias"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "uso": [["equipo", "per", "Uso por perfil"], ["equipo", "hora", "Por hora"], ["equipo", "sup", "Equipo de supervisión"]], "contactos": [["enlaces", "tel", "Teléfonos"], ["enlaces", "wa", "WhatsApp"], ["enlaces", "mail", "Correos"], ["enlaces", "hor", "Horarios de atención"], ["enlaces", "lk", "Enlaces para compartir"]], "clientes": [["reclamos", "pf", "Proformas"], ["reclamos", "vf", "Lista de espera"]], "sistema": [["fuentes", "", "Fuentes"], ["mispendientes", "", "Mis pendientes"], ["catalogo", "", "Catálogo de colaboradores"], ["menus", "", "Menús por perfil"], ["vercomo", "", "Ver como"]]};
   window.MN_SUB = window.MN_SUB || {};
   window.MN_T_REF = MN_T;   // mp6
   const subsDe = v => { const r = []; Object.keys(MN_T).forEach(t => MN_T[t].forEach(x => { if (x[0] === v && x[1]) r.push(x); })); return r; };
@@ -3687,7 +3692,7 @@ function renderFuentes(){
     <div class="small">Actualizado ${esc(fF(x.u, 1) || '–')}${x.u ? ' <span class="faint">(' + esc(hace(x.u)) + ')</span>' : ''}${x.h ? ' · datos hasta ' + esc(fF(x.h)) : ''}</div>
     ${x.n ? `<div class="small faint">${esc(x.n)}</div>` : ''}</div></div>`).join('') + '</div>';
 }
-const VISTAS = ['supervision','hoy','calendario','mispendientes','fuentes','menus','catalogo','flash','anuncios','pendientes','whatsapp','inventario','vivo','transferencias','servicio','politicas','reclamos','guias','universidad','perchas','supervisores','equipo','enlaces','formaspago','vercomo','carterab2b'];   // fpg1 vc1
+const VISTAS = ['supervision','hoy','calendario','mispendientes','fuentes','menus','catalogo','flash','anuncios','pendientes','whatsapp','inventario','vivo','transferencias','servicio','politicas','reclamos','guias','universidad','perchas','supervisores','equipo','enlaces','formaspago','vercomo','carterab2b','perfotos'];   // fpg1 vc1
 function ir(v){
   if (v === 'vivo') v = 'inventario';   // En vivo está arriba de Inventario
   if (v === 'supervisores') v = 'equipo';
@@ -3699,7 +3704,8 @@ function ir(v){
   if (TABS_REGISTRO.indexOf(v) >= 0 && st.mcp && (st.rg === undefined || Date.now() - (st.rgT || 0) > 180000)) cargarRegistro(st.rg !== undefined);
   if (v === 'hoy') requestAnimationFrame(() => { if (M.listo) mapaDibujar(); });
   if (v === 'inventario' && window.cvRender) { cvRender(); cvCargar(); }
-  if (v === 'calendario' && window.calAbrir) calAbrir();   // cal1
+  if (v === 'calendario' && window.calAbrir) calAbrir();
+  if (v === 'perfotos' && window.pchPanel) pchPanel();   // pch1   // cal1
   if (v === 'whatsapp') requestAnimationFrame(() => document.querySelectorAll('.wa-it textarea').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }));
   if (v === 'perchas' && window.peAbrir) peAbrir();
   if (v === 'mispendientes' && window.mpAbrir) mpAbrir();
@@ -7567,7 +7573,7 @@ function CAL_YO(){ const r = (st.sv || []).slice(1).find(r => /diego/i.test(Stri
 <script>
 window.TEM_ABRIR = s => { const d = document.querySelector(s); if (d) { d.open = true; d.scrollIntoView({block: 'start'}); } };
 window.TEM = {tabs: "#tabs", montarBuscar: ".bar .row1 .brand", dondeBuscar: "afterend", placeholder: "Buscar: inventario, Mall Sol, caja chica, política…",
-  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash", "carterab2b"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "transferencias"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "uso", "nombre": "Uso app", "vistas": ["equipo"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["enlaces"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["reclamos"]}, {"id": "sistema", "nombre": "Sistema", "vistas": ["fuentes", "mispendientes", "catalogo", "menus", "vercomo"]}],
+  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash", "carterab2b"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "transferencias", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "uso", "nombre": "Uso app", "vistas": ["equipo"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["enlaces"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["reclamos"]}, {"id": "sistema", "nombre": "Sistema", "vistas": ["fuentes", "mispendientes", "catalogo", "menus", "vercomo"]}],
   items: [{"t": "Cartera B2B", "v": "carterab2b", "sub": "Ventas · solo tú", "kw": "cartera cobros cobranza b2b cuentas por cobrar retenciones pagos facturas vencidas kywi rosado marcimex favorita cresa daniela carolina comisiones bitacora"}, {"t": "Ver como", "v": "vercomo", "sub": "Sistema · solo tú", "kw": "ver como vista panel perfil persona gerente asesor supervisor financiero call center bodega talento humano usuario simular"}, {"t": "Catálogo de colaboradores", "v": "catalogo", "sub": "Sistema · solo tú", "kw": "catalogo colaboradores favorita filiales uso visitas ctr clics whatsapp productos vistos busquedas"}, {"t": "Estado de la información", "v": "fuentes", "sub": "Hoy · solo tú", "kw": "fuentes datos actualizado actualizacion erp onedrive codex pos atrasado ultima extraccion estado informacion"}, {"t": "Calendario de visitas", "v": "calendario", "sub": "Hoy · las visitas de todos", "kw": "visitas agenda agendar cronograma calendario mes semana outlook google gmail iphone viaje"}, {"t": "Mis pendientes con otras áreas", "v": "mispendientes", "sub": "Hoy · solo tú", "kw": "tareas todo lista bodega cedis contabilidad talento humano rrhh compras sistemas gerencia marketing areas departamentos"}, {"t": "Inicio", "v": "hoy", "sub": "Validar, supervisión, ventas y actividades", "kw": "inicio resumen mapa validar actividades caja chica"}, {"t": "Anuncios a tiendas", "v": "anuncios", "sub": "Anuncios", "kw": "anuncios avisos comunicados publicar aviso semana leyeron lectura confirmar"}, {"t": "Flash de Ventas", "v": "flash", "sub": "Ventas", "kw": "ventas venta presupuesto meta cumplimiento erp dia mes flash"}, {"t": "Transferencias", "v": "transferencias", "sub": "Tiendas · solo tú", "kw": "transferencias traslados envios agencias cedis semaforo diferencias faltantes sobrantes arregladas gestion erp producto codigo"}, {"t": "Servicio Técnico", "v": "servicio", "sub": "Tiendas · solo tú", "kw": "servicio tecnico ordenes trabajo reparacion garantia cambios menores 50 st erp"}, {"t": "Pendientes", "v": "pendientes", "sub": "Tiendas", "kw": "tareas hallazgos correcciones validar vencidos tablero"}, {"t": "Inventario", "v": "inventario", "sub": "Tiendas · conteos y diferencias", "kw": "conteo muestreo top 50 stock existencias diferencias faltantes sobrantes ciclico"}, {"t": "Políticas", "v": "politicas", "sub": "Cómo trabajamos · con su prueba", "kw": "normas reglas lineamientos prueba preguntas lectura cumplimiento como trabajamos"}, {"t": "Manuales y guías", "v": "guias", "sub": "Cómo trabajamos", "kw": "manual guia proceso procedimiento como hacer como trabajamos"}, {"t": "Clientes", "v": "reclamos", "sub": "Ventas · ventas futuras y reclamos", "kw": "ventas futuras reclamos cliente pedido"}, {"t": "Garantías extendidas", "v": "flash", "sub": "Ventas", "kw": "garantia garantias extendidas", "go": () => TEM_ABRIR("#garBody")}, {"t": "Formas de pago", "v": "flash", "sub": "Ventas · solo tú", "kw": "formas pago tarjeta credito debito efectivo transferencia steren card deuna autoconsumo cobro", "go": () => TEM_ABRIR("#fpBody")}, {"t": "Presupuesto por persona", "v": "flash", "sub": "Ventas · solo tú", "kw": "presupuesto meta metas asesor asesores persona reparto repartir distribuir cuota porcentaje", "go": () => TEM_ABRIR("#ppBody")}, {"t": "Perchas", "v": "perchas", "sub": "Tiendas · exhibición", "kw": "perchas exhibicion layout planograma"}, {"t": "Equipo de supervisores", "v": "equipo", "sub": "Personas", "kw": "supervisores equipo visitas ranking personas"}, {"t": "Contactos de tiendas", "v": "enlaces", "sub": "Contactos", "kw": "contactos telefono llamar whatsapp correo direccion horario tienda numero"}, {"t": "Enlaces para compartir", "v": "enlaces", "sub": "Contactos", "kw": "enlaces links claves compartir gerentes supervisores portal ajustes configuracion"}, {"t": "Nueva supervisión", "sub": "Abrir el formulario", "kw": "supervisar visita checklist nueva supervision", "go": () => document.querySelector("#nuevaSup").click()}],
   extra: function(){
     const out = [], S = typeof st !== 'undefined' ? st : (window.TEM_ST ? TEM_ST() : null); if (!S || !S.d) return out;
@@ -9207,4 +9213,57 @@ body:not(.fpg-cc) .view[data-view="formaspago"][data-sub="ot"] #fpgBody{display:
 .view[data-view="formaspago"]:not([data-sub="ac"]) #aucBody{display:none!important}
 .view[data-view="formaspago"][data-sub="ac"] #fpgBody,.view[data-view="formaspago"][data-sub="ac"] #fpgPos,.view[data-view="formaspago"][data-sub="ac"] #fpcBody{display:none!important}
 </style>
+<script>/* pch1: en el admin las fotos se leen directo de la hoja 'Perchas fotos' de la Base */
+window.pchFuente = async () => {
+  const q = v => String(v == null ? '' : v).replace(/^'/, '').trim();
+  const [F, T, C] = await Promise.all([getRange1("'Perchas fotos'!A2:J", true).catch(() => []), getRange('Tiendas!A2:B', true).catch(() => []), getRange('Config!A2:B', true).catch(() => [])]);
+  const fotos = (F || []).filter(r => r[0] && q(r[9]) !== 'Borrada').map(r => ({id: q(r[0]), fecha: q(r[1]), hora: q(r[2]), tienda: q(r[3]), percha: q(r[4]), quien: q(r[5]), archivo: q(r[6]), url: q(r[7]), carpeta: q(r[8])}))
+    .sort((a, b) => (b.fecha + b.hora + b.id).localeCompare(a.fecha + a.hora + a.id));
+  const tiendas = (T || []).filter(r => r[0] && /^s/i.test(q(r[1]))).map(r => q(r[0]));
+  const c = (C || []).find(r => q(r[0]) === 'CARPETA_PERCHAS_ID');
+  return {fotos, tiendas, raiz: c && q(c[1]) ? 'https://drive.google.com/drive/folders/' + q(c[1]) : ''};
+};
+</script>
+<script>/* pch1: Fotos de perchas por tienda (Diego 30-nov-2026) para la revisión de exhibición de Isaac, consultor de Steren México.
+   Datos: window.pchFuente() → {fotos:[{id,fecha,hora,tienda,percha,quien,url,carpeta}], tiendas:[...], raiz:'enlace carpeta de todas'} */
+(function(){
+  const P = {d: null, cargando: false, error: '', t: ''};
+  const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const th = u => { const m = String(u || '').match(/\/d\/([^/]+)/); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; };
+  const fc = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) : '';
+  const carp = id => id ? 'https://drive.google.com/drive/folders/' + id : '';
+  function cargar(){
+    if (P.cargando || !window.pchFuente) return; P.cargando = true; P.error = ''; pintar();
+    Promise.resolve().then(() => window.pchFuente()).then(d => { P.d = d || {fotos: [], tiendas: []}; })
+      .catch(x => { P.error = (x && x.message) || 'No se pudo cargar.'; }).finally(() => { P.cargando = false; pintar(); });
+  }
+  function pintar(){
+    const el = document.getElementById('pchBody'); if (!el) return;
+    if (!P.d) { el.innerHTML = P.error ? '<div class="panel empty">No se pudieron leer las fotos (' + e(P.error) + '). <button class="btn" id="pchRe">Reintentar</button></div>' : '<div class="skeleton">Cargando fotos de perchas…</div>';
+      const r = document.getElementById('pchRe'); if (r) r.onclick = cargar; return; }
+    const F = P.d.fotos || [], T = [...new Set((P.d.tiendas || []).concat(F.map(x => x.tienda)))];
+    const por = t => F.filter(x => x.tienda === t);
+    let h = '<div class="sec-h"><h2>Fotos de perchas</h2><span class="hint">Cada tienda sube una foto por góndola o percha, con fecha y hora. Son para la revisión de exhibición de Isaac (Steren México).</span></div>';
+    h += '<div class="panel" style="padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="flex:1;min-width:200px"><b>' + F.length + '</b> fotos de <b>' + T.filter(t => por(t).length).length + '</b> de ' + T.length + ' tiendas.' +
+      (T.some(t => !por(t).length) ? ' Faltan: ' + T.filter(t => !por(t).length).map(e).join(', ') + '.' : '') + '</span>' +
+      (P.d.raiz ? '<a class="btn" href="' + e(P.d.raiz) + '" target="_blank" rel="noopener">📁 Carpeta de todas las tiendas</a><button class="btn" id="pchCopia">Copiar enlace para Isaac</button>' : '') +
+      '<button class="btn" id="pchAct">Actualizar</button></div>';
+    h += '<div class="panel flush" style="overflow-x:auto;margin-bottom:12px"><table class="us"><thead><tr><th class="l">Tienda</th><th>Fotos</th><th>Última foto</th><th></th></tr></thead><tbody>' +
+      T.map(t => { const L = por(t), u = L[0];
+        return '<tr data-pcht="' + e(t) + '" style="cursor:pointer' + (P.t === t ? ';background:var(--surface-2,#eef3f8)' : '') + '"><td class="l"><b>' + e(t) + '</b></td><td>' + (L.length || '<span style="color:var(--bad,#b3261e)">0</span>') + '</td><td>' +
+          (u ? e(fc(u.fecha) + ' ' + u.hora) : '–') + '</td><td>' + (u && u.carpeta ? '<a href="' + e(carp(u.carpeta)) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">Carpeta</a>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    const sel = P.t ? por(P.t) : F.slice(0, 60);
+    h += '<div class="sec-h"><h2>' + (P.t ? e(P.t) : 'Últimas fotos') + '</h2><span class="hint">' + (P.t ? 'Toca otra tienda en la tabla para cambiar.' : 'Toca una tienda en la tabla para ver solo las suyas.') + '</span></div>';
+    h += !sel.length ? '<div class="panel empty">Sin fotos todavía.</div>' : '<div class="pchp-g">' + sel.map(x => '<a class="pchp-f" href="' + e(x.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + e(th(x.url)) + '" alt=""><span><b>' + e(x.percha) + '</b><small>' +
+      (P.t ? '' : e(x.tienda) + ' · ') + e(fc(x.fecha) + ' ' + x.hora) + (x.quien ? ' · ' + e(x.quien) : '') + '</small></span></a>').join('') + '</div>';
+    el.innerHTML = h;
+    el.querySelectorAll('[data-pcht]').forEach(r => r.onclick = () => { P.t = P.t === r.dataset.pcht ? '' : r.dataset.pcht; pintar(); });
+    const a = document.getElementById('pchAct'); if (a) a.onclick = cargar;
+    const c = document.getElementById('pchCopia'); if (c) c.onclick = () => { try { navigator.clipboard.writeText(P.d.raiz).then(() => { c.textContent = '✓ Enlace copiado'; }); } catch (x) { prompt('Copia el enlace:', P.d.raiz); } };
+  }
+  window.pchPanel = () => { if (!P.d) cargar(); else pintar(); };
+})();
+</script>
+<style>/* pch1 */.pchp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.pchp-f{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface,#fff);color:inherit;text-decoration:none}
+.pchp-f img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef1f5}.pchp-f span{padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px}.pchp-f small{opacity:.7;font-size:11.5px}</style>
 </body></html>

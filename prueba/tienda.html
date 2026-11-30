@@ -341,7 +341,7 @@ nav .ic,nav .lbl-m,#bLeer,.perfil,.leer-seg,.tk-sec{display:none}
   nav button{color:var(--muted);border:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;letter-spacing:0;font-weight:600;position:relative;min-height:50px}
   nav button.on{color:var(--brand);border:0;font-weight:800}
   nav button[data-v=inicio]{order:1} nav button[data-v=pend]{order:2} nav button[data-v=sup]{order:3} nav button[data-v=inv]{order:4} nav button[data-v=pol]{order:5}
-  nav button[data-v=gui],nav button[data-v=esp],nav #bPol{display:none}
+  nav button[data-v=gui],nav button[data-v=esp],nav button[data-v=per],nav #bPol{display:none}
   nav .ic{display:block;width:26px;height:26px}
   nav button.on .ic{stroke-width:2.3}
   nav .lbl-d{display:none} nav .lbl-m{display:inline}
@@ -571,6 +571,12 @@ input[type=tel],input[type=email]{width:100%;border:1px solid var(--line);border
 @media(max-width:420px){.fr-dos{grid-template-columns:1fr}}.fr-err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:9px;font-size:14px;margin-top:12px}
 .fr-in{width:100%;box-sizing:border-box;font-size:16px;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;color:#0f172a}
 </style>
+<style>/* pch1 */.pch-l{display:block;font-size:13px;font-weight:600;margin:8px 0}.pch-l input,.pch-l select{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pch-b{gap:8px;margin-top:10px}.pch-b .btn{text-align:center;padding:12px;font-size:15px;cursor:pointer}
+.pch-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 14px}.pch-f{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pch-f img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef1f5}.pch-f>div{padding:6px 8px;display:flex;flex-direction:column;gap:2px}.pch-f b{font-size:13px;line-height:1.25}.pch-f .tiny{color:var(--muted)}
+.pch-f.err{border-color:var(--bad)}.pch-x{align-self:flex-start;margin-top:4px;background:none;border:0;padding:0;color:var(--bad);font-size:12px;text-decoration:underline;cursor:pointer}.pch-res{margin:10px 2px}
+</style>
 </head>
 <body>
 <script>
@@ -757,6 +763,7 @@ function ipdfBajar(blob, nombre){
     <button data-v="pend"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Pendientes <span class="badge" id="bPend">·</span></button>
     <button data-v="inv"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg>Inventario</button>
     <button data-v="esp">Lista de espera</button>
+    <button data-v="per">Fotos de perchas</button>
     <button data-v="pol"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg><span class="lbl-d">Políticas</span><span class="lbl-m">Cómo trabajamos</span><span class="dot" id="bPol" hidden></span><span class="dot" id="bLeer" hidden></span></button>
     <button data-v="gui">Guías<span class="dot" id="bGui" hidden></span></button>
     <button data-v="sup"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9zM6 5h12v16H6zM9 12l2 2 4-4"/></svg><span class="lbl-d">Supervisión</span><span class="lbl-m">Supervisar</span></button>
@@ -966,7 +973,7 @@ function irA(v){
   if (v === 'hist') v = 'sup';   // Historial ahora vive dentro de Supervisión
   if (v === 'esp' && esCel()) v = 'inv';   // le1: en celular la lista de espera sigue dentro de Inventario
   S.vista = v;
-  if (window.REG) REG.vista({inicio: 'Hoy', pend: 'Pendientes', pago: 'Formas de pago', inv: 'Inventario', esp: 'Lista de espera', sup: 'Supervisión', pol: 'Políticas', gui: 'Manuales y guías'}[v] || v);
+  if (window.REG) REG.vista({inicio: 'Hoy', pend: 'Pendientes', pago: 'Formas de pago', inv: 'Inventario', esp: 'Lista de espera', per: 'Fotos de perchas', sup: 'Supervisión', pol: 'Políticas', gui: 'Manuales y guías'}[v] || v);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'gui' && b.dataset.v === 'pol' && esCel())));
   window.scrollTo(0,0); render();
 }
@@ -983,6 +990,7 @@ function render(){
   else if(S.vista === 'pago') renderPago();
   else if(S.vista === 'inv') renderInv();
   else if(S.vista === 'esp') renderEsp();
+  else if(S.vista === 'per') renderPer();   // pch1
   else renderSup();
   setHH(); fpgMarca();   // fpg21
 }
@@ -2152,7 +2160,7 @@ function renderInicio(){
     linea('Autosupervisión de la semana', auto ? 'Hecha el ' + fechaCorta(auto.fecha) + ' · ' + pct(auto.total) : 'Todavía no se hace',
       auto ? 'var(--muted)' : 'var(--warn)', auto ? '' : '<button class="btn primary" data-ir="sup">Hacer</button>') +
     (D.inventario ? linea('Muestreo Top 50', esc(invTexto(D.inventario)), D.inventario.fase && D.inventario.fase !== 'Enviado' ? 'var(--warn)' : 'var(--muted)', '<button class="btn" data-ir="inv">Ver</button>') : '') +
-    actToca(linea) + vfToca(linea) + polToca(linea) + guiaToca(linea) + linea('Universidad Steren del equipo', '<span id="uniDet">Avance de cada persona</span>', 'var(--muted)', '<button class="btn" id="uniVer">Ver</button>') + linea('📋 Proformas del equipo', '<span id="pfDet">Seguimiento de cada asesor</span>', 'var(--muted)', '<button class="btn" id="pfVer">Ver</button>') + '<details' + (primera ? ' open' : '') + '><summary>¿Cómo funciona?</summary><ol class="pasos">' +
+    actToca(linea) + perToca(linea) + vfToca(linea) + polToca(linea) + guiaToca(linea) + linea('Universidad Steren del equipo', '<span id="uniDet">Avance de cada persona</span>', 'var(--muted)', '<button class="btn" id="uniVer">Ver</button>') + linea('📋 Proformas del equipo', '<span id="pfDet">Seguimiento de cada asesor</span>', 'var(--muted)', '<button class="btn" id="pfVer">Ver</button>') + '<details' + (primera ? ' open' : '') + '><summary>¿Cómo funciona?</summary><ol class="pasos">' +
       '<li>Cada persona lee los anuncios y confirma con su nombre.</li>' +
       '<li>En <b>Pendientes</b>, corrige lo que encontró el supervisor y envíalo con foto.</li>' +
       '<li>En <b>Inventario</b>, haz el Muestreo Top 50 con el teléfono y anota en la lista de espera lo que un cliente pide y no tenemos.</li>' +
@@ -3096,6 +3104,7 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
       r.llego ? (r.llego === 1 ? 'Llegó un producto que espera un cliente' : 'Llegaron ' + r.llego + ' productos que esperan clientes') : r.bodega ? (r.bodega === 1 ? 'Un producto que espera un cliente está en otra tienda' : r.bodega + ' productos que esperan clientes están en otras tiendas') : (r.viejos === 1 ? 'Un cliente espera hace más de 60 días' : r.viejos + ' clientes esperan hace más de 60 días'),
       r.llego ? 'Contacta al cliente hoy.' : r.bodega ? 'Pide la transferencia a tu tienda.' : 'Llámalo y ofrécele una alternativa.', bt('Ver lista de espera', 'data-ir="esp"')));
     out.push(sl(3, '<div class="tk-pic">🧾</div>', 'Clientes', 'Proformas del equipo', '<span id="pfDet">Revisando…</span>', bt('Ver proformas', 'id="pfVer"')));
+    if (window.pchSlide) out.push(pchSlide(sl, bt));   // pch1
     /* 8. Logros de la semana */
     const inv = D.inventario, invOk = inv && (!inv.fase || inv.fase === 'Enviado'), ex = inv && inv.exactitud != null ? Math.round(inv.exactitud * (inv.exactitud <= 1 ? 100 : 1)) : null;
     const rings = (auto ? '<div class="tk-rg" style="--p:' + Math.round(auto.total * 100) + '">' + pct(auto.total) + '<small>Autosup.</small></div>' : '') + (invOk && ex != null ? '<div class="tk-rg" style="--p:' + ex + '">' + ex + '%<small>Muestreo</small></div>' : '');
@@ -3158,6 +3167,107 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
   if (S.data && S.vista === 'inicio') renderInicio();
 })();
 /* /tk1 */
+/* pch1: Fotos de perchas (Diego 30-nov-2026): una foto por góndola o percha, con fecha y hora, para la revisión de exhibición de Isaac (consultor de Steren México) */
+const PCH = {lista: null, carpeta: '', cargando: false, error: '', quien: '', cola: [], ocupado: false};
+function pchCargar(){
+  if (PCH.cargando) return; PCH.cargando = true; PCH.error = '';
+  api('apiPerchasTienda').then(r => { PCH.lista = (r && r.fotos) || []; PCH.carpeta = (r && r.carpeta) || ''; })
+    .catch(e => { PCH.error = (e && e.message) || 'No se pudo cargar'; })
+    .finally(() => { PCH.cargando = false; if (S.vista === 'per') renderPer(); });
+}
+function pchReducir(file, sello){   /* como reducirFoto, pero más grande (1920 px) para que se lean productos y precios */
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1920 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      const fs = Math.max(16, Math.round(c.width / 40)); g.font = '600 ' + fs + 'px -apple-system,Roboto,Arial,sans-serif';
+      const w = g.measureText(sello).width + fs, hh = fs * 1.7;
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, c.height - hh, w, hh);
+      g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText(sello, fs / 2, c.height - hh / 2);
+      ok(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('No se pudo leer la foto')); };
+    img.src = url;
+  });
+}
+const pchHoyN = () => (PCH.lista || []).filter(x => x.fecha === S.data.hoy).length;
+function pchFecha(f){ const h = S.data.hoy; if (f === h) return 'Hoy'; const d = new Date(f + 'T12:00'); return isNaN(d) ? f : fechaCorta(f); }
+async function pchProcesar(){
+  if (PCH.ocupado) return; PCH.ocupado = true;
+  try {
+    while (PCH.cola.some(x => !x.ok && !x.error)) {
+      const it = PCH.cola.find(x => !x.ok && !x.error);
+      try {
+        const sello = S.data.tienda + ' · ' + it.nombre + ' · ' + fmtDT(it.cuando);
+        const r = await api('apiPerchaSubir', await pchReducir(it.file, sello), it.nombre, it.quien);
+        it.ok = true; URL.revokeObjectURL(it.prev); PCH.lista = [r].concat(PCH.lista || []);
+        if (window.REG) REG.ev('Foto de percha', it.nombre);
+      } catch (e) { it.error = (e && e.message) || 'No se pudo subir'; }
+      if (S.vista === 'per') renderPer();
+    }
+    if (PCH.cola.length && PCH.cola.every(x => x.ok)) { toast('Listo: ' + PCH.cola.length + (PCH.cola.length === 1 ? ' foto subida' : ' fotos subidas') + ' 📸'); PCH.cola = []; }
+  } finally { PCH.ocupado = false; if (S.vista === 'per') renderPer(); }
+}
+function pchAgregar(files){
+  const L = Array.from(files || []).filter(f => /^image\//.test(f.type || 'image/'));
+  if (!L.length) return;
+  const inp = $('#pchNom'), base = (inp && inp.value || '').trim(), sel = $('#pchQuien');
+  if (sel) PCH.quien = sel.value;
+  let n = (PCH.lista || []).length + PCH.cola.filter(x => !x.ok).length;
+  L.forEach((f, i) => { n++;
+    const nombre = base ? (L.length > 1 ? base + ' (' + (i + 1) + ')' : base) : 'Percha ' + n;
+    PCH.cola.push({file: f, prev: URL.createObjectURL(f), nombre, quien: PCH.quien, cuando: new Date(), ok: false, error: ''}); });
+  if (inp) inp.value = '';
+  renderPer(); pchProcesar();
+}
+function renderPer(){
+  if (PCH.lista == null && !PCH.cargando && !PCH.error) pchCargar();
+  const G = gente(), L = PCH.lista || [], hoy = S.data.hoy;
+  const usados = [...new Set(L.map(x => x.percha.replace(/ \(\d+\)$/, '')))].slice(0, 40);
+  let h = '<div class="card pch-in"><h2 style="margin:0 0 6px">📸 Fotos de perchas</h2>' +
+    '<p class="small" style="margin:0 0 10px">Toma <b>una foto por cada góndola o percha</b>: de frente, completa y con buena luz. La app le pone el nombre de la tienda, la fecha y la hora. ' +
+    'Con estas fotos Isaac, consultor de Steren México, nos dará sugerencias de cómo exhibir la mercadería.</p>' +
+    '<label class="pch-l">¿Qué percha es?<input id="pchNom" list="pchSug" maxlength="60" autocomplete="off" placeholder="Ej.: Góndola 1 · Audio (si lo dejas vacío: Percha ' + (L.length + 1) + ')"></label>' +
+    '<datalist id="pchSug">' + usados.map(u => '<option value="' + esc(u) + '">').join('') + '</datalist>' +
+    (G.length ? '<label class="pch-l">¿Quién toma la foto?<select id="pchQuien"><option value="">Elige tu nombre</option>' + G.map(n => '<option' + (n === PCH.quien ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>' : '') +
+    '<div class="row pch-b"><label class="btn primary grow">📷 Tomar foto<input type="file" accept="image/*" capture="environment" id="pchCam" hidden></label>' +
+    '<label class="btn grow">🖼️ De la galería<input type="file" accept="image/*" multiple id="pchGal" hidden></label></div></div>';
+  if (PCH.cola.length) h += '<div class="card"><b>Subiendo…</b><div class="pch-g">' + PCH.cola.map(x => '<div class="pch-f' + (x.error ? ' err' : '') + '"><img src="' + x.prev + '" alt=""><div><b>' + esc(x.nombre) + '</b><span class="tiny">' +
+    (x.ok ? '✓ Subida' : x.error ? '⚠️ ' + esc(x.error) : 'Subiendo…') + '</span></div></div>').join('') + '</div>' +
+    (PCH.cola.some(x => x.error) ? '<button class="btn" id="pchReint" style="margin-top:8px">Reintentar</button>' : '') + '</div>';
+  if (PCH.error) h += '<div class="card small" style="color:var(--bad)">No se pudieron leer las fotos: ' + esc(PCH.error) + ' <button class="btn" id="pchRe">Reintentar</button></div>';
+  else if (PCH.lista == null) h += '<div class="card muted small">Cargando las fotos de la tienda…</div>';
+  else if (!L.length) h += '<div class="card muted small">Todavía no hay fotos. Empieza por la primera góndola de la entrada y sigue en orden. 💪</div>';
+  else {
+    const dias = [...new Set(L.map(x => x.fecha))];
+    h += '<div class="pch-res small muted">' + L.length + (L.length === 1 ? ' foto' : ' fotos') + ' · hoy ' + pchHoyN() + (PCH.carpeta ? ' · <a href="' + esc(PCH.carpeta) + '" target="_blank" rel="noopener">Abrir la carpeta</a>' : '') + '</div>';
+    h += dias.map(d => '<div class="ts-h">' + esc(pchFecha(d)) + '<small>' + L.filter(x => x.fecha === d).length + ' fotos</small></div><div class="pch-g">' +
+      L.filter(x => x.fecha === d).map(x => '<div class="pch-f"><a href="' + esc(x.url) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(thumb(x.url)) + '" alt="' + esc(x.percha) + '"></a><div><b>' + esc(x.percha) + '</b><span class="tiny">' +
+        esc(x.hora) + (x.quien ? ' · ' + esc(x.quien) : '') + '</span>' + (x.fecha === hoy ? '<button class="pch-x" data-pchx="' + esc(x.id) + '" title="Borrar esta foto">Borrar</button>' : '') + '</div></div>').join('') + '</div>').join('');
+  }
+  $('#main').innerHTML = h;
+  const cam = $('#pchCam'), gal = $('#pchGal');
+  if (cam) cam.onchange = () => pchAgregar(cam.files);
+  if (gal) gal.onchange = () => pchAgregar(gal.files);
+  const q = $('#pchQuien'); if (q) q.onchange = () => { PCH.quien = q.value; };
+  const re = $('#pchRe'); if (re) re.onclick = () => { PCH.error = ''; pchCargar(); renderPer(); };
+  const ri = $('#pchReint'); if (ri) ri.onclick = () => { PCH.cola.forEach(x => { if (x.error) x.error = ''; }); renderPer(); pchProcesar(); };
+  document.querySelectorAll('[data-pchx]').forEach(b => b.onclick = () => {
+    const x = (PCH.lista || []).find(z => z.id === b.dataset.pchx); if (!x || !confirm('¿Borrar la foto "' + x.percha + '"?')) return;
+    b.disabled = true; b.textContent = 'Borrando…';
+    api('apiPerchaBorrar', x.id).then(() => { PCH.lista = PCH.lista.filter(z => z.id !== x.id); toast('Foto borrada'); renderPer(); })
+      .catch(e => { toast((e && e.message) || 'No se pudo borrar'); renderPer(); });
+  });
+}
+function perToca(linea){
+  const n = PCH.lista ? PCH.lista.length : null;
+  return linea('📸 Fotos de perchas', n == null ? 'Una foto por góndola, con fecha y hora' : n ? n + (n === 1 ? ' foto subida' : ' fotos subidas') + ' · hoy ' + pchHoyN() : 'Todavía no hay fotos',
+    n ? 'var(--muted)' : 'var(--warn)', '<button class="btn primary" data-ir="per">Subir fotos</button>');
+}
+window.pchSlide = (sl, bt) => { const n = PCH.lista ? PCH.lista.length : null;
+  return sl(4, '<div class="tk-pic">📸</div>', 'Exhibición', 'Fotos de perchas', n ? n + (n === 1 ? ' foto subida' : ' fotos subidas') + '. Sube una por cada góndola o percha, de frente y completa.' : 'Sube una foto por cada góndola o percha, de frente y completa. La app pone fecha y hora.', bt('Subir fotos', 'data-ir="per"')); };
 window.__S = S;
 })();
 </script>
@@ -3210,8 +3320,8 @@ window.bs2Extra = function(out){
 <script>
 window.TEM_ABRIR = s => { const d = document.querySelector(s); if (d) { d.open = true; d.scrollIntoView({block: 'start'}); } };
 window.TEM = {tabs: "header > nav", montarBuscar: "#temTop .marca", dondeBuscar: "afterend", placeholder: "¿Qué necesitas? Conteo, caja chica, garantía…",
-  temas: [{"id": "inicio", "nombre": "Inicio", "vistas": ["inicio"]}, {"id": "ventas", "nombre": "Formas de pago", "vistas": ["pago"]}, {"id": "trabajo", "nombre": "Mi trabajo", "vistas": ["pend", "sup", "inv", "esp"]}, {"id": "como", "nombre": "Cómo trabajamos", "vistas": ["pol", "gui"]}],
-  items: [{"t": "Formas de pago de las facturas", "v": "pago", "sub": "Menú Formas de pago · registrar Deuna, transferencias, Tipti, Shopping Dólares, MobiSol", "kw": "forma pago formas deuna transferencia banco tipti shopping dolares mobisol voucher factura"}, {"t": "Inicio", "v": "inicio", "sub": "Inicio · anuncios, actividades y venta del mes", "kw": "inicio anuncios actividades caja chica avisos"}, {"t": "Venta del mes (Flash de Ventas)", "v": "inicio", "sub": "Inicio", "kw": "ventas venta presupuesto meta flash cumplimiento"}, {"t": "Pendientes", "v": "pend", "sub": "Mi trabajo", "kw": "tareas hallazgos correcciones corregir vencidos"}, {"t": "Supervisión", "v": "sup", "sub": "Mi trabajo · autosupervisión e historial", "kw": "supervisar autosupervision visita checklist historial puntaje"}, {"t": "Inventario", "v": "inv", "sub": "Mi trabajo · conteo de la semana", "kw": "conteo muestreo top 50 stock existencias diferencias"}, {"t": "Lista de espera", "v": "esp", "sub": "Mi trabajo › Lista de espera · lo que pide un cliente", "kw": "cliente pedido registrar venta futura lista de espera sin stock"}, {"t": "Políticas", "v": "pol", "sub": "Cómo trabajamos · leer y responder la prueba", "kw": "normas reglas lineamientos prueba preguntas leer"}, {"t": "Manuales y guías", "v": "gui", "sub": "Cómo trabajamos", "kw": "manual guia proceso procedimiento como hacer"}],
+  temas: [{"id": "inicio", "nombre": "Inicio", "vistas": ["inicio"]}, {"id": "ventas", "nombre": "Formas de pago", "vistas": ["pago"]}, {"id": "trabajo", "nombre": "Mi trabajo", "vistas": ["pend", "sup", "inv", "esp", "per"]}, {"id": "como", "nombre": "Cómo trabajamos", "vistas": ["pol", "gui"]}],
+  items: [{"t": "Formas de pago de las facturas", "v": "pago", "sub": "Menú Formas de pago · registrar Deuna, transferencias, Tipti, Shopping Dólares, MobiSol", "kw": "forma pago formas deuna transferencia banco tipti shopping dolares mobisol voucher factura"}, {"t": "Inicio", "v": "inicio", "sub": "Inicio · anuncios, actividades y venta del mes", "kw": "inicio anuncios actividades caja chica avisos"}, {"t": "Venta del mes (Flash de Ventas)", "v": "inicio", "sub": "Inicio", "kw": "ventas venta presupuesto meta flash cumplimiento"}, {"t": "Pendientes", "v": "pend", "sub": "Mi trabajo", "kw": "tareas hallazgos correcciones corregir vencidos"}, {"t": "Supervisión", "v": "sup", "sub": "Mi trabajo · autosupervisión e historial", "kw": "supervisar autosupervision visita checklist historial puntaje"}, {"t": "Inventario", "v": "inv", "sub": "Mi trabajo · conteo de la semana", "kw": "conteo muestreo top 50 stock existencias diferencias"}, {"t": "Fotos de perchas", "v": "per", "sub": "Mi trabajo · una foto por góndola o percha, con fecha y hora", "kw": "perchas percha gondola gondolas exhibicion fotos foto isaac merchandising vitrina"}, {"t": "Lista de espera", "v": "esp", "sub": "Mi trabajo › Lista de espera · lo que pide un cliente", "kw": "cliente pedido registrar venta futura lista de espera sin stock"}, {"t": "Políticas", "v": "pol", "sub": "Cómo trabajamos · leer y responder la prueba", "kw": "normas reglas lineamientos prueba preguntas leer"}, {"t": "Manuales y guías", "v": "gui", "sub": "Cómo trabajamos", "kw": "manual guia proceso procedimiento como hacer"}],
   extra: function(){
     const D = window.TEM_DATA && TEM_DATA(); if (!D) return [];
     const out = [];
