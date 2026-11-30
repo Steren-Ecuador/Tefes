@@ -664,7 +664,7 @@ function fpgWizard(o){
   Object.keys(EXW).forEach(n => { AYUDA[n] = PLA[EXW[n].p] || ''; });
   const gExtra = g => (o.extras || []).filter(x => g === 'asesor' ? x.p !== 'D' : x.g === g).map(x => x.n);
   const FORMAS = (GRUPOS[o.grupo || 'tr'] || GRUPOS.tr).concat(gExtra(o.grupo || 'tr')).filter(f => permitidas.indexOf(f) >= 0);
-  const FPG_APAGADAS = {'Préstamo empleado': 1, 'Descuento inventario': 1};   // fpg18: se ven transparentes, aún no se usan
+  const FPG_APAGADAS = {'Préstamo empleado': 1};   /* fdi1 30-nov: Descuento inventario activo */   // fpg18: se ven transparentes, aún no se usan
   const solo = FORMAS.length === 1;
   const CUENTAS = o.cuentas && o.cuentas.length ? o.cuentas : BANCOS;   // fpg8: cuentas de la empresa (Diego las define)
   const TIT = {tr: 'Registrar pago con transferencia', ot: 'Registrar otra forma de pago', asesor: 'Registrar forma de pago'}[o.grupo || 'tr'] || 'Registrar forma de pago';
