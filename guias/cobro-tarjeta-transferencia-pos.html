@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cobro con tarjeta y transferencia en el POS</title>
+<style>
+body{margin:0}
+/* Layout: manual de una columna para leer en el teléfono; una tarjeta por proceso, pasos numerados */
+:root{
+  --bg:#f4f6f9; --card:#fff; --ink:#16202c; --muted:#5d6b7a; --line:#e2e7ee;
+  --brand:#0b4f8a; --brand-soft:#e7f0f9; --ok:#1a7f4b; --ok-soft:#e5f5ec; --warn:#b26a00; --warn-soft:#fff3df;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --card:#1a222c; --ink:#e6ebf1; --muted:#9aa7b5; --line:#2b3542;
+  --brand:#6fb0ec; --brand-soft:#16304a; --ok:#3fb27a; --ok-soft:#14301f; --warn:#e3a13a; --warn-soft:#3a2a10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --card:#1a222c; --ink:#e6ebf1; --muted:#9aa7b5; --line:#2b3542;
+  --brand:#6fb0ec; --brand-soft:#16304a; --ok:#3fb27a; --ok-soft:#14301f; --warn:#e3a13a; --warn-soft:#3a2a10; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--brand)}
+h1{font-size:28px;line-height:1.2;margin:4px 0 8px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 8px;text-wrap:balance}
+h3{font-size:16px;margin:16px 0 6px;color:var(--brand)}
+p{margin:0 0 10px} .muted{color:var(--muted)}
+.paso{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;margin-bottom:8px}
+:root[data-theme="dark"] .num{color:#0b1824}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .num{color:#0b1824}}
+ul,ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.clave{background:var(--brand-soft);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.clave.warn{background:var(--warn-soft)}
+.indice{display:flex;flex-wrap:wrap;gap:8px}
+.indice a{font-size:14px;text-decoration:none;color:var(--brand);background:var(--brand-soft);border-radius:999px;padding:4px 12px}
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td b{color:var(--brand)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.dato b{display:block;font-size:22px;color:var(--brand);line-height:1.2}
+.dato span{font-size:14px;color:var(--muted)}
+.si-no{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.si-no > div{border-radius:10px;padding:12px}
+.si{background:var(--ok-soft)} .no{background:var(--warn-soft)}
+.si h3{color:var(--ok);margin-top:0} .no h3{color:var(--warn);margin-top:0}
+table{min-width:0}
+.frase{border-left:4px solid var(--brand);padding:8px 12px;background:var(--brand-soft);border-radius:0 10px 10px 0;margin:8px 0}
+</style>
+</head><body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TEFES · Guía de proceso</div>
+    <h1>Cobro con tarjeta y transferencia en el POS</h1>
+    <p class="muted">Cómo registrar en el POS un pago con tarjeta o por transferencia, Deuna o Tipti. Rige desde el 27 de noviembre de 2026.</p>
+    <div class="clave"><b>¿Por qué?</b> Para conciliar correctamente cada pago.</div>
+  </header>
+
+  <section class="paso" id="tarjeta">
+    <div class="num">A</div>
+    <h2>Pago con tarjeta (crédito o débito)</h2>
+    <ol>
+      <li>En el POS, toca <b>Tarjeta de Crédito</b> o <b>Tarjeta de Débito</b>, según la tarjeta del cliente.</li>
+      <li>En <b>Banco</b>, elige <b>22 - TARJETAS</b>. Ya no aparece la marca de la tarjeta.</li>
+      <li>Llena los 3 datos del voucher: <b>No. tarjeta</b> (BIN: los primeros dígitos de la tarjeta que salen impresos en el voucher), <b>Número de Voucher</b> y <b>Autorización</b>. Luego toca <b>Procesar pago</b>.</li>
+    </ol>
+  </section>
+
+  <section class="paso" id="transferencia">
+    <div class="num">B</div>
+    <h2>Pago por transferencia, Deuna o Tipti</h2>
+    <ol>
+      <li>Toca <b>Transferencia Electrónica</b>.</li>
+      <li>En <b>Banco</b>, elige la opción exacta: <b>16 - Transferencia bancaria</b>, <b>17 - Deuna</b> o <b>20 - TIPTI</b>.</li>
+      <li>Escribe el <b>número de comprobante</b> en "Número de Voucher" y toca <b>Procesar pago</b>.</li>
+    </ol>
+    <div class="clave warn">En una transferencia nunca elijas <b>22 - TARJETAS</b>.</div>
+  </section>
+
+  <section class="paso" id="ojo">
+    <h2>Ojo</h2>
+    <ul>
+      <li>El mismo número de comprobante va también en <b>Formas de pago</b> de la app, con su foto, el mismo día.</li>
+      <li>Si el cliente paga con dos formas, registra cada una con su valor.</li>
+    </ul>
+  </section>
+</div>
+</body></html>
