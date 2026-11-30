@@ -2158,11 +2158,13 @@ function garHtml(){
   const completo = dH.getUTCDate() >= dias, proy = a.usd * (completo ? 1 : dias / dH.getUTCDate());
   const tm = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(G.tomado || '');
   const tomTxt = tm ? new Intl.DateTimeFormat('es-EC', {weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC'}).format(new Date(Date.UTC(+tm[1], tm[2] - 1, +tm[3], 12))).replace(',', '') + (tm[4] ? ' ' + tm[4] + ':' + tm[5] : '') : '';
+  const pzA = (G.op || []).filter(r => String(r[0]).slice(0, 7) === G.mesA).reduce((s, r) => s + (+r[3] || 0), 0), ef = pzA ? a.q / pzA : null;   /* ge1 */
   const sube = G.mesP && p.usd ? proy >= p.usd : null;
   const fl = sube === null ? '' : (sube ? ' <span class="gt-up" title="Va por encima de ' + esc(nomMes(G.mesP)) + '">▲</span>' : ' <span class="gt-dn" title="Va por debajo de ' + esc(nomMes(G.mesP)) + '">▼</span>');
   const mA = nomMes(G.mesA), mP = G.mesP ? nomMes(G.mesP) : '';
   const tiles = '<div class="fl-mia"><div><span class="tiny muted">Garantías ' + (completo ? 'en ' + esc(mA) : 'al ' + fd(G.hasta)) + '</span><b>' + a.q + '</b></div>' +
     '<div><span class="tiny muted">Vendido</span><b>' + usd0.format(a.usd) + '</b></div>' +
+    (ef == null ? '' : '<div title="Garantías del POS ÷ piezas Steren de 700 pesos MX o más (Tableau)"><span class="tiny muted">Efectividad</span><b style="color:' + (ef >= .3 ? '#1d6b35' : ef >= .2 ? '#7a5200' : '#a12020') + '">' + (ef >= .3 ? '🟢 ' : ef >= .2 ? '🟡 ' : '🔴 ') + Math.round(ef * 100) + '%</b></div>') +   /* ge1 */
     (completo ? '' : '<div><span class="tiny muted">Proyección del mes</span><b>' + usd0.format(proy) + fl + '</b></div>') + '</div>';
   const ant = G.mesP ? '<div class="small gt-ant">' + esc(mP.charAt(0).toUpperCase() + mP.slice(1)) + ' completo: <b>' + p.q + ' garantías · ' + usd.format(p.usd) + '</b>' +
     (sube === null || completo ? '' : ' · <span class="' + (sube ? 'gt-up' : 'gt-dn') + '">' + (sube ? 'vas por encima' : 'vas por debajo') + '</span>') + '</div>' : '';
