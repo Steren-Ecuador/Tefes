@@ -1,0 +1,5 @@
+/* pch1 */.pch-l{display:block;font-size:13px;font-weight:600;margin:8px 0}.pch-l input,.pch-l select{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pch-b{gap:8px;margin-top:10px}.pch-b .btn{text-align:center;padding:12px;font-size:15px;cursor:pointer}
+.pch-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:6px 0 14px}.pch-f{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.pch-f img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#eef1f5}.pch-f>div{padding:6px 8px;display:flex;flex-direction:column;gap:2px}.pch-f b{font-size:13px;line-height:1.25}.pch-f .tiny{color:var(--muted)}
+.pch-f.err{border-color:var(--bad)}.pch-x{align-self:flex-start;margin-top:4px;background:none;border:0;padding:0;color:var(--bad);font-size:12px;text-decoration:underline;cursor:pointer}.pch-res{margin:10px 2px}
