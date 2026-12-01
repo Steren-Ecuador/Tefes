@@ -31,7 +31,10 @@ if modo == 'tienda':
     cambia('actToca(linea) + vfToca(linea)', 'actToca(linea) + perToca(linea) + vfToca(linea)')
     if '/* 8. Logros de la semana */' in s:
         cambia('    /* 8. Logros de la semana */', '    if (window.pchSlide) out.push(pchSlide(sl, bt));   // pch1\n    /* 8. Logros de la semana */')
-    cambia('\nwindow.__S = S;\n', '\n' + lee('tienda.js') + 'window.__S = S;\n')
+    import re as _re   # pch2: el bloque va justo después de 'const S = {...}' (antes del primer render con datos guardados)
+    _m = _re.search(r"\nconst S = \{data:null[^\n]*\n", s)
+    if not _m: sys.exit('NO ENCONTRÉ const S en ' + ruta)
+    s = s[:_m.end()] + '/* pch2: va aquí para que exista antes del primer render */\n' + lee('tienda.js') + s[_m.end():]
     cambia('</head>', '<style>' + lee('tienda.css') + '</style>\n</head>')
 elif modo in ('panel', 'admin'):
     vista = '<div class="view" data-view="perfotos" hidden>\n    <div id="pchBody"><div class="skeleton">Cargando fotos de perchas…</div></div>\n  </div>\n\n  '
