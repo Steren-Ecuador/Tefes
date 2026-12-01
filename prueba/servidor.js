@@ -594,5 +594,13 @@ function fpgValidar_(d, tienda, filas, hoy, formas, extras) {
     return {desde: '', hasta: '', motivos: {'Le pareció caro': 3, 'No teníamos stock': 2, 'Compró en otro lado': 1},
       tiendas: activas().slice(0, 6).map(function (t, i) { return {tienda: t, n: 20 - i * 2, monto: 4000 - i * 300, aTiempo: 15 - i * 2, evaluables: 18 - i * 2, sinContacto: i, cerradas: 6 - i, cerradoUsd: 1500 - i * 180, perdidas: 2 + (i % 2), abiertas: 8}; })}; };
 
+  /* pch1: fotos de perchas (en memoria; en la app real van a Drive y a la hoja 'Perchas fotos') */
+  var PCHF = [];
+  API.apiPerchasTienda = function (tok) { var t = tiendaDe(tok); return {fotos: PCHF.filter(function (x) { return x.tienda === t; }), carpeta: ''}; };
+  API.apiPerchaSubir = function (tok, dataUrl, percha, quien) { var t = tiendaDe(tok), d = new Date();
+    var x = {id: 'PCH-' + d.getTime(), fecha: DB.isoDe(d), hora: DB.hm(d), tienda: t, percha: S(percha) || 'Percha', quien: S(quien), archivo: '', url: dataUrl, carpeta: '', estado: 'Vigente'}; PCHF.unshift(x); return x; };
+  API.apiPerchaBorrar = function (tok, id) { tiendaDe(tok); PCHF = PCHF.filter(function (x) { return x.id !== id; }); return {ok: true}; };
+  API.apiPerchasPanel = function (p) { panelOk(p); return {fotos: PCHF, tiendas: activas(), raiz: ''}; };
+
   window.TEFES_SERVIDOR = API;
 })();
