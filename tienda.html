@@ -2276,6 +2276,39 @@ function pfTAbrir(){
       api('apiPFReasignar', sel.dataset.id, sel.value).then(() => pfTCargar(true)).then(Y => { pinta(Y); pfTDetalle(); }, e => { sel.disabled = false; alert(e.message); }); }); };
   pfTCargar(true).then(X => { pinta(X); pfTDetalle(); }, e => { const b = $('#pfB'); if (b) b.textContent = e.message; });
 }
+
+/* tm1: timbradas de hoy y $ por hora (pestaña privada Timbradas de CLAVES, la carga la nube cada día 10:19) */
+const tmUsd = n => '$' + (Math.round(n * 100) / 100).toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const tmUsd0 = n => '$' + Math.round(n).toLocaleString('es-EC');
+function tmAvisoHtml(d, cargado, hoy){
+  if (!cargado || cargado.slice(0, 10) !== hoy) return '<div class="small faint">Las timbradas de hoy se revisan a las 10:20.</div>';
+  const A = d.aviso || [];
+  if (!A.length) return '<div class="small" style="color:var(--good,#1a7f37)">✓ Todos los que entraban hasta las ' + esc(cargado.slice(11, 16)) + ' timbraron a tiempo.</div>';
+  return A.map(a => '<div style="padding:5px 0;border-bottom:1px solid rgba(127,127,127,.18)">' + (a.estado === 'sin' ? '🔴 ' : '🟠 ') + '<b>' + esc(a.n) + '</b> · entra ' + esc(a.entra) + ' · ' +
+    (a.estado === 'sin' ? '<span style="color:var(--bad)">no ha timbrado</span>' : 'llegó ' + esc(a.llego) + ' (' + a.min + ' min tarde)') + '</div>').join('') +
+    '<div class="small faint" style="margin-top:4px">Según el ERP a las ' + esc(cargado.slice(11, 16)) + '. Se cuenta tarde desde 6 minutos.</div>';
+}
+function tmTablaHtml(d){
+  const F = d.filas || [];
+  if (!F.length) return '<div class="small faint">Todavía no hay días completos este mes.</div>';
+  return '<div class="uni-t"><table><thead><tr><th>Persona</th><th>Días</th><th>Horas</th><th>Venta</th><th>$ por hora</th></tr></thead><tbody>' +
+    F.map(x => '<tr><td>' + esc(x.n) + '</td><td class="n">' + x.dias + '</td><td class="n">' + x.horas + '</td><td class="n">' + tmUsd0(x.venta) + '</td><td class="n"><b>' + tmUsd(x.xh) + '</b></td></tr>').join('') +
+    '<tr><td><b>Tienda</b></td><td></td><td class="n"><b>' + d.horas + '</b></td><td class="n"><b>' + tmUsd0(d.venta) + '</b></td><td class="n"><b>' + tmUsd(d.xh) + '</b></td></tr></tbody></table></div>' +
+    '<div class="small faint" style="margin-top:4px">Venta del ERP ÷ horas timbradas (entrada a salida, sin el almuerzo), solo días con entrada y salida, hasta ayer.</div>';
+}
+/* /tm1 comun */
+let TM_T = null;
+function tmCargar(){ if (TM_T) return Promise.resolve(TM_T); return api('apiTimbradasTienda').then(x => (TM_T = x)); }
+function tmDetalle(){ const el = document.getElementById('tmDet'); if (!el || !TM_T) return; const A = TM_T.d.aviso || [], s = A.filter(a => a.estado === 'sin').length, t = A.length - s;
+  el.textContent = !TM_T.cargado || TM_T.cargado.slice(0, 10) !== TM_T.hoy ? 'Se revisa cada día a las 10:20 · $ por hora del mes' : A.length ? [s ? s + ' sin timbrar' : '', t ? t + ' tarde' : ''].filter(Boolean).join(' · ') : 'Todos timbraron a tiempo ✓';
+  el.style.color = s ? 'var(--bad)' : t ? 'var(--warn)' : 'var(--muted)'; }
+function tmAbrir(){
+  openModal('<h3 style="margin-top:0">Timbradas · ' + esc(S.data.tienda) + '</h3><div id="tmB" class="small muted">Cargando…</div><button class="btn" id="tmX" style="width:100%;margin-top:12px">Cerrar</button>');
+  $('#tmX').onclick = closeModal;
+  tmCargar().then(T => { const b = $('#tmB'); if (b) { b.className = ''; b.innerHTML = '<h4 style="margin:4px 0 6px">⏰ Hoy</h4>' + tmAvisoHtml(T.d, T.cargado, T.hoy) + '<h4 style="margin:16px 0 6px">💵 $ por hora del mes</h4>' + tmTablaHtml(T.d); } },
+    e => { const b = $('#tmB'); if (b) b.textContent = e.message; });
+}
+function tmIniciar(){ const b = $('#tmVer'); if (b) b.onclick = tmAbrir; return tmCargar().then(tmDetalle, () => {}); }
 function uniAbrir(){
   openModal('<h3 style="margin-top:0">Universidad Steren · ' + esc(S.data.tienda) + '</h3><div id="uniB" class="small muted">Cargando…</div><button class="btn" id="uniX" style="width:100%;margin-top:12px">Cerrar</button>');
   $('#uniX').onclick = closeModal;
@@ -2355,7 +2388,7 @@ function renderInicio(){
     linea('Autosupervisión de la semana', auto ? 'Hecha el ' + fechaCorta(auto.fecha) + ' · ' + pct(auto.total) : 'Todavía no se hace',
       auto ? 'var(--muted)' : 'var(--warn)', auto ? '' : '<button class="btn primary" data-ir="sup">Hacer</button>') +
     (D.inventario ? linea('Muestreo Top 50', esc(invTexto(D.inventario)), D.inventario.fase && D.inventario.fase !== 'Enviado' ? 'var(--warn)' : 'var(--muted)', '<button class="btn" data-ir="inv">Ver</button>') : '') +
-    actToca(linea) + /* pch3 apagado: perToca(linea) + */ vfToca(linea) + polToca(linea) + guiaToca(linea) + linea('Universidad Steren del equipo', '<span id="uniDet">Avance de cada persona</span>', 'var(--muted)', '<button class="btn" id="uniVer">Ver</button>') + linea('📋 Proformas del equipo', '<span id="pfDet">Seguimiento de cada asesor</span>', 'var(--muted)', '<button class="btn" id="pfVer">Ver</button>') + '<details' + (primera ? ' open' : '') + '><summary>¿Cómo funciona?</summary><ol class="pasos">' +
+    actToca(linea) + /* pch3 apagado: perToca(linea) + */ vfToca(linea) + polToca(linea) + guiaToca(linea) + linea('⏰ Timbradas y $ por hora', '<span id="tmDet">Revisando…</span>', 'var(--muted)', '<button class="btn" id="tmVer">Ver</button>') + linea('Universidad Steren del equipo', '<span id="uniDet">Avance de cada persona</span>', 'var(--muted)', '<button class="btn" id="uniVer">Ver</button>') + linea('📋 Proformas del equipo', '<span id="pfDet">Seguimiento de cada asesor</span>', 'var(--muted)', '<button class="btn" id="pfVer">Ver</button>') + '<details' + (primera ? ' open' : '') + '><summary>¿Cómo funciona?</summary><ol class="pasos">' +
       '<li>Cada persona lee los anuncios y confirma con su nombre.</li>' +
       '<li>En <b>Pendientes</b>, corrige lo que encontró el supervisor y envíalo con foto.</li>' +
       '<li>En <b>Inventario</b>, haz el Muestreo Top 50 con el teléfono y anota en la lista de espera lo que un cliente pide y no tenemos.</li>' +
@@ -2368,6 +2401,7 @@ function renderInicio(){
   const ub = $('#uniVer'); if (ub) ub.onclick = uniAbrir;
   const pb = $('#pfVer'); if (pb) pb.onclick = pfTAbrir; pfTCargar().then(pfTDetalle, () => {});   // pf2:
   uniTiendaCargar().then(uniDetalle, () => {});
+  tmIniciar();   // tm1
 }
 function marcaInicio(){ const el = $('#bIni'); if (el) el.hidden = !(S.data.anuncios || []).some(a => activo(a) && (faltan(a).length || !gente().length && !a.lecturas.length)); }
 
@@ -3299,6 +3333,7 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
       r.llego ? (r.llego === 1 ? 'Llegó un producto que espera un cliente' : 'Llegaron ' + r.llego + ' productos que esperan clientes') : r.bodega ? (r.bodega === 1 ? 'Un producto que espera un cliente está en otra tienda' : r.bodega + ' productos que esperan clientes están en otras tiendas') : (r.viejos === 1 ? 'Un cliente espera hace más de 60 días' : r.viejos + ' clientes esperan hace más de 60 días'),
       r.llego ? 'Contacta al cliente hoy.' : r.bodega ? 'Pide la transferencia a tu tienda.' : 'Llámalo y ofrécele una alternativa.', bt('Ver lista de espera', 'data-ir="esp"')));
     out.push(sl(3, '<div class="tk-pic">🧾</div>', 'Clientes', 'Proformas del equipo', '<span id="pfDet">Revisando…</span>', bt('Ver proformas', 'id="pfVer"')));
+    out.push(sl(3, '<div class="tk-pic">⏰</div>', 'Equipo', 'Timbradas de hoy', '<span id="tmDet">Revisando…</span>', bt('Ver timbradas y $ por hora', 'id="tmVer"')));   // tm1
     /* pch3 apagado: if (window.pchSlide) out.push(pchSlide(sl, bt)); */
     /* 8. Logros de la semana */
     const inv = D.inventario, invOk = inv && (!inv.fase || inv.fase === 'Enviado'), ex = inv && inv.exactitud != null ? Math.round(inv.exactitud * (inv.exactitud <= 1 ? 100 : 1)) : null;
@@ -3355,6 +3390,7 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
     const ub = $('#uniVer'); if (ub) ub.onclick = uniAbrir;
     const pb = $('#pfVer'); if (pb) pb.onclick = pfTAbrir; pfTCargar().then(pfTDetalle, () => {}).then(tkAjustar);
     uniTiendaCargar().then(uniDetalle, () => {}).then(tkAjustar);
+    tmIniciar().then(tkAjustar);   // tm1
     tkAjustar(); setTimeout(tkAjustar, 400);
   };
   /* al salir del Inicio, el #main vuelve a su margen normal */
