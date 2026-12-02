@@ -5363,7 +5363,7 @@ function nuevaSupervision(){
   $('#drawer').innerHTML = `<div class="drawer-bg"><div class="drawer" role="dialog" aria-label="Nueva supervisión">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2>Nueva supervisión</h2><button class="btn" id="dClose">Cerrar</button></div>
     <p class="small muted" style="margin:0">Elige la tienda. El formulario se abre en otra pestaña y, al guardarlo, aparece aquí al pulsar Actualizar.</p>
-    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nsExp"> ⚡ Express: 25 puntos clave (cuenta como supervisión completa; lo que no revises cuenta como Cumple)</label>
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nsExp"> ⚡ Express: 20 puntos clave (cuenta como supervisión completa; lo que no revises cuenta como Cumple)</label>
     <div>${L.map(fila).join('')}</div>
   </div></div>`;
   const cerrar = () => $('#drawer').innerHTML = '';
