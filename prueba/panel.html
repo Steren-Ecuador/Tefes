@@ -1107,6 +1107,7 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
     <div id="garBody"></div>
     <div id="fdBody"></div>
     <div id="ppBody"></div>
+    <div id="tmBody"></div><!-- tm1 -->
   </div>
 
   <div class="view" data-view="calendario" hidden>
@@ -1332,6 +1333,7 @@ async function cargar(liviano){
     api('apiAvisosPanel').then(a => { st.avisos = a; renderAvisos(); }).catch(() => {});
     api('apiActividadesPanel').then(a => { st.act = a; renderActividades(); }).catch(() => {});
     api('apiUniPanel').then(u => { st.uni = u; renderUniversidad(); }).catch(() => {});   // uni1:
+    api('apiTimbradasPanel').then(x => { st.tm = x; renderTimbradas(); }).catch(() => {});   // tm1:
     api('apiPoliticasTextoPanel').then(x => { st.polTx = x; renderPoliticas(); }).catch(() => { st.polTx = null; renderPoliticas(); });
     api('apiContactosPanel').then(c => { st.contactos = c; renderContactos(); }).catch(() => { st.contactos = []; renderContactos(); });
   } catch (e) {
@@ -1778,7 +1780,7 @@ function render(){
   $('#fSec').innerHTML = '<option value="">Todas las secciones</option>' + SECS.map(s => `<option value="${esc(SEC_NAMES[s])}" ${st.fSec === SEC_NAMES[s] ? 'selected' : ''}>${s}) ${esc(SEC_NAMES[s])}</option>`).join('');
   renderPend();
   renderContactos();
-  renderAvisos(); renderActividades(); renderUniversidad();
+  renderAvisos(); renderActividades(); renderUniversidad(); renderTimbradas();   // tm1
   renderSupervision();
   renderInventario();
   renderPoliticas();
@@ -1886,6 +1888,37 @@ function renderPF(){
     (mt.length ? '<div class="small" style="margin-top:8px"><b>Por qué se pierden:</b> ' + mt.map(m => esc(m) + ' ' + M[m]).join(' · ') + '</div>' : '') +
     '<div class="uni-s" style="margin-top:6px">"Esperando" = abiertas con más de 48 h sin ningún contacto. Cierre = cerradas ÷ nuevas del periodo.</div>';
   el.querySelectorAll('[data-pfp]').forEach(b => b.onclick = () => { st.pfPer = b.dataset.pfp; api('apiPFPanel', st.pfPer).then(x => { st.pf = x; renderPF(); }).catch(() => {}); });
+}
+
+/* tm1: timbradas de hoy y $ por hora (pestaña privada Timbradas de CLAVES, la carga la nube cada día 10:19) */
+const tmUsd = n => '$' + (Math.round(n * 100) / 100).toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const tmUsd0 = n => '$' + Math.round(n).toLocaleString('es-EC');
+function tmAvisoHtml(d, cargado, hoy){
+  if (!cargado || cargado.slice(0, 10) !== hoy) return '<div class="small faint">Las timbradas de hoy se revisan a las 10:20.</div>';
+  const A = d.aviso || [];
+  if (!A.length) return '<div class="small" style="color:var(--good,#1a7f37)">✓ Todos los que entraban hasta las ' + esc(cargado.slice(11, 16)) + ' timbraron a tiempo.</div>';
+  return A.map(a => '<div style="padding:5px 0;border-bottom:1px solid rgba(127,127,127,.18)">' + (a.estado === 'sin' ? '🔴 ' : '🟠 ') + '<b>' + esc(a.n) + '</b> · entra ' + esc(a.entra) + ' · ' +
+    (a.estado === 'sin' ? '<span style="color:var(--bad)">no ha timbrado</span>' : 'llegó ' + esc(a.llego) + ' (' + a.min + ' min tarde)') + '</div>').join('') +
+    '<div class="small faint" style="margin-top:4px">Según el ERP a las ' + esc(cargado.slice(11, 16)) + '. Se cuenta tarde desde 6 minutos.</div>';
+}
+function tmTablaHtml(d){
+  const F = d.filas || [];
+  if (!F.length) return '<div class="small faint">Todavía no hay días completos este mes.</div>';
+  return '<div class="uni-t"><table><thead><tr><th>Persona</th><th>Días</th><th>Horas</th><th>Venta</th><th>$ por hora</th></tr></thead><tbody>' +
+    F.map(x => '<tr><td>' + esc(x.n) + '</td><td class="n">' + x.dias + '</td><td class="n">' + x.horas + '</td><td class="n">' + tmUsd0(x.venta) + '</td><td class="n"><b>' + tmUsd(x.xh) + '</b></td></tr>').join('') +
+    '<tr><td><b>Tienda</b></td><td></td><td class="n"><b>' + d.horas + '</b></td><td class="n"><b>' + tmUsd0(d.venta) + '</b></td><td class="n"><b>' + tmUsd(d.xh) + '</b></td></tr></tbody></table></div>' +
+    '<div class="small faint" style="margin-top:4px">Venta del ERP ÷ horas timbradas (entrada a salida, sin el almuerzo), solo días con entrada y salida, hasta ayer.</div>';
+}
+/* /tm1 comun */
+function renderTimbradas(){
+  const el = $('#tmBody'); if (!el || !st.tm) return;
+  const D = st.tm, L = Object.keys(D.T || {}).filter(t => enCiudad(t)).sort((a, b) => D.T[b].xh - D.T[a].xh);
+  if (!L.length) { el.innerHTML = ''; return; }
+  el.innerHTML = '<section class="panel"><div class="panel-h"><h2>Timbradas y $ por hora<span class="cfil"></span></h2><span class="small faint">De mayor a menor venta por hora trabajada en el mes. Toca una tienda para ver a su equipo y quién no ha timbrado hoy.</span></div>' +
+    L.map(t => { const d = D.T[t], A = d.aviso || [], s = A.filter(a => a.estado === 'sin').length, ta = A.length - s;
+      const hoy = !D.cargado || D.cargado.slice(0, 10) !== D.hoy ? '' : A.length ? ' · <span style="color:' + (s ? 'var(--bad)' : 'var(--warn)') + '">' + [s ? s + ' sin timbrar' : '', ta ? ta + ' tarde' : ''].filter(Boolean).join(', ') + '</span>' : ' · hoy ✓';
+      return '<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>' + esc(t) + '</b> · ' + tmUsd(d.xh) + ' por hora' + hoy + '</summary>' +
+        '<div style="padding:8px 0 4px"><h4 style="margin:4px 0 6px">⏰ Hoy</h4>' + tmAvisoHtml(d, D.cargado, D.hoy) + '<h4 style="margin:14px 0 6px">💵 $ por hora del mes</h4>' + tmTablaHtml(d) + '</div></details>'; }).join('') + '</section>';
 }
 function renderUniversidad(){
   const sec = $('#universidad'), el = $('#uniBody'); if (!sec || !st.uni) return;

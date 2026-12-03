@@ -313,6 +313,8 @@
   API.apiFPGCorregirPanel = function (p) { panelOk(p); throw new Error('En la prueba no se corrigen registros.'); };
   API.apiFPGFotoPanel = function (p) { panelOk(p); return {url: 'https://drive.google.com/prueba-foto'}; };
   API.apiFPGCorregirTienda = function (tok) { tiendaDe(tok); throw new Error('En la prueba no se corrigen registros.'); };
+  API.apiTimbradasPanel = function (p) { panelOk(p); return {T: {}, cargado: '', hoy: ''}; };   // tm1: en la prueba no hay timbradas
+  API.apiTimbradasTienda = function (tok) { tiendaDe(tok); return {d: {aviso: [], filas: [], horas: 0, venta: 0, xh: 0}, cargado: '', hoy: ''}; };
   API.apiUniPanel = function (p) { panelOk(p); return {fecha: '', total: 0, filas: []}; };   // Universidad Steren: en la prueba no hay lecturas de cursos
   API.apiUniTienda = function (tok) {   // c01u: datos de ejemplo, uno sin cuenta, uno con carreras a medias y uno sin entrar hace 20 días
     var t = tiendaDe(tok), g = gente(t), hoy = DB.isoDe(new Date());
