@@ -626,6 +626,7 @@ tr.on td{background:var(--accent-soft)}
 .cum-bar i{display:block;height:100%;background:var(--good)}
 /* uni1: informe Universidad Steren */
 .uni-t{overflow-x:auto;-webkit-overflow-scrolling:touch}.uni-t table{width:100%;border-collapse:collapse;font-size:13px}.uni-t th{text-align:left;font-weight:600;opacity:.7;padding:6px 6px;border-bottom:1px solid rgba(127,127,127,.3);white-space:nowrap}.uni-t td{padding:7px 6px;border-bottom:1px solid rgba(127,127,127,.18);vertical-align:top}.uni-t td.n{white-space:nowrap}.uni-e{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.uni-e.r{background:#fde9e7;color:#c0352b}.uni-e.a{background:#fff3e0;color:#b25c00}.uni-e.o{background:#e5f5ec;color:#1a7f4b}.uni-res{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.uni-s{font-size:12px;opacity:.7}
+/* ap1 */ .ap1-box{border:2px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;margin:6px 0}.ap1-box .btn{align-self:flex-start}
 </style>
 
 <style>
@@ -3906,6 +3907,28 @@ if ($('#fQ')) $('#fQ').oninput = e => { st.fQ = e.target.value; renderPend(); };
 $('#refresh').onclick = () => cargar();
 $('#carpeta').href = CARPETA_URL;
 
+/* ap1: */
+/* El admin de Diego abre aquí un pendiente con lo que eligió; se guarda por Apps Script con un toque */
+function ap1Abrir(){
+  const q = new URLSearchParams(location.search), id = q.get('pend'); if (!id || !st.d) return;
+  const p = st.d.pend.find(x => x.id === id);
+  if (!p) { toast('No encontré el pendiente ' + id + '. Pulsa Actualizar.', 7000); return; }
+  detalle(id);
+  const est = q.get('est') || '', msg = q.get('msg') || '', fe = /^\d{4}-\d{2}-\d{2}$/.test(q.get('fecha') || '') ? q.get('fecha') : '';
+  const dr = document.querySelector('#drawer .drawer'); if (!est || !dr) return;
+  if (!puede(p)) { toast('Entra con tu código de administrador para guardar este pendiente.', 8000); return; }
+  const nom = {Cerrado:'Validar y cerrar', Reabierto:'Reabrir y devolver a la tienda', Mensaje:'Enviar mensaje a la tienda', Pendiente:'Mover a Abierto', 'En proceso':'Mover a En proceso', 'Por validar':'Mover a Por validar'}[est] || est;
+  const box = document.createElement('div'); box.className = 'ap1-box';
+  box.innerHTML = `<b>Desde tu panel de administración</b><div>${esc(nom)}${msg ? ' · “' + esc(msg) + '”' : ''}${fe ? ' · fecha ' + esc(fmtF(fe)) : ''}</div><button class="btn primary" id="ap1Ok">Confirmar y guardar</button>`;
+  dr.insertBefore(box, dr.children[1] || null);
+  box.scrollIntoView({block:'nearest'});
+  $('#ap1Ok').onclick = async () => {
+    await guardarEstado(id, est, msg, $('#ap1Ok'), fe);
+    const b = $('#ap1Ok'); if (b && b.textContent === 'Reintentar') return;
+    try { history.replaceState(null, '', location.pathname + '?p=' + encodeURIComponent(q.get('p') || '') + location.hash); } catch (e) {}
+    toast('Guardado ✓. Ya puedes cerrar esta pestaña y pulsar Actualizar en tu panel.', 9000);
+  };
+}
 /* ---------- inicio ---------- */
 { let t = (location.hash || '').slice(1); if (VISTAS.indexOf(t) < 0) { try { t = localStorage.getItem('tabSup') || 'hoy'; } catch (e) { t = 'hoy'; } } ir(t); }
 pintarYo();
@@ -3923,6 +3946,7 @@ pintarYo();
     try { localStorage.setItem('supTefes', JSON.stringify(st.clave ? {nombre: st.yo.nombre, clave: st.clave} : {nombre: st.yo.nombre})); } catch (x) {}
   } catch (e) { try { localStorage.removeItem('supTefes'); } catch (x) {} } pintarYo(); if (st.d) render(); }
   try { await carga; } finally { if (!st.yo) login(); }
+  try { ap1Abrir(); } catch (e) {}   /* ap1 */
   setInterval(() => { if (document.visibilityState === 'visible') cargar(true); }, 300000);
 })();
 })();
