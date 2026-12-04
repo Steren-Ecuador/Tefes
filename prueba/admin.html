@@ -1,5 +1,19 @@
 <!-- TEFES · ENTORNO DE PRUEBAS: generado por generar_prueba.py desde el panel de administración. Datos de ejemplo. No editar a mano. -->
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>/* co1 */
+.co-sum{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin:4px 0 14px}.co-sum b{font-size:22px;background:#ffd84a;color:#101418;padding:1px 8px;border-radius:4px}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.co-card{border:1px solid var(--line,#e3e7eb);border-radius:12px;padding:14px;background:var(--card,#fff)}
+.co-hd{display:flex;justify-content:space-between;gap:10px;align-items:center}.co-hd h3{margin:0;font-size:18px}.co-hd small{display:block;color:var(--muted,#64748b)}
+.co-n{font-weight:800;font-size:15px;white-space:nowrap}.co-cal{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.co-cal span{font-size:12px;border:1px solid var(--line,#e3e7eb);border-radius:999px;padding:2px 9px;color:var(--muted,#64748b)}
+.co-t{font-size:12px;font-weight:700;color:var(--muted,#64748b);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+.co-it{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;padding:9px 0;border-top:1px solid var(--line,#e3e7eb)}
+.co-dot{width:11px;height:11px;border-radius:50%;margin-top:5px;border:2px solid #9aa4ae}.co-dot.En{border-color:#c48a00;background:linear-gradient(90deg,#c48a00 50%,transparent 50%)}.co-dot.Hecho{border-color:#0a7a46;background:#0a7a46}
+.co-tx{font-size:14px}.co-it.ok .co-tx{color:var(--muted,#64748b);text-decoration:line-through}.co-no{display:block;font-size:13px;color:var(--muted,#64748b);margin-top:2px;white-space:pre-wrap}
+.co-wh{font-size:12px;color:var(--muted,#64748b);text-align:right;white-space:nowrap}.co-wh b{display:block}.co-wh b.Hecho{color:#0a7a46}.co-wh b.En{color:#c48a00}
+.co-ed{grid-column:1/-1;display:grid;gap:8px;margin-top:6px}.co-ed select,.co-ed textarea{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line,#e3e7eb);border-radius:8px;width:100%;background:var(--card,#fff);color:inherit}.co-ed textarea{min-height:70px}
+.co-lnk{display:block;background:none;border:0;padding:4px 0;color:var(--muted,#64748b);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;min-height:30px}
+</style>
+</head><body>
 <meta name="robots" content="noindex, nofollow">
 <script src="datos.js"></script>
 <script src="conector-prueba.js"></script>
@@ -721,6 +735,7 @@ tr.fl-tot td{font-weight:700;border-bottom:0;background:var(--surface-2)}
   <nav class="tabs" id="tabs" aria-label="Secciones del panel">
     <button data-v="hoy">Inicio</button>
     <button data-v="calendario" title="Las visitas de todos a las tiendas, mes a mes">Calendario</button>
+    <button data-v="consultorias" title="Pendientes de las consultorías de Gerardo Rivero">Consultorías</button>
     <button data-v="anuncios" title="Anuncios a las tiendas y quién los leyó">Anuncios</button>
     <button data-v="mispendientes" hidden title="Solo tú: tus pendientes con Bodega, Contabilidad, Talento Humano y otras áreas">Mis pendientes<span class="n bad" id="nMp"></span></button>
     <button data-v="menus" title="Qué menú y opciones ve cada perfil">Menús por perfil</button>
@@ -748,6 +763,10 @@ tr.fl-tot td{font-weight:700;border-bottom:0;background:var(--surface-2)}
 </div></header>
 <div class="wrap">
   <div id="banner"></div>
+
+  <div class="view" data-view="consultorias" hidden><!-- co1 -->
+    <div id="coBody"><div class="skeleton">Cargando consultorías…</div></div>
+  </div>
 
   <div class="view" data-view="calendario" hidden>
     <div id="calBody"><div class="skeleton">Cargando el calendario…</div></div>
@@ -1050,7 +1069,7 @@ function mpfDefecto(p, tema, op, adm){
   window.mpfAbrir = function(){ const go = () => { if (typeof st !== 'undefined' && st.mcp) { if (!S.cargado) cargar(); else pintar(); } else setTimeout(go, 500); }; go(); };
   if (location.hash === '#menus') setTimeout(window.mpfAbrir, 300);
   /* mp6: tu propio menú sigue el orden del perfil Administrador (Diego 9-nov) */
-  const KA = {'hoy|val': 'inicio/validacion', 'hoy|sup': 'inicio/supervision', 'hoy|ven': 'inicio/ventas', 'hoy|act': 'inicio/actividades', 'supervision|': 'supervision/nueva', 'pendientes|': 'supervision/pendientes', 'calendario|': 'supervision/calendario',
+  const KA = {'hoy|val': 'inicio/validacion', 'hoy|sup': 'inicio/supervision', 'hoy|ven': 'inicio/ventas', 'hoy|act': 'inicio/actividades', 'supervision|': 'supervision/nueva', 'pendientes|': 'supervision/pendientes', 'calendario|': 'supervision/calendario', 'consultorias|': 'supervision/consultorias',
     'anuncios|': 'anuncios/leer', 'flash|fl': 'ventas/flash', 'flash|fd': 'ventas/explorar', 'flash|gar': 'ventas/garantias', 'flash|pp': 'ventas/presupuesto', 'formaspago|': 'formaspago/tr', 'formaspago|tr': 'formaspago/tr', 'formaspago|ot': 'formaspago/ot', 'inventario|top': 'mercaderia/top', 'inventario|stock': 'mercaderia/stock', 'transferencias|': 'mercaderia/transferencias', 'carterab2b|': 'ventas/cartera',
     'universidad|tabla': 'universidad/tabla', 'universidad|gol': 'universidad/gol', 'universidad|car': 'universidad/car', 'universidad|al': 'universidad/al',
     'politicas|leer': 'politicas/politicas', 'guias|': 'politicas/guias', 'politicas|rep': 'politicas/reporte', 'equipo|per': 'uso/per', 'equipo|hora': 'uso/hora', 'equipo|sup': 'uso/sup',
@@ -1765,7 +1784,7 @@ function hlPintar(filas, todas){
 }
 /* mn1: sub-opciones del menú por temas (Diego 8-nov): una vista muestra solo la parte elegida */
 (function(){
-  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"], ["carterab2b", "", "Cartera B2B"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["transferencias", "", "Transferencias"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "uso": [["equipo", "per", "Uso por perfil"], ["equipo", "hora", "Por hora"], ["equipo", "sup", "Equipo de supervisión"]], "contactos": [["enlaces", "tel", "Teléfonos"], ["enlaces", "wa", "WhatsApp"], ["enlaces", "mail", "Correos"], ["enlaces", "hor", "Horarios de atención"], ["enlaces", "lk", "Enlaces para compartir"]], "clientes": [["reclamos", "pf", "Proformas"], ["reclamos", "vf", "Lista de espera"]], "sistema": [["fuentes", "", "Fuentes"], ["mispendientes", "", "Mis pendientes"], ["catalogo", "", "Catálogo de colaboradores"], ["menus", "", "Menús por perfil"], ["vercomo", "", "Ver como"]]};
+  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"], ["consultorias", "", "Consultorías"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"], ["carterab2b", "", "Cartera B2B"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["transferencias", "", "Transferencias"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "uso": [["equipo", "per", "Uso por perfil"], ["equipo", "hora", "Por hora"], ["equipo", "sup", "Equipo de supervisión"]], "contactos": [["enlaces", "tel", "Teléfonos"], ["enlaces", "wa", "WhatsApp"], ["enlaces", "mail", "Correos"], ["enlaces", "hor", "Horarios de atención"], ["enlaces", "lk", "Enlaces para compartir"]], "clientes": [["reclamos", "pf", "Proformas"], ["reclamos", "vf", "Lista de espera"]], "sistema": [["fuentes", "", "Fuentes"], ["mispendientes", "", "Mis pendientes"], ["catalogo", "", "Catálogo de colaboradores"], ["menus", "", "Menús por perfil"], ["vercomo", "", "Ver como"]]};
   window.MN_SUB = window.MN_SUB || {};
   window.MN_T_REF = MN_T;   // mp6
   const subsDe = v => { const r = []; Object.keys(MN_T).forEach(t => MN_T[t].forEach(x => { if (x[0] === v && x[1]) r.push(x); })); return r; };
@@ -3771,7 +3790,70 @@ function renderFuentes(){
     <div class="small">Actualizado ${esc(fF(x.u, 1) || '–')}${x.u ? ' <span class="faint">(' + esc(hace(x.u)) + ')</span>' : ''}${x.h ? ' · datos hasta ' + esc(fF(x.h)) : ''}</div>
     ${x.n ? `<div class="small faint">${esc(x.n)}</div>` : ''}</div></div>`).join('') + '</div>';
 }
-const VISTAS = ['supervision','hoy','calendario','mispendientes','fuentes','menus','catalogo','flash','anuncios','pendientes','whatsapp','inventario','vivo','transferencias','servicio','politicas','reclamos','guias','universidad','perchas','supervisores','equipo','enlaces','formaspago','vercomo','carterab2b','perfotos'];   // fpg1 vc1
+const VISTAS = ['supervision','hoy','calendario','consultorias','mispendientes','fuentes','menus','catalogo','flash','anuncios','pendientes','whatsapp','inventario','vivo','transferencias','servicio','politicas','reclamos','guias','universidad','perchas','supervisores','equipo','enlaces','formaspago','vercomo','carterab2b','perfotos'];   // fpg1 vc1
+/* co1: consultorías */
+const CO = {d: null, ed: null, cargando: false};
+function coPuede(){ return true; }
+const CO_TIENDAS = [{t: 'Mall del Sol', g: 'Fernando Aldas', op: 79, im: 98, visita: '24-nov'}, {t: 'Urdesa', g: 'Mikaela Merchán', op: 76, im: 100, visita: '26-nov'},
+  {t: 'Samborondón', g: 'Freddy Mosquera', op: 83, im: 100, visita: '25-nov'}, {t: 'Condado', g: 'Mauricio Osorio', op: 90, im: 98, visita: '1-dic'}];
+const CO_EST = ['Pendiente', 'En curso', 'Hecho'];
+function coLeer(){
+  return getRange("'Consultorías'!A1:I", true).then(v => ({tiendas: CO_TIENDAS, estados: CO_EST, filas: (v || []).slice(1).filter(r => String(r[0] || '').trim()).map((r, i) => ({
+    fila: i + 2, clave: String(r[0]).trim(), tienda: String(r[1] || '').trim(), tipo: /^im/i.test(r[2]) ? 'im' : 'op', pendiente: r[3] || '', cierre: r[4] || '',
+    estado: CO_EST.indexOf(String(r[5] || '').trim()) >= 0 ? String(r[5]).trim() : 'Pendiente', nota: r[6] || '', fecha: r[7] || '', por: r[8] || ''}))}));
+}
+function coEscribir(k, estado, nota){
+  const f = CO.d.filas.find(x => x.clave === k); if (!f) return Promise.reject(new Error('Ese pendiente ya no está en la lista.'));
+  const p = n => ('0' + n).slice(-2), d = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Guayaquil'}));
+  const fecha = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  nota = String(nota || '').replace(/^[=+\-@]/, ' ');
+  return setRange("'Consultorías'!F" + f.fila + ':I' + f.fila, [[estado, nota, fecha, 'Diego Revelo']]).then(() => ({clave: k, estado, nota, fecha, por: 'Diego Revelo'}));
+}
+function coCargar(forzar){
+  if (CO.cargando || (CO.d && !forzar)) { coRender(); return; }
+  CO.cargando = true;
+  coLeer().then(d => { CO.d = d; CO.cargando = false; coRender(); })
+    .catch(e => { CO.cargando = false; const b = $('#coBody'); if (b) b.innerHTML = '<div class="small" style="color:var(--bad)">' + esc(e.message) + '</div>'; });
+}
+function coItem(r){
+  const cls = r.estado.split(' ')[0], ed = CO.ed === r.clave;
+  return '<div class="co-it' + (r.estado === 'Hecho' ? ' ok' : '') + '"><span class="co-dot ' + cls + '"></span><div><span class="co-tx">' + esc(r.pendiente) + '</span>' +
+    (r.nota ? '<span class="co-no">' + esc(r.nota) + '</span>' : '') +
+    (r.fecha ? '<span class="co-no" style="font-size:12px">' + esc(r.por ? r.por + ' · ' : '') + esc(r.fecha) + '</span>' : '') +
+    (coPuede() && !ed ? '<button type="button" class="co-lnk" data-coed="' + esc(r.clave) + '">Editar</button>' : '') + '</div>' +
+    '<div class="co-wh"><b class="' + cls + '">' + esc(r.estado) + '</b>' + esc(r.cierre) + '</div>' +
+    (ed ? '<div class="co-ed"><label class="small">Estado<select id="coSt">' + CO.d.estados.map(x => '<option' + (x === r.estado ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+      '<label class="small">Observación<textarea id="coNo" maxlength="800">' + esc(r.nota) + '</textarea></label>' +
+      '<div class="row"><button type="button" class="btn ghost grow" data-coed="">Cancelar</button><button type="button" class="btn primary grow" id="coOk" data-k="' + esc(r.clave) + '">Guardar</button></div></div>' : '') + '</div>';
+}
+function coRender(){
+  const b = $('#coBody'); if (!b) return;
+  if (!CO.d) { b.innerHTML = '<div class="skeleton">Cargando consultorías…</div>'; return; }
+  const F = CO.d.filas; let tot = 0, hec = 0;
+  const cards = CO.d.tiendas.map(t => {
+    const x = F.filter(r => r.tienda === t.t), h = x.filter(r => r.estado === 'Hecho').length; tot += x.length; hec += h;
+    const op = x.filter(r => r.tipo === 'op'), im = x.filter(r => r.tipo === 'im');
+    return '<div class="co-card"><div class="co-hd"><div><h3>' + esc(t.t) + '</h3><small>' + esc(t.g) + ' · visita ' + esc(t.visita) + '</small></div><span class="co-n">' + h + ' de ' + x.length + '</span></div>' +
+      '<div class="co-cal"><span>Operación <b>' + t.op + '</b></span><span>Imagen <b>' + t.im + '</b></span></div>' +
+      '<div class="co-t">Operación</div>' + op.map(coItem).join('') +
+      '<div class="co-t">Imagen</div>' + (im.length ? im.map(coItem).join('') : '<div class="small" style="color:#0a7a46;padding:6px 0">Sin pendientes de imagen.</div>') + '</div>';
+  }).join('');
+  b.innerHTML = '<section class="panel"><div class="panel-h"><h2>Consultorías de Gerardo Rivero</h2><span class="small faint">' +
+    (coPuede() ? 'Toca "Editar" para cambiar el estado o escribir la observación. Queda tu nombre y la hora.' : 'Solo para consultar.') + '</span></div>' +
+    '<div class="co-sum"><b>' + hec + ' de ' + tot + '</b><span class="small muted">pendientes cerrados entre las ' + CO.d.tiendas.length + ' tiendas</span></div><div class="co-grid">' + cards + '</div></section>';
+  b.querySelectorAll('[data-coed]').forEach(x => x.onclick = () => { CO.ed = x.dataset.coed || null; coRender(); const s = $('#coSt'); if (s) s.focus(); });
+  const ok = $('#coOk');
+  if (ok) ok.onclick = () => {
+    const k = ok.dataset.k, estado = $('#coSt').value, nota = $('#coNo').value.trim();
+    ok.disabled = true; ok.textContent = 'Guardando…';
+    coEscribir(k, estado, nota).then(r => {
+      const f = CO.d.filas.find(x => x.clave === k); if (f) Object.assign(f, r);
+      CO.ed = null; coRender(); toast('Guardado');
+      if (window.REG) REG.ev('Acción', 'Consultoría · ' + k + ' → ' + estado);
+    }).catch(e => { ok.disabled = false; ok.textContent = 'Guardar'; toast(e.message, 4000); });
+  };
+}
+
 function ir(v){
   if (v === 'vivo') v = 'inventario';   // En vivo está arriba de Inventario
   if (v === 'supervisores') v = 'equipo';
@@ -3784,6 +3866,7 @@ function ir(v){
   if (v === 'hoy') requestAnimationFrame(() => { if (M.listo) mapaDibujar(); });
   if (v === 'inventario' && window.cvRender) { cvRender(); cvCargar(); }
   if (v === 'calendario' && window.calAbrir) calAbrir();
+  if (v === 'consultorias') coCargar(true);   // co1
   if (v === 'perfotos' && window.pchPanel) pchPanel();   // pch1   // cal1
   if (v === 'whatsapp') requestAnimationFrame(() => document.querySelectorAll('.wa-it textarea').forEach(t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }));
   if (v === 'perchas' && window.peAbrir) peAbrir();
@@ -7923,7 +8006,7 @@ function CAL_YO(){ const r = (st.sv || []).slice(1).find(r => /diego/i.test(Stri
 <script>
 window.TEM_ABRIR = s => { const d = document.querySelector(s); if (d) { d.open = true; d.scrollIntoView({block: 'start'}); } };
 window.TEM = {tabs: "#tabs", montarBuscar: ".bar .row1 .brand", dondeBuscar: "afterend", placeholder: "Buscar: inventario, Mall Sol, caja chica, política…",
-  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash", "carterab2b"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "transferencias", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "uso", "nombre": "Uso app", "vistas": ["equipo"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["enlaces"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["reclamos"]}, {"id": "sistema", "nombre": "Sistema", "vistas": ["fuentes", "mispendientes", "catalogo", "menus", "vercomo"]}],
+  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario", "consultorias"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash", "carterab2b"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "transferencias", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "uso", "nombre": "Uso app", "vistas": ["equipo"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["enlaces"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["reclamos"]}, {"id": "sistema", "nombre": "Sistema", "vistas": ["fuentes", "mispendientes", "catalogo", "menus", "vercomo"]}],
   items: [{"t": "Cartera B2B", "v": "carterab2b", "sub": "Ventas · solo tú", "kw": "cartera cobros cobranza b2b cuentas por cobrar retenciones pagos facturas vencidas kywi rosado marcimex favorita cresa daniela carolina bitacora"}, {"t": "Ver como", "v": "vercomo", "sub": "Sistema · solo tú", "kw": "ver como vista panel perfil persona gerente asesor supervisor financiero call center bodega talento humano usuario simular"}, {"t": "Catálogo de colaboradores", "v": "catalogo", "sub": "Sistema · solo tú", "kw": "catalogo colaboradores favorita filiales uso visitas ctr clics whatsapp productos vistos busquedas"}, {"t": "Estado de la información", "v": "fuentes", "sub": "Hoy · solo tú", "kw": "fuentes datos actualizado actualizacion erp onedrive codex pos atrasado ultima extraccion estado informacion"}, {"t": "Calendario de visitas", "v": "calendario", "sub": "Hoy · las visitas de todos", "kw": "visitas agenda agendar cronograma calendario mes semana outlook google gmail iphone viaje"}, {"t": "Mis pendientes con otras áreas", "v": "mispendientes", "sub": "Hoy · solo tú", "kw": "tareas todo lista bodega cedis contabilidad talento humano rrhh compras sistemas gerencia marketing areas departamentos"}, {"t": "Inicio", "v": "hoy", "sub": "Validar, supervisión, ventas y actividades", "kw": "inicio resumen mapa validar actividades caja chica"}, {"t": "Anuncios a tiendas", "v": "anuncios", "sub": "Anuncios", "kw": "anuncios avisos comunicados publicar aviso semana leyeron lectura confirmar"}, {"t": "Flash de Ventas", "v": "flash", "sub": "Ventas", "kw": "ventas venta presupuesto meta cumplimiento erp dia mes flash"}, {"t": "Transferencias", "v": "transferencias", "sub": "Tiendas · solo tú", "kw": "transferencias traslados envios agencias cedis semaforo diferencias faltantes sobrantes arregladas gestion erp producto codigo"}, {"t": "Servicio Técnico", "v": "servicio", "sub": "Tiendas · solo tú", "kw": "servicio tecnico ordenes trabajo reparacion garantia cambios menores 50 st erp"}, {"t": "Pendientes", "v": "pendientes", "sub": "Tiendas", "kw": "tareas hallazgos correcciones validar vencidos tablero"}, {"t": "Inventario", "v": "inventario", "sub": "Tiendas · conteos y diferencias", "kw": "conteo muestreo top 50 stock existencias diferencias faltantes sobrantes ciclico"}, {"t": "Políticas", "v": "politicas", "sub": "Cómo trabajamos · con su prueba", "kw": "normas reglas lineamientos prueba preguntas lectura cumplimiento como trabajamos"}, {"t": "Manuales y guías", "v": "guias", "sub": "Cómo trabajamos", "kw": "manual guia proceso procedimiento como hacer como trabajamos"}, {"t": "Clientes", "v": "reclamos", "sub": "Ventas · ventas futuras y reclamos", "kw": "ventas futuras reclamos cliente pedido"}, {"t": "Garantías extendidas", "v": "flash", "sub": "Ventas", "kw": "garantia garantias extendidas", "go": () => TEM_ABRIR("#garBody")}, {"t": "Formas de pago", "v": "flash", "sub": "Ventas · solo tú", "kw": "formas pago tarjeta credito debito efectivo transferencia steren card deuna autoconsumo cobro", "go": () => TEM_ABRIR("#fpBody")}, {"t": "Presupuesto por persona", "v": "flash", "sub": "Ventas · solo tú", "kw": "presupuesto meta metas asesor asesores persona reparto repartir distribuir cuota porcentaje", "go": () => TEM_ABRIR("#ppBody")}, {"t": "Perchas", "v": "perchas", "sub": "Tiendas · exhibición", "kw": "perchas exhibicion layout planograma"}, {"t": "Equipo de supervisores", "v": "equipo", "sub": "Personas", "kw": "supervisores equipo visitas ranking personas"}, {"t": "Contactos de tiendas", "v": "enlaces", "sub": "Contactos", "kw": "contactos telefono llamar whatsapp correo direccion horario tienda numero"}, {"t": "Enlaces para compartir", "v": "enlaces", "sub": "Contactos", "kw": "enlaces links claves compartir gerentes supervisores portal ajustes configuracion"}, {"t": "Nueva supervisión", "sub": "Abrir el formulario", "kw": "supervisar visita checklist nueva supervision", "go": () => document.querySelector("#nuevaSup").click()}],
   extra: function(){
     const out = [], S = typeof st !== 'undefined' ? st : (window.TEM_ST ? TEM_ST() : null); if (!S || !S.d) return out;
