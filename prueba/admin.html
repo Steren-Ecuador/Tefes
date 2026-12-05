@@ -4698,11 +4698,28 @@ function mtResumen(mt, codigos){
     [1, 2].forEach(ro => { const T = L.filter(x => x.ro === ro && !isNaN(x.t)).map(x => x.t).sort((a, b) => a - b);
       for (let i = 1; i < T.length; i++) { const g = (T[i] - T[i - 1]) / 1000; if (g > 0 && g < 1800) gaps.push(g); } });
     gaps.sort((a, b) => a - b);
-    return {p, prods, pd: Math.round(dig / L.length * 100), seg: gaps.length ? gaps[Math.floor(gaps.length / 2)] : null};
+    return {p, prods, pd: Math.round(dig / L.length * 100), seg: gaps.length ? gaps[Math.floor(gaps.length / 2)] : null, tt: ttTotal(L)};   /* tt1 */
   }).filter(Boolean).sort((a, b) => b.pd - a.pd || b.prods - a.prods);
   if (!P.length) return '';
+  const ALL = [].concat(...Object.keys(mt.per).map(p => mt.per[p].filter(x => C.has(x.c)))), TT = ttTotal(ALL), TR = ttRango(ALL);   /* tt1 */
   return '<div class="mt-res"><div class="lbl">Cómo contaron</div>' + P.map(x =>
-    `<div class="mt-per"><b>${esc(x.p)}</b><span>${x.prods} producto${x.prods === 1 ? '' : 's'}</span><span class="${x.pd >= 80 ? 'mt-alto' : ''}">${x.pd} % digitado</span><span>${x.seg == null ? '–' : mtSeg(x.seg) + ' por producto'}</span></div>`).join('') + '</div>';
+    `<div class="mt-per"><b>${esc(x.p)}</b><span>${x.prods} producto${x.prods === 1 ? '' : 's'}</span><span class="${x.pd >= 80 ? 'mt-alto' : ''}">${x.pd} % digitado</span><span>${x.seg == null ? '–' : mtSeg(x.seg) + ' por producto'}</span><span class="mt-tt">${x.tt == null ? '–' : ttHm(x.tt) + ' en total'}</span></div>`).join('') +
+    (TT == null ? '' : `<div class="mt-per mt-tot"><b>Total de la tienda</b><span class="mt-tot-v">${ttHm(TT)} contando</span><span class="mt-tot-r">${TR}${TR && TT.pausa ? ' · sin contar pausas de más de 30 min' : ''}</span></div>`) + '</div>';
+}
+/* tt1: tiempo total contando (h y min). Pausas > 30 min no cuentan; cada tramo suma el tiempo típico de un producto. */
+function ttTotal(L){
+  const T = L.filter(x => !isNaN(x.t)).map(x => x.t).sort((a, b) => a - b); if (!T.length) return null;
+  const g = []; let act = 0, tramos = 1;
+  for (let i = 1; i < T.length; i++) { const d = (T[i] - T[i - 1]) / 1000; if (d < 1800) { act += d; if (d > 0) g.push(d); } else tramos++; }
+  g.sort((a, b) => a - b); const med = g.length ? g[Math.floor(g.length / 2)] : 60;
+  const r = new Number(act + tramos * med); r.pausa = tramos > 1; return r;
+}
+function ttHm(s){ const m = Math.round(s / 60); if (m < 1) return 'menos de 1 min'; const h = Math.floor(m / 60), mm = m % 60; return h ? h + ' h' + (mm ? ' ' + mm + ' min' : '') : mm + ' min'; }
+function ttRango(L){
+  const T = L.filter(x => !isNaN(x.t)).map(x => x.t).sort((a, b) => a - b); if (!T.length) return '';
+  const a = new Date(T[0]), b = new Date(T[T.length - 1]), D = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'], M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const dia = d => D[d.getDay()] + ' ' + d.getDate() + ' ' + M[d.getMonth()], hr = d => d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  return a.toDateString() === b.toDateString() ? dia(a) + ', ' + hr(a) + ' a ' + hr(b) : 'del ' + dia(a) + ' ' + hr(a) + ' al ' + dia(b) + ' ' + hr(b);
 }
 (function(){ const st_ = document.createElement('style'); st_.textContent = `
 .mt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
@@ -4710,7 +4727,7 @@ function mtResumen(mt, codigos){
 .mt-tag.mt-cam{background:#e3f4e8;color:#1d6b35}.mt-tag.mt-foto{background:#e4eefb;color:#1f4f8f}
 .mt-tag.mt-amb{background:#fff1cc;color:#7a5200;font-weight:600}
 .mt-res{margin:8px 0 4px;padding:8px 10px;border:1px solid #e3e6ea;border-radius:10px}
-.mt-per{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.3fr;gap:6px;font-size:13px;padding:3px 0;border-top:1px solid #f0f2f4}
+.mt-per{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.3fr 1.1fr;gap:6px;font-size:13px;padding:3px 0;border-top:1px solid #f0f2f4}.mt-tt{font-weight:600}.mt-tot{grid-template-columns:1.6fr 1fr 3.4fr;border-top:1px solid #e3e6ea;margin-top:2px;padding-top:5px}.mt-tot-v{font-weight:700;color:#1f4f8f}.mt-tot-r{color:#6b7680}
 .mt-res .lbl + .mt-per{border-top:0}.mt-alto{color:#a15c00;font-weight:600}
 @media (max-width:520px){.mt-per{grid-template-columns:1fr 1fr}}`; document.head.appendChild(st_); })();
 async function invQuien(sem, tienda){
