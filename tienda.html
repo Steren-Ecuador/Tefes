@@ -1458,7 +1458,7 @@ function fpgWizard(o){
     'Otra': 'Shopping Dólares, MobiSol u otra: escribe el detalle.', 'Nota de crédito': 'El cliente devolvió una factura y paga con la nota de crédito.', 'Préstamo empleado': 'Compra de un empleado que se descuenta en el rol.', 'Descuento inventario': 'Faltante de inventario que se cobra al personal.'};
   const VALES_OTRA = ['Shopping Dólares - Condado', 'MobiSol - Mall del Sol'], esVale = () => D.forma === 'Otra' && /shopping|mobisol|vale/i.test(D.otra);
   const BONO = f => /bono.*favorita/i.test(f || '');   // bfv1: Bono Corporación Favorita (TARJETAS, BIN 280100 fijo)
-  const fotoOblig = () => D.forma === 'Transferencias' || esVale() || (EXW[D.forma] && EXW[D.forma].p === 'C');
+  const fotoOblig = () => D.forma === 'Transferencias' || esVale() || (EXW[D.forma] && EXW[D.forma].p === 'C' && !BONO(D.forma));   // bfv2: foto del bono opcional
   if (!document.getElementById('fwCss8')) {
     const st = document.createElement('style'); st.id = 'fwCss8';
     st.textContent = '.fw-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9998;display:flex;align-items:flex-end;justify-content:center}' +
