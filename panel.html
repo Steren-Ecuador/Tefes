@@ -763,45 +763,45 @@ tr.on td{background:var(--accent-soft)}
 .co-lnk{display:block;background:none;border:0;padding:4px 0;color:var(--muted,#64748b);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;min-height:30px}
 </style>
 <style>/* co2 */
-.cm{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;align-items:start}
-.cm-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:8px}
-.cm-nav button,.cm-ci button{display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;font-size:14px;color:var(--fg,#101418);padding:8px 14px;border-radius:0 999px 999px 0;cursor:pointer;text-align:left}
-.cm-nav button:hover{background:var(--surface-2,#f1f3f4)}.cm-nav button.on{background:var(--accent-soft,#e8f0fe);color:var(--accent,#1a56db);font-weight:700}
-.cm-nav span{flex:1}.cm-nav i{font-style:normal;width:16px;text-align:center}.cm-nav .cm-dot{flex:none;margin:0 3px}.cm-nav span.cm-dot{flex:none}.cm-nav b{font-size:12.5px}
-.cm-ci{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
-.cm-ci button{border:1px solid var(--line,#e3e7eb);border-radius:999px;padding:5px 13px;font-size:13.5px}.cm-ci button.on{background:var(--fg,#101418);color:var(--surface,#fff);border-color:transparent}
-.cm-ci small{opacity:.75}
-.cm-box{border:1px solid var(--line,#e3e7eb);border-radius:12px;overflow:hidden;background:var(--surface,#fff);min-width:0}
-.cm-city{display:flex;align-items:baseline;gap:10px;padding:9px 14px;background:var(--surface-2,#f1f3f4);border-bottom:1px solid var(--line,#e3e7eb);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-.cm-city span{margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0;color:var(--fg-3,#5f6368);font-size:12.5px}
-.cm-r{display:grid;grid-template-columns:12px 150px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:0 14px;height:44px;border:0;border-bottom:1px solid var(--line,#e3e7eb);background:var(--surface,#fff);cursor:pointer;font:inherit;font-size:14px;text-align:left;color:var(--fg,#101418)}
-.cm-r:hover{box-shadow:inset 1px 0 0 var(--line,#e3e7eb),inset -1px 0 0 var(--line,#e3e7eb),0 1px 3px rgba(0,0,0,.18);position:relative;z-index:1}
-.cm-r.ok{background:var(--surface-2,#f6f8f9)}
-.cm-de{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.cm-r.ok .cm-de{font-weight:400}
-.cm-as{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg-3,#5f6368)}
-.cm-as b{color:var(--fg,#101418);font-weight:600}.cm-r.ok .cm-as b{font-weight:400}
-.cm-tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:6px;margin-right:6px;vertical-align:1px;background:#eef0f2;color:#5f6368}
-.cm-tag.Pendiente{background:#fde8e8;color:#b42318}.cm-tag.En{background:#fff4d6;color:#8a5a00}.cm-tag.Hecho{background:#e3f4ea;color:#0a7a46}
-.cm-f{font-size:12.5px;color:var(--fg-3,#5f6368);white-space:nowrap;text-align:right}
-.cm-dot{width:10px;height:10px;border-radius:50%;border:2px solid #b42318}.cm-dot.En{border-color:#c48a00;background:linear-gradient(90deg,#c48a00 50%,transparent 50%)}.cm-dot.Hecho{border-color:#0a7a46;background:#0a7a46}
-.cm-vac{padding:40px 16px;text-align:center;color:var(--fg-3,#5f6368)}
-.cm-sum{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:2px 0 12px}.cm-sum b{font-size:20px}
-.cm-det{max-width:760px}
-.cm-back{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--accent,#1a56db);cursor:pointer;padding:6px 0;margin-bottom:6px}
-.cm-det h2{margin:4px 0 10px;font-size:21px;line-height:1.3}
-.cm-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.cm-meta span{font-size:12.5px;border:1px solid var(--line,#e3e7eb);border-radius:999px;padding:3px 10px;color:var(--fg-3,#5f6368)}
-.cm-card{border:1px solid var(--line,#e3e7eb);border-radius:12px;padding:14px;background:var(--surface,#fff);margin-bottom:12px}
-.cm-card h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-3,#5f6368)}
-.cm-nota{white-space:pre-wrap;font-size:15px;line-height:1.45}.cm-quien{font-size:12.5px;color:var(--fg-3,#5f6368);margin-top:8px}
-.cm-ed{display:grid;gap:10px}.cm-ed select,.cm-ed textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line,#e3e7eb);border-radius:8px;width:100%;background:var(--surface,#fff);color:inherit;box-sizing:border-box}.cm-ed textarea{min-height:110px}
-.cm-ed .cm-bt{display:flex;gap:8px;justify-content:flex-end}
-.cm-ed button{font:inherit;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line,#e3e7eb);background:var(--surface,#fff);color:inherit;cursor:pointer}.cm-ed button.pri{background:var(--accent,#1a56db);color:#fff;border-color:transparent}.cm-ed button:disabled{opacity:.6}
-@media(max-width:900px){.cm{grid-template-columns:1fr}.cm-nav{flex-direction:row;overflow-x:auto;position:static;gap:6px;scrollbar-width:none}
- .cm-nav button{border-radius:999px;border:1px solid var(--line,#e3e7eb);padding:6px 12px;white-space:nowrap;flex:none;font-size:13.5px}.cm-nav button.on{border-color:transparent}}
-@media(max-width:700px){.cm-r{grid-template-columns:12px minmax(0,1fr) auto;grid-template-rows:auto auto;height:auto;padding:10px 12px;row-gap:3px;align-items:start}
- .cm-dot{margin-top:5px}.cm-de{grid-column:2;grid-row:1}.cm-f{grid-column:3;grid-row:1}
- .cm-as{grid-column:2 / 4;grid-row:2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
- .cm-det h2{font-size:19px}}
+.cq{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;align-items:start;width:100%}
+.cq-nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:8px}
+.cq-nav button,.cq-ci button{display:flex;align-items:center;gap:10px;border:0;background:none;font:inherit;font-size:14px;color:var(--fg,#101418);padding:8px 14px;border-radius:0 999px 999px 0;cursor:pointer;text-align:left}
+.cq-nav button:hover{background:var(--surface-2,#f1f3f4)}.cq-nav button.on{background:var(--accent-soft,#e8f0fe);color:var(--accent,#1a56db);font-weight:700}
+.cq-nav span{flex:1}.cq-nav i{font-style:normal;width:16px;text-align:center}.cq-nav .cq-dot{flex:none;margin:0 3px}.cq-nav span.cq-dot{flex:none}.cq-nav b{font-size:12.5px}
+.cq-ci{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.cq-ci button{border:1px solid var(--line,#e3e7eb);border-radius:999px;padding:5px 13px;font-size:13.5px}.cq-ci button.on{background:var(--fg,#101418);color:var(--surface,#fff);border-color:transparent}
+.cq-ci small{opacity:.75}
+.cq-box{border:1px solid var(--line,#e3e7eb);border-radius:12px;overflow:hidden;background:var(--surface,#fff);min-width:0}
+.cq-city{display:flex;align-items:baseline;gap:10px;padding:9px 14px;background:var(--surface-2,#f1f3f4);border-bottom:1px solid var(--line,#e3e7eb);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.cq-city span{margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0;color:var(--fg-3,#5f6368);font-size:12.5px}
+.cq-r{display:grid;grid-template-columns:12px 150px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:0 14px;height:44px;border:0;border-bottom:1px solid var(--line,#e3e7eb);background:var(--surface,#fff);cursor:pointer;font:inherit;font-size:14px;text-align:left;color:var(--fg,#101418)}
+.cq-r:hover{box-shadow:inset 1px 0 0 var(--line,#e3e7eb),inset -1px 0 0 var(--line,#e3e7eb),0 1px 3px rgba(0,0,0,.18);position:relative;z-index:1}
+.cq-r.ok{background:var(--surface-2,#f6f8f9)}
+.cq-de{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.cq-r.ok .cq-de{font-weight:400}
+.cq-as{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg-3,#5f6368)}
+.cq-as b{color:var(--fg,#101418);font-weight:600}.cq-r.ok .cq-as b{font-weight:400}
+.cq-tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:6px;margin-right:6px;vertical-align:1px;background:#eef0f2;color:#5f6368}
+.cq-tag.Pendiente{background:#fde8e8;color:#b42318}.cq-tag.En{background:#fff4d6;color:#8a5a00}.cq-tag.Hecho{background:#e3f4ea;color:#0a7a46}
+.cq-f{font-size:12.5px;color:var(--fg-3,#5f6368);white-space:nowrap;text-align:right}
+.cq-dot{width:10px;height:10px;border-radius:50%;border:2px solid #b42318}.cq-dot.En{border-color:#c48a00;background:linear-gradient(90deg,#c48a00 50%,transparent 50%)}.cq-dot.Hecho{border-color:#0a7a46;background:#0a7a46}
+.cq-vac{padding:40px 16px;text-align:center;color:var(--fg-3,#5f6368)}
+.cq-sum{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin:2px 0 12px}.cq-sum b{font-size:20px}
+.cq-det{max-width:760px}
+.cq-back{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--accent,#1a56db);cursor:pointer;padding:6px 0;margin-bottom:6px}
+.cq-det h2{margin:4px 0 10px;font-size:21px;line-height:1.3}
+.cq-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.cq-meta span{font-size:12.5px;border:1px solid var(--line,#e3e7eb);border-radius:999px;padding:3px 10px;color:var(--fg-3,#5f6368)}
+.cq-card{border:1px solid var(--line,#e3e7eb);border-radius:12px;padding:14px;background:var(--surface,#fff);margin-bottom:12px}
+.cq-card h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-3,#5f6368)}
+.cq-nota{white-space:pre-wrap;font-size:15px;line-height:1.45}.cq-quien{font-size:12.5px;color:var(--fg-3,#5f6368);margin-top:8px}
+.cq-ed{display:grid;gap:10px}.cq-ed select,.cq-ed textarea{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line,#e3e7eb);border-radius:8px;width:100%;background:var(--surface,#fff);color:inherit;box-sizing:border-box}.cq-ed textarea{min-height:110px}
+.cq-ed .cq-bt{display:flex;gap:8px;justify-content:flex-end}
+.cq-ed button{font:inherit;font-weight:700;font-size:14px;padding:9px 18px;border-radius:999px;border:1px solid var(--line,#e3e7eb);background:var(--surface,#fff);color:inherit;cursor:pointer}.cq-ed button.pri{background:var(--accent,#1a56db);color:#fff;border-color:transparent}.cq-ed button:disabled{opacity:.6}
+@media(max-width:900px){.cq{grid-template-columns:1fr}.cq-nav{flex-direction:row;overflow-x:auto;position:static;gap:6px;scrollbar-width:none}
+ .cq-nav button{border-radius:999px;border:1px solid var(--line,#e3e7eb);padding:6px 12px;white-space:nowrap;flex:none;font-size:13.5px}.cq-nav button.on{border-color:transparent}}
+@media(max-width:700px){.cq-r{grid-template-columns:12px minmax(0,1fr) auto;grid-template-rows:auto auto;height:auto;padding:10px 12px;row-gap:3px;align-items:start}
+ .cq-dot{margin-top:5px}.cq-de{grid-column:2;grid-row:1}.cq-f{grid-column:3;grid-row:1}
+ .cq-as{grid-column:2 / 4;grid-row:2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .cq-det h2{font-size:19px}}
 </style>
 </head>
 <body>
@@ -2831,8 +2831,8 @@ function coRender(){
 
 /* co2: consultorías tipo correo */
 const CO_CIUDAD = {'Mall del Sol': 'Guayaquil', 'Urdesa': 'Guayaquil', 'Samborondón': 'Guayaquil', 'Condado': 'Quito', 'Mall Jardín': 'Quito', 'Scala': 'Quito', 'Megakywi': 'Quito'};
-const CO_CARP = [['abiertos', 'Abiertos', '<i>📥</i>', r => r.estado !== 'Hecho'], ['Pendiente', 'Sin empezar', '<span class="cm-dot Pendiente"></span>', r => r.estado === 'Pendiente'],
-  ['En curso', 'En curso', '<span class="cm-dot En"></span>', r => r.estado === 'En curso'], ['Hecho', 'Hechos', '<span class="cm-dot Hecho"></span>', r => r.estado === 'Hecho'], ['todos', 'Todos', '<i>🗂️</i>', () => true]];
+const CO_CARP = [['abiertos', 'Abiertos', '<i>📥</i>', r => r.estado !== 'Hecho'], ['Pendiente', 'Sin empezar', '<span class="cq-dot Pendiente"></span>', r => r.estado === 'Pendiente'],
+  ['En curso', 'En curso', '<span class="cq-dot En"></span>', r => r.estado === 'En curso'], ['Hecho', 'Hechos', '<span class="cq-dot Hecho"></span>', r => r.estado === 'Hecho'], ['todos', 'Todos', '<i>🗂️</i>', () => true]];
 const CO_ORD = {'Pendiente': 0, 'En curso': 1, 'Hecho': 2};
 CO.f = 'abiertos'; CO.c = ''; CO.ab = null;
 function coCiu(t){ return (t && (t.c || CO_CIUDAD[t.t])) || 'Otras'; }
@@ -2858,34 +2858,34 @@ function coRender(){
       lista.filter(r => r.tienda === t.t).sort((a, z) => (CO_ORD[a.estado] - CO_ORD[z.estado]) || (a.tipo < z.tipo ? 1 : a.tipo > z.tipo ? -1 : 0)).forEach(r => xs.push(r));
     });
     if (!xs.length) return;
-    filas += '<div class="cm-city">' + esc(c) + '<span>' + deC.filter(r => r.estado === 'Hecho').length + ' de ' + deC.length + ' cerrados</span></div>' + xs.map(r => {
+    filas += '<div class="cq-city">' + esc(c) + '<span>' + deC.filter(r => r.estado === 'Hecho').length + ' de ' + deC.length + ' cerrados</span></div>' + xs.map(r => {
       const cls = r.estado.split(' ')[0];
-      return '<button type="button" class="cm-r' + (r.estado === 'Hecho' ? ' ok' : '') + '" data-coab="' + esc(r.clave) + '"><span class="cm-dot ' + cls + '"></span>' +
-        '<span class="cm-de">' + esc(r.tienda) + '</span><span class="cm-as"><span class="cm-tag ' + cls + '">' + esc(r.estado) + '</span><b>' + esc(r.pendiente) + '</b>' +
-        (r.nota ? ' — ' + esc(r.nota) : '') + '</span><span class="cm-f">' + esc(r.cierre) + '</span></button>';
+      return '<button type="button" class="cq-r' + (r.estado === 'Hecho' ? ' ok' : '') + '" data-coab="' + esc(r.clave) + '"><span class="cq-dot ' + cls + '"></span>' +
+        '<span class="cq-de">' + esc(r.tienda) + '</span><span class="cq-as"><span class="cq-tag ' + cls + '">' + esc(r.estado) + '</span><b>' + esc(r.pendiente) + '</b>' +
+        (r.nota ? ' — ' + esc(r.nota) : '') + '</span><span class="cq-f">' + esc(r.cierre) + '</span></button>';
     }).join('');
   });
   b.innerHTML = '<section class="panel"><div class="panel-h"><h2>Consultorías de Gerardo Rivero</h2><span class="small faint">' +
     (coPuede() ? 'Abre un pendiente para cambiar el estado o escribir la observación. Queda tu nombre y la hora.' : 'Solo para consultar.') + '</span></div>' +
-    '<div class="cm-sum"><b>' + hec + ' de ' + base.length + '</b><span class="small muted">pendientes cerrados' + (CO.c ? ' en ' + esc(CO.c) : ' entre las ' + CO.d.tiendas.length + ' tiendas') + '</span></div>' +
-    '<div class="cm-ci">' + [''].concat(ciudades).map(c => '<button type="button" data-coc="' + esc(c) + '"' + (CO.c === c ? ' class="on"' : '') + '>' + (c ? esc(c) : 'Todas') + ' <small>' + abiertos(c) + (abiertos(c) === 1 ? ' abierto' : ' abiertos') + '</small></button>').join('') + '</div>' +
-    '<div class="cm"><nav class="cm-nav">' + CO_CARP.map(x => '<button type="button" data-cof="' + x[0] + '"' + (CO.f === x[0] ? ' class="on"' : '') + '>' + x[2] + '<span>' + x[1] + '</span><b>' + base.filter(x[3]).length + '</b></button>').join('') + '</nav>' +
-    '<div class="cm-box">' + (filas || '<div class="cm-vac">Nada en «' + carp[1] + '»' + (CO.c ? ' en ' + esc(CO.c) : '') + '.</div>') + '</div></div></section>';
+    '<div class="cq-sum"><b>' + hec + ' de ' + base.length + '</b><span class="small muted">pendientes cerrados' + (CO.c ? ' en ' + esc(CO.c) : ' entre las ' + CO.d.tiendas.length + ' tiendas') + '</span></div>' +
+    '<div class="cq-ci">' + [''].concat(ciudades).map(c => '<button type="button" data-coc="' + esc(c) + '"' + (CO.c === c ? ' class="on"' : '') + '>' + (c ? esc(c) : 'Todas') + ' <small>' + abiertos(c) + (abiertos(c) === 1 ? ' abierto' : ' abiertos') + '</small></button>').join('') + '</div>' +
+    '<div class="cq"><nav class="cq-nav">' + CO_CARP.map(x => '<button type="button" data-cof="' + x[0] + '"' + (CO.f === x[0] ? ' class="on"' : '') + '>' + x[2] + '<span>' + x[1] + '</span><b>' + base.filter(x[3]).length + '</b></button>').join('') + '</nav>' +
+    '<div class="cq-box">' + (filas || '<div class="cq-vac">Nada en «' + carp[1] + '»' + (CO.c ? ' en ' + esc(CO.c) : '') + '.</div>') + '</div></div></section>';
   b.querySelectorAll('[data-cof]').forEach(x => x.onclick = () => { CO.f = x.dataset.cof; coRender(); });
   b.querySelectorAll('[data-coc]').forEach(x => x.onclick = () => { CO.c = x.dataset.coc; coRender(); });
   b.querySelectorAll('[data-coab]').forEach(x => x.onclick = () => { CO.ab = x.dataset.coab; coRender(); window.scrollTo(0, 0); });
 }
 function coDetalle(b, r, t){
   const cls = r.estado.split(' ')[0], pu = coPuede();
-  b.innerHTML = '<section class="panel cm-det"><button type="button" class="cm-back" id="coVolver">← Volver a la bandeja</button>' +
-    '<div><span class="cm-tag ' + cls + '">' + esc(r.estado) + '</span></div><h2>' + esc(r.pendiente) + '</h2>' +
-    '<div class="cm-meta"><span>' + esc(r.tienda) + ' · ' + esc(coCiu(t)) + '</span><span>' + (r.tipo === 'im' ? 'Imagen' : 'Operación') + '</span><span>Cierre: ' + esc(r.cierre || '—') + '</span>' +
+  b.innerHTML = '<section class="panel cq-det"><button type="button" class="cq-back" id="coVolver">← Volver a la bandeja</button>' +
+    '<div><span class="cq-tag ' + cls + '">' + esc(r.estado) + '</span></div><h2>' + esc(r.pendiente) + '</h2>' +
+    '<div class="cq-meta"><span>' + esc(r.tienda) + ' · ' + esc(coCiu(t)) + '</span><span>' + (r.tipo === 'im' ? 'Imagen' : 'Operación') + '</span><span>Cierre: ' + esc(r.cierre || '—') + '</span>' +
     '<span>Gerente: ' + esc(t.g) + '</span><span>Visita ' + esc(t.visita) + ' · Operación ' + t.op + ' · Imagen ' + t.im + '</span></div>' +
-    '<div class="cm-card"><h4>Observación</h4><div class="cm-nota">' + (r.nota ? esc(r.nota) : '<span class="small muted">Todavía sin observación.</span>') + '</div>' +
-    (r.fecha ? '<div class="cm-quien">Último cambio: ' + esc(r.por ? r.por + ' · ' : '') + esc(r.fecha) + '</div>' : '') + '</div>' +
-    (pu ? '<div class="cm-card"><h4>Actualizar</h4><div class="cm-ed"><label class="small">Estado<select id="coSt">' + CO.d.estados.map(x => '<option' + (x === r.estado ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>' +
+    '<div class="cq-card"><h4>Observación</h4><div class="cq-nota">' + (r.nota ? esc(r.nota) : '<span class="small muted">Todavía sin observación.</span>') + '</div>' +
+    (r.fecha ? '<div class="cq-quien">Último cambio: ' + esc(r.por ? r.por + ' · ' : '') + esc(r.fecha) + '</div>' : '') + '</div>' +
+    (pu ? '<div class="cq-card"><h4>Actualizar</h4><div class="cq-ed"><label class="small">Estado<select id="coSt">' + CO.d.estados.map(x => '<option' + (x === r.estado ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>' +
       '<label class="small">Observación<textarea id="coNo" maxlength="800">' + esc(r.nota) + '</textarea></label>' +
-      '<div class="cm-bt"><button type="button" id="coCan">Cancelar</button><button type="button" class="pri" id="coOk">Guardar</button></div></div></div>' : '') + '</section>';
+      '<div class="cq-bt"><button type="button" id="coCan">Cancelar</button><button type="button" class="pri" id="coOk">Guardar</button></div></div></div>' : '') + '</section>';
   const volver = () => { CO.ab = null; coRender(); };
   $('#coVolver').onclick = volver; if (pu) $('#coCan').onclick = volver;
   const ok = $('#coOk');
