@@ -254,6 +254,7 @@
     T['Lecturas de guías'] = [['Fecha', 'Hora', 'Guía', 'Tienda', 'Persona', 'Cargo', 'Resultado']];
     lecturas('Lecturas de guías', 'G001', sumar(hoy, -3), 0.45);
     var mes = hoy.slice(0, 7);
+    T['Consultorías'] = [['Clave', 'Tienda', 'Tipo', 'Pendiente', 'Cierre', 'Estado', 'Observación', 'Actualizado', 'Por'], ['ms-ext', 'Mall del Sol', 'Operación', 'Recargar extintores vencidos', '4-dic', 'Hecho', 'Recargados.', '04/12/2026 12:37', 'Diego Revelo'], ['ms-mesa', 'Mall del Sol', 'Imagen', 'Mesa de experiencia según lineamientos', '2-dic', 'En curso', '', '', ''], ['co-ext', 'Condado', 'Operación', 'Recargar extintores vencidos', '2-ene', 'Pendiente', '', '', '']];   // co1
     T['Actividades'] = [['ID', 'Actividad', 'Cómo', 'Día límite', 'Tiendas', 'Desde', 'Activo'], ['CC', 'Reporte de caja chica de {mes}', 'Sobre a la administración con los recibos y facturas originales. Solo facturas de {mes}.', '5', 'Todas', mes, 'Sí']];
     T['Actividades entregadas'] = [['Fecha', 'Hora', 'Actividad', 'Periodo', 'Tienda', 'Persona', 'Cargo', 'Foto']];
     TIENDAS.slice(0, 6).forEach(function (t) { var g = equipo[t[0]][0]; T['Actividades entregadas'].push([mes + '-0' + ent(1, 6), '17:30', 'CC', mes, t[0], g[0], g[1], '']); });
