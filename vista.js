@@ -17,7 +17,7 @@
     'apiDatoPanel apiFPGBitacora apiFPGPanel apiFPGPanelPos apiFdClave apiFlashPanel apiGarantiasPanel apiGuiasPanel apiHojaManualPdf ' +
     'apiInitTienda apiInvLeer apiInvPdf apiInventarioPanel apiLogin apiMenusPerfil apiMiUso apiPFPanel apiPPPanel apiPanel apiPoliticaPdf ' +
     'apiPoliticasInformePanel apiPoliticasPanel apiPoliticasTextoPanel apiPreguntasPoliticaSup apiStockPanel apiUniPanel apiVentasPanel apiVisitas ' +
-    'apiAutoconsumoLista apiFPGLista apiFdClaveTienda apiInitTiendaParte apiPFTienda apiPPTienda apiPreguntaVisita apiPreguntasGuia ' +
+    'apiConsultoriasPanel apiAutoconsumoLista apiFPGLista apiFdClaveTienda apiInitTiendaParte apiPFTienda apiPPTienda apiPreguntaVisita apiPreguntasGuia ' +
     'apiPreguntasPolitica apiTransfE04 apiUniTienda apiVFCatalogo apiVFLista apiAsesor apiPerfilAsesor apiPFCC').split(' ');
   var MSG = 'Modo vista: aquí solo miras. No se guardó ni se envió nada.';
 
