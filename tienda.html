@@ -1376,7 +1376,7 @@ const FPG_GRUPOS = [['tr', 'Transferencia', '<svg viewBox="0 0 24 24" width="18"
 const FPG_OTROS = ['Nota de crédito', 'Préstamo empleado', 'Descuento inventario'], fpgGrupo = x => FPG_OTROS.indexOf(x.forma) >= 0 || (FPGS.extras || []).some(e => e.n === x.forma && e.g === 'ot') ? 'ot' : 'tr';
 const fpgNom = f => ({'Transferencias': 'Transferencia', 'Préstamo empleado': 'Préstamo a empleado', 'Descuento inventario': 'Descuento por inventario'})[f] || f;
 const fpgRefTxt = x => x.forma === 'Nota de crédito' ? 'NC ' + x.pedido + (x.banco ? ' · devuelta ' + x.banco : '') + (x.otra ? ' · ' + x.otra : '') : x.forma === 'Préstamo empleado' ? 'Empleado ' + (x.otra || '') + ' · ' + x.pedido + (x.pedido == 1 ? ' cuota de ' : ' cuotas de ') + fpgUsd(Math.floor(x.valor * 100 / (Number(x.pedido) || 1)) / 100) + ' al mes' : x.forma === 'Descuento inventario' && !x.otra ? 'Inventario ' + x.pedido /* fdi2: sin empleado */ : x.forma === 'Descuento inventario' ? 'Empleado ' + (x.otra || '') + ' · inventario ' + x.pedido + ' · ' + x.banco + (x.banco == 1 ? ' cuota de ' : ' cuotas de ') + fpgUsd(Math.floor(x.valor * 100 / (Number(x.banco) || 1)) / 100) + ' al mes' :
-  (x.forma === 'Tipti' ? 'Pedido ' : 'Comprobante ') + x.pedido + (x.banco ? ' · ' + x.banco : '');
+  (x.forma === 'Tipti' ? 'Pedido ' : /bono.*favorita/i.test(x.forma) ? 'Voucher ' /* bfv1 */ : 'Comprobante ') + x.pedido + (x.banco ? ' · ' + x.banco : '');
 
 const fpgUsd = n => '$' + Number(n || 0).toFixed(2).replace('.', ',');
 function fpgCargar(){
@@ -1457,7 +1457,8 @@ function fpgWizard(o){
   const AYUDA = {'Deuna': 'Pago con QR Deuna. Pide el comprobante al cliente.', 'Tipti': 'Pedido hecho por Tipti. Copia el número de pedido.', 'Transferencias': 'Transferencia a la cuenta de la empresa. Verifica que llegó.',
     'Otra': 'Shopping Dólares, MobiSol u otra: escribe el detalle.', 'Nota de crédito': 'El cliente devolvió una factura y paga con la nota de crédito.', 'Préstamo empleado': 'Compra de un empleado que se descuenta en el rol.', 'Descuento inventario': 'Faltante de inventario que se cobra al personal.'};
   const VALES_OTRA = ['Shopping Dólares - Condado', 'MobiSol - Mall del Sol'], esVale = () => D.forma === 'Otra' && /shopping|mobisol|vale/i.test(D.otra);
-  const fotoOblig = () => D.forma === 'Transferencias' || esVale() || (EXW[D.forma] && EXW[D.forma].p === 'C');
+  const BONO = f => /bono.*favorita/i.test(f || '');   // bfv1: Bono Corporación Favorita (TARJETAS, BIN 280100 fijo)
+  const fotoOblig = () => D.forma === 'Transferencias' || esVale() || (EXW[D.forma] && EXW[D.forma].p === 'C' && !BONO(D.forma));   // bfv2: foto del bono opcional
   if (!document.getElementById('fwCss8')) {
     const st = document.createElement('style'); st.id = 'fwCss8';
     st.textContent = '.fw-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9998;display:flex;align-items:flex-end;justify-content:center}' +
@@ -1532,7 +1533,8 @@ function fpgWizard(o){
       if (f === 'Nota de crédito') { if (!sri(D.banco)) return 'Escribe el N° de la factura devuelta como sale en el PDF: 005-001-000004700.'; if (sri(D.banco) === facNorm()) return 'La factura devuelta es otra, no esta.';
         if (!sri(ref)) return 'Escribe el N° de la nota de crédito completo: 005-001-000000123.'; }
       if (f === 'Descuento inventario') { if (!D.otra) return 'Elige el empleado al que se le descuenta.'; if (ref.length < 2) return 'Escribe el N° de inventario.'; if (!(Number(D.banco) >= 1 && Number(D.banco) <= 6)) return 'Elige el número de cuotas (máximo 6 meses).'; }
-      if (EXW[f]) { const P = EXW[f].p;
+      if (BONO(f)) { if (!/^\d{3,20}$/.test(ref.replace(/\s/g, ''))) return 'Escribe el N° de voucher (solo números).'; if (String(D.banco).trim().length < 3) return 'Escribe el N° de autorización.'; }   // bfv1
+      else if (EXW[f]) { const P = EXW[f].p;
         if (P === 'D') { if (!D.otra) return 'Elige el empleado.'; if (!(Number(ref) >= 1 && Number(ref) <= 6)) return 'Elige el número de cuotas (máximo 6 meses).'; }
         else if (P === 'B' ? !/^\d{3,15}$/.test(ref) : ref.replace(/\s/g, '').length < 3) return P === 'B' ? 'Escribe el número (solo dígitos).' : 'Escribe el comprobante.'; }
       if (f === 'Préstamo empleado') { if (!D.otra) return 'Elige el empleado que compra.'; if (!(Number(ref) >= 1 && Number(ref) <= 6)) return 'Elige el número de cuotas (máximo 6 meses).'; }
@@ -1542,7 +1544,7 @@ function fpgWizard(o){
       if (!(v > 0)) return 'Pon el valor pagado con ' + nom(f) + '.';
       if (!NCM && v > num(D.valorFac) + (esVale() ? 0.99 : 0) + 0.004) return 'Es más que el total de la factura (' + usd(num(D.valorFac)) + ').';
       if (!NCM && ya() + v > num(D.valorFac) + (esVale() ? 0.994 : 0.004)) return 'Con lo ya registrado (' + usd(ya()) + ') pasaría el total de la factura.';
-      if (fotoOblig() && !D.fotoFile && !D.foto) return 'Toma la foto del ' + (f === 'Transferencias' ? 'comprobante.' : 'vale y la factura.');
+      if (fotoOblig() && !D.fotoFile && !D.foto) return 'Toma la foto del ' + (f === 'Transferencias' ? 'comprobante.' : BONO(f) ? 'bono.' : 'vale y la factura.');
       return '';
     }
     if (p === 4) { if (!D.quien) return 'Elige quién registra.'; if (!D.confirmo) return 'Marca que revisaste los datos.'; return ''; }
@@ -1577,6 +1579,10 @@ function fpgWizard(o){
       ref('N° de inventario', 'maxlength="40"', 'Ej.: INV-0123 o S46') + valor('Valor a descontar') +
       '<label>N° de cuotas (máximo 6 meses) ' + ob + '</label><select id="fwCuoI"><option value="">Elige</option>' + [1, 2, 3, 4, 5, 6].map(n => '<option' + (String(n) === D.banco ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<div class="fw-h okk" id="fwCuoV">' + cuotaTxt() + '</div>';
+    else if (BONO(f)) h += '<div class="fw-ya" style="margin:4px 0 2px">En el POS se cobra con <b>TARJETAS</b> y BIN <b>280100</b>. El BIN ya va puesto: no lo escribes.</div>' +   // bfv1
+      valor('Valor del bono') + ref('N° de voucher (solo números)', 'inputmode="numeric" maxlength="20"', 'Como lo pusiste en el POS') +
+      '<label>N° de autorización ' + ob + '</label><input id="fwBan" maxlength="20" autocomplete="off" placeholder="Como lo pusiste en el POS" value="' + esc(D.banco) + '">' +
+      '<div class="fw-h">¿Pagó con más de un bono? Registra uno ahora y, al guardar, toca <b>+ Registrar otro bono</b>.</div>';
     else if (EXW[f] && EXW[f].p !== 'D') h += valor('Valor pagado con ' + f) + (EXW[f].p === 'B' ? ref('Número', 'inputmode="numeric" maxlength="15"', 'Solo números') : ref('Comprobante', 'maxlength="60"'));
     else if (EXW[f]) h += '<label>Empleado ' + ob + '</label>' + (o.quienHtml || '').replace(/id="[^"]*"/, 'id="fwEmp"').replace('Elige tu nombre', 'Elige el empleado').replace('Tu nombre y apellido', 'Nombre del empleado') +
       valor('Valor') + '<label>N° de cuotas (máximo 6 meses) ' + ob + '</label><select id="fwCuo"><option value="">Elige</option>' + [1, 2, 3, 4, 5, 6].map(n => '<option' + (String(n) === D.pedido ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
@@ -1584,7 +1590,7 @@ function fpgWizard(o){
     else if (f === 'Préstamo empleado') h += '<label>Empleado que recibe el préstamo ' + ob + '</label>' + (o.quienHtml || '').replace(/id="[^"]*"/, 'id="fwEmp"').replace('Elige tu nombre', 'Elige el empleado').replace('Tu nombre y apellido', 'Nombre del empleado') +
       valor('Valor a prestar') + '<label>N° de cuotas a pagar (máximo 6 meses) ' + ob + '</label><select id="fwCuo"><option value="">Elige</option>' + [1, 2, 3, 4, 5, 6].map(n => '<option' + (String(n) === D.pedido ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
       '<div class="fw-h okk" id="fwCuoV">' + cuotaTxt() + '</div>';
-    h += '<label>Foto ' + (fotoOblig() ? '(obligatoria) ' : '(opcional) ') + 'del ' + (esVale() ? 'vale y la factura' : 'comprobante') + '</label>' +
+    h += '<label>Foto ' + (fotoOblig() ? '(obligatoria) ' : '(opcional) ') + 'del ' + (esVale() ? 'vale y la factura' : BONO(D.forma) ? 'bono' : 'comprobante') + '</label>' +
       '<div class="fw-foto">' + (D.fotoUrl ? '<img src="' + D.fotoUrl + '" alt="">' : '') + '<label class="fw-fbtn">📷 ' + (D.fotoUrl ? 'Cambiar foto' : 'Tomar o elegir foto') + '<input type="file" id="fwFoto" accept="image/*" hidden></label></div>';
     if (f === 'Transferencias') h += '<div class="fw-h" style="margin-top:14px;color:#64748b;font-size:13px;line-height:1.4">ℹ️ La transferencia la valida Financiero antes de facturar, con su respaldo. Este registro no reemplaza esa validación.</div>';   // fpg15
     return h + nav(NCM ? 'Siguiente →' : 'Revisar →');
@@ -1598,7 +1604,8 @@ function fpgWizard(o){
     const conCuotas = f === 'Préstamo empleado' || f === 'Descuento inventario' || (EXW[f] && EXW[f].p === 'D');
     if (conCuotas) r += fila('Empleado', esc(D.otra));
     if (conCuotas && cuotas()) r += fila('Descuento mensual', esc(cuotaTxt().replace('Se descuenta ', '')));
-    r += fila(REF[f] || (EXW[f] ? {B: 'Número', D: 'N° de cuotas'}[EXW[f].p] || 'Comprobante' : 'Comprobante'), esc(f === 'Nota de crédito' ? sri(D.pedido) : D.pedido)) + fila('Valor', '<span style="color:#0f172a;font-size:18px">' + usd(valorPago()) + '</span>') +
+    if (BONO(f)) r += fila('BIN', '280100') + fila('N° de autorización', esc(D.banco));   // bfv1
+    r += fila(BONO(f) ? 'N° de voucher' : REF[f] || (EXW[f] ? {B: 'Número', D: 'N° de cuotas'}[EXW[f].p] || 'Comprobante' : 'Comprobante'), esc(f === 'Nota de crédito' ? sri(D.pedido) : D.pedido)) + fila('Valor', '<span style="color:#0f172a;font-size:18px">' + usd(valorPago()) + '</span>') +
       (ya() ? fila('Ya registrado antes', usd(ya())) : '') + fila('Queda sin registrar', usd(Math.max(0, num(D.valorFac) - ya() - valorPago()))) + fila('Foto', D.fotoFile || D.foto ? 'Sí ✓' : 'No') + fila('Fecha y hora del registro', 'Automática al guardar');
     return r;
   }
@@ -1628,7 +1635,7 @@ function fpgWizard(o){
       const r = D.res;
       h = '<div class="fw-fin"><div class="big">✅</div><h3>¡Registrado!</h3><p class="fw-s">' + esc(r.id) + ' · factura ' + esc(r.factura) + ' · ' + esc(nom(r.forma)) + ' ' + usd(r.valor) + (r.fecha ? '<br>' + fCorta(r.fecha) + (r.hora ? ' ' + esc(r.hora) : '') + ' · registró ' + esc(r.registroVer || r.registro || D.quien) : '') + '</p>' +
         (D.resta > 0.004 ? '<div class="fw-ya" style="text-align:left">Faltan <b>' + usd(D.resta) + '</b> de esta factura. Si se pagaron con otra forma que se registra aquí, regístrala ahora.</div>' : '') +
-        '<div class="fw-nav" style="flex-direction:column">' + (solo ? '' : '<button class="fw-sig" data-fw="otraForma">+ Otra forma de pago de esta factura</button>') + '<button class="fw-atras" data-fw="nueva">Registrar otra factura</button><button class="fw-atras" data-fw="x">Terminar</button></div></div>';
+        '<div class="fw-nav" style="flex-direction:column">' + (BONO(D.forma) && D.resta > 0.004 ? '<button class="fw-sig" data-fw="otroBono">+ Registrar otro bono de esta factura</button>' : '') /* bfv1 */ + (solo ? '' : '<button class="fw-sig" data-fw="otraForma">+ Otra forma de pago de esta factura</button>') + '<button class="fw-atras" data-fw="nueva">Registrar otra factura</button><button class="fw-atras" data-fw="x">Terminar</button></div></div>';
     }
     box.innerHTML = h; enlazar(); refrescarNav();   // fpg11
     const foco = enfocar === false ? null : box.querySelector(paso === 1 ? (D.pto ? '#fwSec' : '#fwPto') : paso === 3 ? (D.forma === 'Nota de crédito' ? '#fwBan' : '#fwVal,#fwRef') : null); if (foco && !('ontouchstart' in window)) foco.focus();
@@ -1668,6 +1675,7 @@ function fpgWizard(o){
     if (a === 'x') return cerrar();
     if (a === 'atras') { paso = NCM ? (paso === 4 ? 1 : 3) : paso === 3 ? (solo ? 1 : 2) : paso === 4 ? 3 : paso - 1; err = ''; return pintar(); }
     if (a === 'todo') { D.valor = Number(Math.max(0, num(D.valorFac) - ya())).toFixed(2).replace('.', ','); return pintar(false); }
+    if (a === 'otroBono') { const fm = D.forma; Object.assign(D, {otra: '', banco: '', pedido: '', valor: '', foto: '', fotoFile: null, confirmo: false}); if (D.fotoUrl) URL.revokeObjectURL(D.fotoUrl); D.fotoUrl = ''; D.forma = fm; fijo = true; paso = 3; err = ''; return pintar(); }   // bfv1
     if (a === 'otraForma' || a === 'nueva') {
       const keep = a === 'otraForma';
       Object.assign(D, {forma: solo ? FORMAS[0] : '', otra: '', banco: '', pedido: '', valor: '', foto: '', fotoFile: null, confirmo: false}); if (D.fotoUrl) URL.revokeObjectURL(D.fotoUrl); D.fotoUrl = '';
