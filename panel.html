@@ -1259,7 +1259,7 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
   <div class="view" data-view="pendientes" hidden>
     <div class="kpis" id="kpis"></div>
     <section class="panel" id="explorer"><!-- bx5 -->
-      <div class="panel-h"><h2>Todos los pendientes<span class="cfil"></span></h2><span class="small faint" id="pcount"></span></div>
+      <div class="panel-h"><h2>Todos los pendientes<span class="cfil"></span></h2><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="small faint" id="pcount"></span><span id="nsPend"></span></span></div><!-- nsp1 -->
       <p class="small faint" id="masFallan" style="margin:-6px 0 12px"></p>
       <div class="filters">
         <select id="fTienda" aria-label="Tienda"><option value="">Todas las tiendas</option></select>
@@ -1517,6 +1517,7 @@ function pintarYo(){
   miUso();
   $('#yo').innerHTML = st.yo ? (st.yo.permiso === 'Seguimiento' ? '<button class="btn" id="nuevaSup">+ <span class="ns-l">Nueva </span>supervisión</button> ' : '') + `<span class="yo-chip">${esc(st.yo.nombre)}${st.yo.admin ? ' · administrador' : st.yo.permiso === 'Seguimiento' ? '' : ' · solo lectura'}</span> <button class="btn" id="salir">Salir</button>` : '';
   if ($('#nuevaSup')) $('#nuevaSup').onclick = nuevaSupervision;
+  { const np = $('#nsPend'); if (np) { np.innerHTML = st.yo && st.yo.permiso === 'Seguimiento' ? '<button class="btn primary" id="nuevaSup3">+ Nueva supervisión</button>' : ''; if ($('#nuevaSup3')) $('#nuevaSup3').onclick = nuevaSupervision; } }   // nsp1
   renderSupervision();
   if ($('#salir')) $('#salir').onclick = () => { st.yo = null; st.clave = ''; try { localStorage.removeItem('supTefes'); } catch (e) {} pintarYo(); if (st.d) render(); login(); };
 }
