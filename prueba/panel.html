@@ -686,6 +686,20 @@ tr.on td{background:var(--accent-soft)}
 .stock-btn small{display:block;font-size:13px;opacity:.92;margin-top:2px;color:#fff}
 .stock-btn .sb-fl{margin-left:auto;font-size:22px;opacity:.85}
 </style>
+<style>/* co1 */
+.co-sum{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin:4px 0 14px}.co-sum b{font-size:22px;background:#ffd84a;color:#101418;padding:1px 8px;border-radius:4px}
+.co-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.co-card{border:1px solid var(--line,#e3e7eb);border-radius:12px;padding:14px;background:var(--card,#fff)}
+.co-hd{display:flex;justify-content:space-between;gap:10px;align-items:center}.co-hd h3{margin:0;font-size:18px}.co-hd small{display:block;color:var(--muted,#64748b)}
+.co-n{font-weight:800;font-size:15px;white-space:nowrap}.co-cal{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}.co-cal span{font-size:12px;border:1px solid var(--line,#e3e7eb);border-radius:999px;padding:2px 9px;color:var(--muted,#64748b)}
+.co-t{font-size:12px;font-weight:700;color:var(--muted,#64748b);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+.co-it{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;padding:9px 0;border-top:1px solid var(--line,#e3e7eb)}
+.co-dot{width:11px;height:11px;border-radius:50%;margin-top:5px;border:2px solid #9aa4ae}.co-dot.En{border-color:#c48a00;background:linear-gradient(90deg,#c48a00 50%,transparent 50%)}.co-dot.Hecho{border-color:#0a7a46;background:#0a7a46}
+.co-tx{font-size:14px}.co-it.ok .co-tx{color:var(--muted,#64748b);text-decoration:line-through}.co-no{display:block;font-size:13px;color:var(--muted,#64748b);margin-top:2px;white-space:pre-wrap}
+.co-wh{font-size:12px;color:var(--muted,#64748b);text-align:right;white-space:nowrap}.co-wh b{display:block}.co-wh b.Hecho{color:#0a7a46}.co-wh b.En{color:#c48a00}
+.co-ed{grid-column:1/-1;display:grid;gap:8px;margin-top:6px}.co-ed select,.co-ed textarea{font:inherit;font-size:16px;padding:8px;border:1px solid var(--line,#e3e7eb);border-radius:8px;width:100%;background:var(--card,#fff);color:inherit}.co-ed textarea{min-height:70px}
+.co-lnk{display:block;background:none;border:0;padding:4px 0;color:var(--muted,#64748b);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;min-height:30px}
+</style>
 </head>
 <body>
 <script>
@@ -1085,6 +1099,7 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
   <nav class="tabs" id="tabs" aria-label="Secciones del panel">
     <button data-v="hoy">Inicio</button>
     <button data-v="calendario" title="Las visitas de todos a las tiendas, mes a mes">Calendario</button>
+    <button data-v="consultorias" title="Pendientes de las consultorías de Gerardo Rivero">Consultorías</button>
     <button data-v="anuncios" title="Anuncios a las tiendas y quién los leyó">Anuncios</button>
     <button data-v="flash" title="Venta del día y del mes contra presupuesto, desde el ERP">Flash de Ventas</button>
     <button data-v="formaspago" title="Formas de pago de las facturas del POS, registradas por las tiendas">Formas de pago</button>
@@ -1109,6 +1124,10 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
     <div id="fdBody"></div>
     <div id="ppBody"></div>
     <div id="tmBody"></div><!-- tm1 -->
+  </div>
+
+  <div class="view" data-view="consultorias" hidden><!-- co1 -->
+    <div id="coBody"><div class="skeleton">Cargando consultorías…</div></div>
   </div>
 
   <div class="view" data-view="calendario" hidden>
@@ -1550,7 +1569,7 @@ function hlPintar(filas, todas){
 }
 /* mn1: sub-opciones del menú por temas (Diego 8-nov): una vista muestra solo la parte elegida */
 (function(){
-  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "contactos": [["contactos", "tel", "Teléfonos"], ["contactos", "wa", "WhatsApp"], ["contactos", "mail", "Correos"], ["contactos", "hor", "Horarios de atención"]], "clientes": [["clientes", "pf", "Proformas"], ["clientes", "vf", "Lista de espera"]]};
+  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"], ["consultorias", "", "Consultorías"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "contactos": [["contactos", "tel", "Teléfonos"], ["contactos", "wa", "WhatsApp"], ["contactos", "mail", "Correos"], ["contactos", "hor", "Horarios de atención"]], "clientes": [["clientes", "pf", "Proformas"], ["clientes", "vf", "Lista de espera"]]};
   window.MN_SUB = window.MN_SUB || {};
   window.MN_T_REF = MN_T;   // mp3
   const subsDe = v => { const r = []; Object.keys(MN_T).forEach(t => MN_T[t].forEach(x => { if (x[0] === v && x[1]) r.push(x); })); return r; };
@@ -2636,7 +2655,7 @@ window.fdsAbrir = function(){
 };
 
 /* ---------- pestañas ---------- */
-const VISTAS = ['hoy','calendario','anuncios','flash','pendientes','supervision','inventario','vivo','politicas','clientes','guias','universidad','contactos','formaspago','perfotos'];
+const VISTAS = ['hoy','calendario','consultorias','anuncios','flash','pendientes','supervision','inventario','vivo','politicas','clientes','guias','universidad','contactos','formaspago','perfotos'];
 window.pchFuente = () => api('apiPerchasPanel');   // pch1   // fpg1
 function ir(v){
   if (v === 'vivo') v = 'inventario';   // En vivo está arriba de Inventario
@@ -2651,10 +2670,61 @@ function ir(v){
   if (v === 'inventario' && window.cvRender) { cvRender(); cvCargar(); }
   if (v === 'flash' && window.fdsAbrir) fdsAbrir();   // fds1
   if (v === 'calendario' && window.calAbrir) calAbrir();
+  if (v === 'consultorias') coCargar(true);   // co1
   if (v === 'perfotos' && window.pchPanel) pchPanel();   // pch1   // cal1   // conteo en vivo
   window.scrollTo({top: 0});
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => ir(b.dataset.v));
+
+/* co1: consultorías */
+const CO = {d: null, ed: null, cargando: false};
+function coPuede(){ const y = st.yo; return !!y && y.permiso === 'Seguimiento'; }
+const coLeer = () => api('apiConsultoriasPanel');
+const coEscribir = (k, estado, nota) => api('apiConsultoriaGuardar', st.yo.nombre, k, estado, nota);
+function coCargar(forzar){
+  if (CO.cargando || (CO.d && !forzar)) { coRender(); return; }
+  CO.cargando = true;
+  coLeer().then(d => { CO.d = d; CO.cargando = false; coRender(); })
+    .catch(e => { CO.cargando = false; const b = $('#coBody'); if (b) b.innerHTML = '<div class="small" style="color:var(--bad)">' + esc(e.message) + '</div>'; });
+}
+function coItem(r){
+  const cls = r.estado.split(' ')[0], ed = CO.ed === r.clave;
+  return '<div class="co-it' + (r.estado === 'Hecho' ? ' ok' : '') + '"><span class="co-dot ' + cls + '"></span><div><span class="co-tx">' + esc(r.pendiente) + '</span>' +
+    (r.nota ? '<span class="co-no">' + esc(r.nota) + '</span>' : '') +
+    (r.fecha ? '<span class="co-no" style="font-size:12px">' + esc(r.por ? r.por + ' · ' : '') + esc(r.fecha) + '</span>' : '') +
+    (coPuede() && !ed ? '<button type="button" class="co-lnk" data-coed="' + esc(r.clave) + '">Editar</button>' : '') + '</div>' +
+    '<div class="co-wh"><b class="' + cls + '">' + esc(r.estado) + '</b>' + esc(r.cierre) + '</div>' +
+    (ed ? '<div class="co-ed"><label class="small">Estado<select id="coSt">' + CO.d.estados.map(x => '<option' + (x === r.estado ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' +
+      '<label class="small">Observación<textarea id="coNo" maxlength="800">' + esc(r.nota) + '</textarea></label>' +
+      '<div class="row"><button type="button" class="btn ghost grow" data-coed="">Cancelar</button><button type="button" class="btn primary grow" id="coOk" data-k="' + esc(r.clave) + '">Guardar</button></div></div>' : '') + '</div>';
+}
+function coRender(){
+  const b = $('#coBody'); if (!b) return;
+  if (!CO.d) { b.innerHTML = '<div class="skeleton">Cargando consultorías…</div>'; return; }
+  const F = CO.d.filas; let tot = 0, hec = 0;
+  const cards = CO.d.tiendas.map(t => {
+    const x = F.filter(r => r.tienda === t.t), h = x.filter(r => r.estado === 'Hecho').length; tot += x.length; hec += h;
+    const op = x.filter(r => r.tipo === 'op'), im = x.filter(r => r.tipo === 'im');
+    return '<div class="co-card"><div class="co-hd"><div><h3>' + esc(t.t) + '</h3><small>' + esc(t.g) + ' · visita ' + esc(t.visita) + '</small></div><span class="co-n">' + h + ' de ' + x.length + '</span></div>' +
+      '<div class="co-cal"><span>Operación <b>' + t.op + '</b></span><span>Imagen <b>' + t.im + '</b></span></div>' +
+      '<div class="co-t">Operación</div>' + op.map(coItem).join('') +
+      '<div class="co-t">Imagen</div>' + (im.length ? im.map(coItem).join('') : '<div class="small" style="color:#0a7a46;padding:6px 0">Sin pendientes de imagen.</div>') + '</div>';
+  }).join('');
+  b.innerHTML = '<section class="panel"><div class="panel-h"><h2>Consultorías de Gerardo Rivero</h2><span class="small faint">' +
+    (coPuede() ? 'Toca "Editar" para cambiar el estado o escribir la observación. Queda tu nombre y la hora.' : 'Solo para consultar.') + '</span></div>' +
+    '<div class="co-sum"><b>' + hec + ' de ' + tot + '</b><span class="small muted">pendientes cerrados entre las ' + CO.d.tiendas.length + ' tiendas</span></div><div class="co-grid">' + cards + '</div></section>';
+  b.querySelectorAll('[data-coed]').forEach(x => x.onclick = () => { CO.ed = x.dataset.coed || null; coRender(); const s = $('#coSt'); if (s) s.focus(); });
+  const ok = $('#coOk');
+  if (ok) ok.onclick = () => {
+    const k = ok.dataset.k, estado = $('#coSt').value, nota = $('#coNo').value.trim();
+    ok.disabled = true; ok.textContent = 'Guardando…';
+    coEscribir(k, estado, nota).then(r => {
+      const f = CO.d.filas.find(x => x.clave === k); if (f) Object.assign(f, r);
+      CO.ed = null; coRender(); toast('Guardado');
+      if (window.REG) REG.ev('Acción', 'Consultoría · ' + k + ' → ' + estado);
+    }).catch(e => { ok.disabled = false; ok.textContent = 'Guardar'; toast(e.message, 4000); });
+  };
+}
 
 /* ---------- esperan validación (Hoy) ---------- */
 function renderValidar(pend, hoy){
@@ -4440,7 +4510,7 @@ window.bs2Extra = function(out){
 <script>
 window.TEM_ABRIR = s => { const d = document.querySelector(s); if (d) { d.open = true; d.scrollIntoView({block: 'start'}); } };
 window.TEM = {tabs: "#tabs", montarBuscar: ".bar .row1 .brand", dondeBuscar: "afterend", placeholder: "¿Qué buscas? Inventario, Scala, política…",
-  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["contactos"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["clientes"]}],
+  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario", "consultorias"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["contactos"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["clientes"]}],
   items: [{"t": "Calendario de visitas", "v": "calendario", "sub": "Hoy · las visitas de todos", "kw": "visitas agenda agendar cronograma calendario mes semana outlook google gmail iphone viaje"}, {"t": "Inicio", "v": "hoy", "sub": "Validar, supervisión, ventas y actividades", "kw": "inicio resumen mapa validar actividades caja chica"}, {"t": "Anuncios a tiendas", "v": "anuncios", "sub": "Anuncios", "kw": "anuncios avisos comunicados publicar aviso semana leyeron lectura confirmar"}, {"t": "Flash de Ventas", "v": "flash", "sub": "Ventas", "kw": "ventas venta presupuesto meta cumplimiento erp dia mes flash"}, {"t": "Clientes", "v": "clientes", "sub": "Ventas · ventas futuras y reclamos", "kw": "ventas futuras reclamos cliente pedido"}, {"t": "Pendientes", "v": "pendientes", "sub": "Tiendas", "kw": "tareas hallazgos correcciones validar vencidos tablero"}, {"t": "Supervisión", "v": "supervision", "sub": "Tiendas · hacer o revisar una supervisión", "kw": "supervisar visita checklist nueva supervision puntaje hoja"}, {"t": "Inventario", "v": "inventario", "sub": "Tiendas · conteos y diferencias", "kw": "conteo muestreo top 50 stock existencias diferencias faltantes sobrantes ciclico"}, {"t": "Políticas", "v": "politicas", "sub": "Cómo trabajamos · con su prueba", "kw": "normas reglas lineamientos prueba preguntas lectura cumplimiento como trabajamos"}, {"t": "Manuales y guías", "v": "guias", "sub": "Cómo trabajamos", "kw": "manual guia proceso procedimiento como hacer como trabajamos"}, {"t": "Contactos de tiendas", "v": "contactos", "sub": "Contactos · por ciudad, con encargado y celular del gerente", "kw": "telefono whatsapp correo llamar personas gerente tienda encargado celular ciudad contactos"}],
   extra: function(){
     const out = [], S = typeof st !== 'undefined' ? st : (window.TEM_ST ? TEM_ST() : null); if (!S || !S.d) return out;
@@ -5155,7 +5225,7 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
 <style>/* cl1 */.view[data-view="clientes"] #recBody{display:none!important}.view[data-view="clientes"][data-sub="pf"] #vfBody,.view[data-view="clientes"][data-sub="vf"] #pfBody{display:none!important}</style>
 <script>/* mp3: menús por perfil */
 (function(){
-  const K = {'hoy|val': 'inicio/validacion', 'hoy|sup': 'inicio/supervision', 'hoy|ven': 'inicio/ventas', 'hoy|act': 'inicio/actividades', 'supervision|': 'supervision/nueva', 'pendientes|': 'supervision/pendientes', 'calendario|': 'supervision/calendario',
+  const K = {'hoy|val': 'inicio/validacion', 'hoy|sup': 'inicio/supervision', 'hoy|ven': 'inicio/ventas', 'hoy|act': 'inicio/actividades', 'supervision|': 'supervision/nueva', 'pendientes|': 'supervision/pendientes', 'calendario|': 'supervision/calendario', 'consultorias|': 'supervision/consultorias',
     'anuncios|': 'anuncios/leer', 'flash|fl': 'ventas/flash', 'flash|fd': 'ventas/explorar', 'flash|gar': 'ventas/garantias', 'flash|pp': 'ventas/presupuesto', 'inventario|top': 'mercaderia/top', 'inventario|extra': 'mercaderia/extra', 'inventario|stock': 'mercaderia/stock',
     'universidad|tabla': 'universidad/tabla', 'universidad|gol': 'universidad/gol', 'universidad|car': 'universidad/car', 'universidad|al': 'universidad/al',
     'politicas|leer': 'politicas/politicas', 'guias|': 'politicas/guias', 'politicas|rep': 'politicas/reporte',
