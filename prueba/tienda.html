@@ -3235,6 +3235,7 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
     return {mes, pres, dia: nm(r[3]) || 0, cu: pres ? mes / pres : null, ritmo, quedan, mesTxt: new Intl.DateTimeFormat('es-EC', {month: 'long', timeZone: 'UTC'}).format(d)};
   }
   const sl = (c, vis, k, t, d, btns, extra) => '<section class="tk-s tk-c' + c + '"' + (extra || '') + '><div class="tk-vis"><div class="tk-vi">' + vis + '</div></div><div class="tk-k">' + k + '</div><div class="tk-t">' + t + '</div>' + (d ? '<div class="tk-d">' + d + '</div>' : '') + (btns ? '<div class="tk-btns">' + btns + '</div>' : '') + '</section>';
+  const stkB = () => S.data && S.data.stock ? '<a class="tk-b tk-stk" href="' + esc(S.data.stock) + '" target="_blank" rel="noopener">🔍 Consultar stock</a>' : '';   /* sg1 */
   const bt = (txt, attr, sec) => '<button class="tk-b' + (sec ? ' sec' : '') + '" ' + attr + '>' + txt + '</button>';
   function slides(){
     const D = S.data, hoy = D.hoy, sem = semanaDe(hoy), G = gente(), out = [];
@@ -3248,8 +3249,8 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
         'Hola, equipo ' + esc(D.tienda) + ' 👋', 'Venta de ' + esc(v.mesTxt) + ': ' + d0(v.mes),
         'De ' + d0(v.pres) + '. ' + (v.cu >= 1 ? '¡Meta cumplida! 🎉' : (ok ? 'Vamos sobre el ritmo 💪' : 'Vamos un pelín por debajo del ritmo.') + (v.quedan > 0 ? ' Faltan <b>' + d0(falta / v.quedan) + ' por día</b>.' : '')) +
         '<div class="tk-bar"><i class="' + (ok ? 'ok' : '') + '" style="width:' + p + '%"></i><u style="left:' + v.ritmo * 100 + '%"></u></div>' + (dato ? '<div style="opacity:.85;font-size:13px">' + esc(dato) + '</div>' : ''),
-        bt('Ver ventas', 'data-tkv') ));
-    } else if (dato) out.push(sl(0, '<div class="tk-pic">☀️</div>', 'Hola, equipo ' + esc(D.tienda) + ' 👋', 'Dato del día', esc(dato), bt('Ver ventas', 'data-tkv')));
+        bt('Ver ventas', 'data-tkv') + stkB() ));
+    } else if (dato) out.push(sl(0, '<div class="tk-pic">☀️</div>', 'Hola, equipo ' + esc(D.tienda) + ' 👋', 'Dato del día', esc(dato), bt('Ver ventas', 'data-tkv') + stkB()));
     /* 2. Anuncios sin confirmar: uno por pantalla */
     (D.anuncios || []).filter(a => activo(a) && (faltan(a).length || !G.length && !a.lecturas.length)).forEach(a => {
       const f = faltan(a), ya = lecs(a).map(l => l.persona);
@@ -3959,6 +3960,7 @@ header:has(.cab)::after{content:"";position:absolute;right:-60px;top:-70px;width
 .tk-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .tk-b{flex:1;min-width:120px;border:0;border-radius:12px;padding:11px 12px;font:700 15px Heebo,system-ui,sans-serif;background:#E5F7FC;color:#002F57;cursor:pointer}
 .tk-b.sec{background:rgba(255,255,255,.16);color:#fff}
+a.tk-b.tk-stk{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:#0078be;color:#fff}/* sg1 */
 .tk-b:active{transform:scale(.97)}
 .tk-urg{position:absolute;top:14px;left:18px;background:#ff5a4f;color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
 .tk-side{position:absolute;right:10px;top:14px;display:flex;flex-direction:column;gap:12px;align-items:center;font-size:11px;text-align:center}
