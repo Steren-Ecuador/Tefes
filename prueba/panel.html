@@ -1732,12 +1732,14 @@ function hlPintar(filas, todas){
       c.d.forEach(p => { for (let i = 0; i < 12; i++) { const s = Number(p[12 + i]) || 0, r = R[i];
         if (s > 0) { r.u += s; r.v += s * (Number(p[3]) || 0); r.k++; } else if (p[6] === 1 && i < 10) r.z.push(p); } });
       const T = R.slice(0, 10).reduce((a, r) => ({u: a.u + r.u, v: a.v + r.v}), {u: 0, v: 0});
+      const B = R.slice(10), NA = {u: T.u + B[0].u + B[1].u, v: T.v + B[0].v + B[1].v, c: (T.c || 0) + (B[0].c || 0) + (B[1].c || 0),   // sr3 total nacional
+        k: c.d.filter(p => { for (let i = 0; i < 12; i++) if ((Number(p[12 + i]) || 0) > 0) return true; return false; }).length};
       const fila = (r, i) => '<tr' + (i === 10 ? ' class="sr-bod"' : '') + '><td class="store">' + esc(N[i]) + '</td><td class="num">' + n0(r.u) + '</td><td class="num">' + d0(r.v) + '</td><td class="num">' + n0(r.k) + '</td><td class="num">' +
         (i > 9 ? '' : r.z.length ? '<details><summary>' + r.z.length + '</summary><div class="small">' + r.z.slice().sort((a, b) => a[0].localeCompare(b[0])).map(p => '<div><b>' + esc(p[0]) + '</b> ' + esc(p[1]) + '</div>').join('') + '</div></details>' : '<span class="zero">0</span>') + '</td></tr>';
       box.innerHTML = '<div class="sr-h"><b>Resumen de todas las tiendas</b><span class="small faint">Stock del ERP al ' + esc(c.fecha || '') + '</span></div>' +
         '<div class="scroll"><table class="sr-t"><thead><tr><th>Tienda</th><th class="num">Unidades</th><th class="num">Valor a PVP</th><th class="num">Códigos con stock</th><th class="num">Top 150 en cero</th></tr></thead><tbody>' +
         R.slice(0, 10).map(fila).join('') + '<tr class="sr-tot"><td class="store">Total tiendas</td><td class="num">' + n0(T.u) + '</td><td class="num">' + d0(T.v) + '</td><td></td><td></td></tr>' +
-        R.slice(10).map((r, j) => fila(r, 10 + j)).join('') + '</tbody></table></div>' +
+        R.slice(10).map((r, j) => fila(r, 10 + j)).join('') + '<tr class="sr-nac"><td class="store">Total nacional</td><td class="num">' + n0(NA.u) + '</td><td class="num">' + d0(NA.v) + '</td>' + '<td class="num">' + n0(NA.k) + '</td><td></td></tr></tbody></table></div>' +
         '<p class="small faint" style="margin:6px 0 0">Top 150 = los más vendidos. Toca el número para ver cuáles están en cero.</p>';
       box.dataset.t = Date.now(); box.dataset.c = '';
     }).catch(e => { box.dataset.c = ''; box.dataset.t = ''; box.innerHTML = '<p class="small faint">No se pudo cargar el resumen de stock (' + esc(e.message || e) + ').</p>'; });
@@ -5325,6 +5327,7 @@ table.us.hl .hl-pc{display:inline-block;min-width:44px;text-align:center;padding
 #srBox .sr-t td,#srBox .sr-t th{white-space:nowrap}
 #srBox .sr-tot td{font-weight:700;border-top:2px solid var(--line)}
 #srBox .sr-bod td{border-top:2px solid var(--line)}
+#srBox .sr-nac td{font-weight:800;border-top:2px solid var(--ink,#111);background:rgba(0,120,190,.06)}   /* sr3 */
 #srBox details summary{cursor:pointer;color:#c0392b;font-weight:700}
 #srBox .sr-t td{vertical-align:top}
 #srBox details div.small{text-align:left;white-space:normal;max-width:340px;max-height:240px;overflow:auto;margin-top:4px}
