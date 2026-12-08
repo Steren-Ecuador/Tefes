@@ -741,6 +741,14 @@ tr.on td{background:var(--accent-soft)}
  .cq-as{grid-column:2 / 4;grid-row:2;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
  .cq-det h2{font-size:19px}}
 </style>
+<style>/* ac4 */
+.ac4-s{margin:2px 0 10px}.ac4-s b{font-size:22px;background:#ffd84a;color:#101418;padding:1px 8px;border-radius:4px;margin-right:6px}
+.ac4-ok{font-weight:700;color:#1a7f4b;padding:6px 0 10px}
+.ac4-t{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:start;padding:9px 0;border-top:1px solid rgba(127,127,127,.2)}
+.ac4-t>b{padding-top:3px}.ac4-t .act-chips{margin-top:0}.act-c.ac4-p{background:#fff4d6;color:#8a5a00;font-weight:600}
+.ac4-f{margin-top:10px}
+@media(max-width:600px){.ac4-t{grid-template-columns:1fr;gap:4px}}
+</style>
 </head>
 <body>
 <script>
@@ -1141,6 +1149,7 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
     <button data-v="hoy">Inicio</button>
     <button data-v="calendario" title="Las visitas de todos a las tiendas, mes a mes">Calendario</button>
     <button data-v="consultorias" title="Pendientes de las consultorías de Gerardo Rivero">Consultorías</button>
+    <button data-v="actividades" title="Lo que cada tienda debe entregar: caja chica, horario">Actividades del mes</button>
     <button data-v="anuncios" title="Anuncios a las tiendas y quién los leyó">Anuncios</button>
     <button data-v="flash" title="Venta del día y del mes contra presupuesto, desde el ERP">Flash de Ventas</button>
     <button data-v="formaspago" title="Formas de pago de las facturas del POS, registradas por las tiendas">Formas de pago</button>
@@ -1167,6 +1176,13 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
     <div id="tmBody"></div><!-- tm1 -->
   </div>
 
+  <div class="view" data-view="actividades" hidden><!-- ac4 -->
+    <section class="panel" id="actividades" hidden><!-- ac4 -->
+      <div class="panel-h"><h2>Actividades del mes</h2><span class="small faint">Solo lo que falta entregar. Lo entregado no se muestra.</span></div>
+      <div id="acBody"></div>
+    </section>
+  </div>
+
   <div class="view" data-view="consultorias" hidden><!-- co1 -->
     <div id="coBody"><div class="skeleton">Cargando consultorías…</div></div>
   </div>
@@ -1189,10 +1205,6 @@ setTimeout(cvIniciar, 1500);   // carga al abrir el panel para la luz de la pest
       <div class="sec-h"><h2>Tabla de posiciones · Ventas vs presupuesto<span class="cfil"></span></h2><span class="hint">De mayor a menor cumplimiento del mes.</span></div>
       <div class="panel flush" id="hlVen"><div class="skeleton">Cargando…</div></div>
     </div>
-    <section class="panel" id="actividades" hidden>
-      <div class="panel-h"><h2>Actividades del mes<span class="cfil"></span></h2><span class="small faint">Lo que cada tienda marca en su Inicio, como el sobre de caja chica. Solo para consultar.</span></div>
-      <div id="acBody"></div>
-    </section>
     <div class="bx-mapa">
     <div id="hlCiudad"></div>
     <section class="panel mapa" id="mapa" aria-label="Mapa de tiendas">
@@ -1611,7 +1623,7 @@ function hlPintar(filas, todas){
 }
 /* mn1: sub-opciones del menú por temas (Diego 8-nov): una vista muestra solo la parte elegida */
 (function(){
-  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"], ["hoy", "act", "Actividades del mes"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"], ["consultorias", "", "Consultorías"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "contactos": [["contactos", "tel", "Teléfonos"], ["contactos", "wa", "WhatsApp"], ["contactos", "mail", "Correos"], ["contactos", "hor", "Horarios de atención"]], "clientes": [["clientes", "pf", "Proformas"], ["clientes", "vf", "Lista de espera"]]};
+  const MN_T = {"hoy": [["hoy", "val", "Esperan tu validación"], ["hoy", "sup", "Posiciones de supervisión"], ["hoy", "ven", "Ventas vs presupuesto"]], "supervision": [["supervision", "", "Nueva supervisión"], ["pendientes", "", "Todos los pendientes"], ["calendario", "", "Calendario"], ["consultorias", "", "Consultorías"], ["actividades", "", "Actividades del mes"]], "anuncios": [["anuncios", "", "Anuncios"]], "ventas": [["flash", "fl", "Flash de ventas"], ["flash", "fd", "Explorar ventas"], ["flash", "gar", "Garantías extendidas"], ["flash", "pp", "Presupuesto por persona"]], "formaspago": [["formaspago", "tr", "Registros"], ["formaspago", "ot", "Pendientes por local"], ["formaspago", "ac", "Autoconsumos"]], "inventarios": [["inventario", "top", "Inventario Top 50"], ["inventario", "stock", "Consultar stock"], ["perfotos", "", "Fotos de perchas"]], "universidad": [["universidad", "tabla", "Tabla"], ["universidad", "gol", "Goleadores"], ["universidad", "car", "Carreras"], ["universidad", "al", "Alertas"]], "politicas": [["politicas", "leer", "Políticas"], ["guias", "", "Manuales y guías"], ["politicas", "rep", "Reporte de lectura"]], "contactos": [["contactos", "tel", "Teléfonos"], ["contactos", "wa", "WhatsApp"], ["contactos", "mail", "Correos"], ["contactos", "hor", "Horarios de atención"]], "clientes": [["clientes", "pf", "Proformas"], ["clientes", "vf", "Lista de espera"]]};
   window.MN_SUB = window.MN_SUB || {};
   window.MN_T_REF = MN_T;   // mp3
   const subsDe = v => { const r = []; Object.keys(MN_T).forEach(t => MN_T[t].forEach(x => { if (x[0] === v && x[1]) r.push(x); })); return r; };
@@ -1720,12 +1732,14 @@ function hlPintar(filas, todas){
       c.d.forEach(p => { for (let i = 0; i < 12; i++) { const s = Number(p[12 + i]) || 0, r = R[i];
         if (s > 0) { r.u += s; r.v += s * (Number(p[3]) || 0); r.k++; } else if (p[6] === 1 && i < 10) r.z.push(p); } });
       const T = R.slice(0, 10).reduce((a, r) => ({u: a.u + r.u, v: a.v + r.v}), {u: 0, v: 0});
+      const B = R.slice(10), NA = {u: T.u + B[0].u + B[1].u, v: T.v + B[0].v + B[1].v, c: (T.c || 0) + (B[0].c || 0) + (B[1].c || 0),   // sr3 total nacional
+        k: c.d.filter(p => { for (let i = 0; i < 12; i++) if ((Number(p[12 + i]) || 0) > 0) return true; return false; }).length};
       const fila = (r, i) => '<tr' + (i === 10 ? ' class="sr-bod"' : '') + '><td class="store">' + esc(N[i]) + '</td><td class="num">' + n0(r.u) + '</td><td class="num">' + d0(r.v) + '</td><td class="num">' + n0(r.k) + '</td><td class="num">' +
         (i > 9 ? '' : r.z.length ? '<details><summary>' + r.z.length + '</summary><div class="small">' + r.z.slice().sort((a, b) => a[0].localeCompare(b[0])).map(p => '<div><b>' + esc(p[0]) + '</b> ' + esc(p[1]) + '</div>').join('') + '</div></details>' : '<span class="zero">0</span>') + '</td></tr>';
       box.innerHTML = '<div class="sr-h"><b>Resumen de todas las tiendas</b><span class="small faint">Stock del ERP al ' + esc(c.fecha || '') + '</span></div>' +
         '<div class="scroll"><table class="sr-t"><thead><tr><th>Tienda</th><th class="num">Unidades</th><th class="num">Valor a PVP</th><th class="num">Códigos con stock</th><th class="num">Top 150 en cero</th></tr></thead><tbody>' +
         R.slice(0, 10).map(fila).join('') + '<tr class="sr-tot"><td class="store">Total tiendas</td><td class="num">' + n0(T.u) + '</td><td class="num">' + d0(T.v) + '</td><td></td><td></td></tr>' +
-        R.slice(10).map((r, j) => fila(r, 10 + j)).join('') + '</tbody></table></div>' +
+        R.slice(10).map((r, j) => fila(r, 10 + j)).join('') + '<tr class="sr-nac"><td class="store">Total nacional</td><td class="num">' + n0(NA.u) + '</td><td class="num">' + d0(NA.v) + '</td>' + '<td class="num">' + n0(NA.k) + '</td><td></td></tr></tbody></table></div>' +
         '<p class="small faint" style="margin:6px 0 0">Top 150 = los más vendidos. Toca el número para ver cuáles están en cero.</p>';
       box.dataset.t = Date.now(); box.dataset.c = '';
     }).catch(e => { box.dataset.c = ''; box.dataset.t = ''; box.innerHTML = '<p class="small faint">No se pudo cargar el resumen de stock (' + esc(e.message || e) + ').</p>'; });
@@ -2015,12 +2029,18 @@ function renderActividades(){
   const hoy = new Date().toLocaleDateString('en-CA', {timeZone: 'America/Guayaquil'});
   const fd = i => { const d = new Date(i + 'T12:00'); return DIAS_S[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' ' + MESES_S[d.getMonth()]; };
   const L = st.act.map(a => Object.assign({}, a, {tiendas: a.tiendas.filter(t => enCiudad(t.tienda))})).filter(a => a.tiendas.length);
-  sec.hidden = !L.length; if (!L.length) return;
-  el.innerHTML = L.map(a => {
-    const ok = a.tiendas.filter(t => t.hecho).length, tarde = hoy > a.vence;
-    return `<div class="av-item"><h3>${esc(a.titulo)}</h3><div class="small faint">Entregar hasta el ${fd(a.vence)} · entregaron ${ok} de ${a.tiendas.length}</div>
-      <div class="act-chips">${a.tiendas.map(t => `<span class="act-c ${t.hecho ? 'si' : tarde ? 'tarde' : 'no'}" title="${t.hecho ? esc(t.hecho.persona + ' · ' + t.hecho.fecha + ' ' + t.hecho.hora) : 'Falta'}">${t.hecho ? '✓ ' : ''}${esc(t.tienda)}${t.hecho && t.hecho.foto ? ` <a href="${esc(t.hecho.foto)}" target="_blank" rel="noopener">foto</a>` : ''}</span>`).join('')}</div></div>`;
-  }).join('');
+/* ac4: actividades solo pendientes */
+  sec.hidden = false;
+  const fdA = i => { const d = new Date(i + 'T12:00'); return DIAS_S[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' ' + MESES_S[d.getMonth()]; };
+  const mes0 = hoy.slice(0, 7) + '-01', P = {};
+  L.forEach(a => a.tiendas.forEach(t => { if (!t.hecho) (P[t.tienda] = P[t.tienda] || []).push({titulo: a.titulo, vence: a.vence, tarde: hoy > a.vence, viejo: a.vence < mes0}); }));
+  const T = Object.keys(P).sort((a, b) => P[b].length - P[a].length || a.localeCompare(b)), n = T.reduce((s, t) => s + P[t].length, 0);
+  const cur = L.filter(a => a.vence >= mes0);
+  el.innerHTML = (n ? '<div class="ac4-s"><b>' + n + '</b><span class="small muted">' + (n === 1 ? 'pendiente' : 'pendientes') + ' en ' + T.length + (T.length === 1 ? ' tienda' : ' tiendas') + '</span></div>' :
+      '<div class="ac4-ok">✓ Todas las tiendas están al día.</div>') +
+    T.map(t => '<div class="ac4-t"><b>' + esc(t) + '</b><div class="act-chips">' + P[t].map(x => '<span class="act-c ' + (x.tarde ? 'tarde' : 'ac4-p') + '">' + esc(x.titulo) +
+      ' · ' + (x.viejo ? 'atrasado desde el ' : x.tarde ? 'venció el ' : 'hasta el ') + fdA(x.vence) + '</span>').join('') + '</div></div>').join('') +
+    (cur.length ? '<div class="small faint ac4-f">Este mes entregaron: ' + cur.map(a => esc(a.titulo) + ' ' + a.tiendas.filter(t => t.hecho).length + ' de ' + a.tiendas.length).join(' · ') + '.</div>' : '');
 }
 
 /* ---------- avisos semanales a las tiendas (pestaña Anuncios de la Base, vía apiAvisosPanel; solo lectura) ---------- */
@@ -2721,7 +2741,7 @@ window.fdsAbrir = function(){
 };
 
 /* ---------- pestañas ---------- */
-const VISTAS = ['hoy','calendario','consultorias','anuncios','flash','pendientes','supervision','inventario','vivo','politicas','clientes','guias','universidad','contactos','formaspago','perfotos'];
+const VISTAS = ['hoy','calendario','consultorias','actividades','anuncios','flash','pendientes','supervision','inventario','vivo','politicas','clientes','guias','universidad','contactos','formaspago','perfotos'];
 window.pchFuente = () => api('apiPerchasPanel');   // pch1   // fpg1
 function ir(v){
   if (v === 'vivo') v = 'inventario';   // En vivo está arriba de Inventario
@@ -2737,6 +2757,7 @@ function ir(v){
   if (v === 'flash' && window.fdsAbrir) fdsAbrir();   // fds1
   if (v === 'calendario' && window.calAbrir) calAbrir();
   if (v === 'consultorias') coCargar(true);   // co1
+  if (v === 'actividades') renderActividades();   // ac4
   if (v === 'perfotos' && window.pchPanel) pchPanel();   // pch1   // cal1   // conteo en vivo
   window.scrollTo({top: 0});
 }
@@ -4646,7 +4667,7 @@ window.bs2Extra = function(out){
 <script>
 window.TEM_ABRIR = s => { const d = document.querySelector(s); if (d) { d.open = true; d.scrollIntoView({block: 'start'}); } };
 window.TEM = {tabs: "#tabs", montarBuscar: ".bar .row1 .brand", dondeBuscar: "afterend", placeholder: "¿Qué buscas? Inventario, Scala, política…",
-  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario", "consultorias"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["contactos"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["clientes"]}],
+  temas: [{"id": "hoy", "nombre": "Inicio", "vistas": ["hoy"]}, {"id": "supervision", "nombre": "Supervisión", "vistas": ["supervision", "pendientes", "calendario", "consultorias", "actividades"]}, {"id": "anuncios", "nombre": "Anuncios", "vistas": ["anuncios"]}, {"id": "ventas", "nombre": "Ventas", "vistas": ["flash"]}, {"id": "formaspago", "nombre": "Formas de pago", "vistas": ["formaspago"]}, {"id": "universidad", "nombre": "Universidad", "vistas": ["universidad"]}, {"id": "inventarios", "nombre": "Mercadería", "vistas": ["inventario", "perfotos"]}, {"id": "politicas", "nombre": "Políticas", "vistas": ["politicas", "guias"]}, {"id": "contactos", "nombre": "Contactos", "vistas": ["contactos"]}, {"id": "clientes", "nombre": "Clientes", "vistas": ["clientes"]}],
   items: [{"t": "Calendario de visitas", "v": "calendario", "sub": "Hoy · las visitas de todos", "kw": "visitas agenda agendar cronograma calendario mes semana outlook google gmail iphone viaje"}, {"t": "Inicio", "v": "hoy", "sub": "Validar, supervisión, ventas y actividades", "kw": "inicio resumen mapa validar actividades caja chica"}, {"t": "Anuncios a tiendas", "v": "anuncios", "sub": "Anuncios", "kw": "anuncios avisos comunicados publicar aviso semana leyeron lectura confirmar"}, {"t": "Flash de Ventas", "v": "flash", "sub": "Ventas", "kw": "ventas venta presupuesto meta cumplimiento erp dia mes flash"}, {"t": "Clientes", "v": "clientes", "sub": "Ventas · ventas futuras y reclamos", "kw": "ventas futuras reclamos cliente pedido"}, {"t": "Pendientes", "v": "pendientes", "sub": "Tiendas", "kw": "tareas hallazgos correcciones validar vencidos tablero"}, {"t": "Supervisión", "v": "supervision", "sub": "Tiendas · hacer o revisar una supervisión", "kw": "supervisar visita checklist nueva supervision puntaje hoja"}, {"t": "Inventario", "v": "inventario", "sub": "Tiendas · conteos y diferencias", "kw": "conteo muestreo top 50 stock existencias diferencias faltantes sobrantes ciclico"}, {"t": "Políticas", "v": "politicas", "sub": "Cómo trabajamos · con su prueba", "kw": "normas reglas lineamientos prueba preguntas lectura cumplimiento como trabajamos"}, {"t": "Manuales y guías", "v": "guias", "sub": "Cómo trabajamos", "kw": "manual guia proceso procedimiento como hacer como trabajamos"}, {"t": "Contactos de tiendas", "v": "contactos", "sub": "Contactos · por ciudad, con encargado y celular del gerente", "kw": "telefono whatsapp correo llamar personas gerente tienda encargado celular ciudad contactos"}],
   extra: function(){
     const out = [], S = typeof st !== 'undefined' ? st : (window.TEM_ST ? TEM_ST() : null); if (!S || !S.d) return out;
@@ -5306,6 +5327,7 @@ table.us.hl .hl-pc{display:inline-block;min-width:44px;text-align:center;padding
 #srBox .sr-t td,#srBox .sr-t th{white-space:nowrap}
 #srBox .sr-tot td{font-weight:700;border-top:2px solid var(--line)}
 #srBox .sr-bod td{border-top:2px solid var(--line)}
+#srBox .sr-nac td{font-weight:800;border-top:2px solid var(--ink,#111);background:rgba(0,120,190,.06)}   /* sr3 */
 #srBox details summary{cursor:pointer;color:#c0392b;font-weight:700}
 #srBox .sr-t td{vertical-align:top}
 #srBox details div.small{text-align:left;white-space:normal;max-width:340px;max-height:240px;overflow:auto;margin-top:4px}
@@ -5370,7 +5392,7 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
 <style>/* cl1 */.view[data-view="clientes"] #recBody{display:none!important}.view[data-view="clientes"][data-sub="pf"] #vfBody,.view[data-view="clientes"][data-sub="vf"] #pfBody{display:none!important}</style>
 <script>/* mp3: menús por perfil */
 (function(){
-  const K = {'hoy|val': 'inicio/validacion', 'hoy|sup': 'inicio/supervision', 'hoy|ven': 'inicio/ventas', 'hoy|act': 'inicio/actividades', 'supervision|': 'supervision/nueva', 'pendientes|': 'supervision/pendientes', 'calendario|': 'supervision/calendario', 'consultorias|': 'supervision/consultorias',
+  const K = {'hoy|val': 'inicio/validacion', 'hoy|sup': 'inicio/supervision', 'hoy|ven': 'inicio/ventas', 'hoy|act': 'inicio/actividades', 'actividades|': 'inicio/actividades', 'supervision|': 'supervision/nueva', 'pendientes|': 'supervision/pendientes', 'calendario|': 'supervision/calendario', 'consultorias|': 'supervision/consultorias',
     'anuncios|': 'anuncios/leer', 'flash|fl': 'ventas/flash', 'flash|fd': 'ventas/explorar', 'flash|gar': 'ventas/garantias', 'flash|pp': 'ventas/presupuesto', 'inventario|top': 'mercaderia/top', 'inventario|extra': 'mercaderia/extra', 'inventario|stock': 'mercaderia/stock',
     'universidad|tabla': 'universidad/tabla', 'universidad|gol': 'universidad/gol', 'universidad|car': 'universidad/car', 'universidad|al': 'universidad/al',
     'politicas|leer': 'politicas/politicas', 'guias|': 'politicas/guias', 'politicas|rep': 'politicas/reporte',
