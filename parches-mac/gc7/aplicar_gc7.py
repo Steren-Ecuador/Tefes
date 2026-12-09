@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """gc7 (Diego 9-dic-2026): C07 (garantía extendida) se califica SOLO con el % de garantías del mes a la fecha
-(pestaña 'Garantías oportunidad' de CLAVES, Tableau; servidor GarantiasC07.gs > apiGarC07).
+(solo POS: pestaña 'Garantías POS diario' de CLAVES; servidor GarantiasC07.gs > apiGarC07).
 2 = 35 % o más · 1 = 25 a 34,9 % · 0 = menos de 25 %. Vale en supervisión y autosupervisión; la nota no se cambia a mano
 (si no hay dato, se califica a mano como antes). Con 0 o 1 deja observación, acción, responsable y compromiso listos.
 Uso: python3 aplicar_gc7.py <tienda.html|Index.html>. Idempotente."""
@@ -8,7 +8,7 @@ import sys
 p = sys.argv[1]; s = open(p, encoding='utf-8').read()
 if '/* gc7 */' in s: print('ya aplicado', p); sys.exit(0)
 
-MOD = r"""/* gc7 */ /* ---------- punto C07: % de garantías extendidas del mes (GarantiasC07.gs, Tableau) ---------- */
+MOD = r"""/* gc7 */ /* ---------- punto C07: % de garantías extendidas del mes (GarantiasC07.gs, solo POS) ---------- */
 const GC7 = {d: null, cargando: false, error: ''};
 const GC7_REGLA = '2: 35 % o más · 1: 25 a 34,9 % · 0: menos de 25 %';
 function gc7Calif(v){ return v >= 35 ? '2' : v >= 25 ? '1' : '0'; }
@@ -28,7 +28,7 @@ function gc7Html(p){
   if (d.pct == null) return '<div class="vbox"><div class="ttl">% de garantías del mes</div><div class="tiny muted">Todavía no hay piezas del mes en el reporte. Califica a mano.</div></div>';
   return '<div class="vbox' + (d.pct < 35 ? ' mal' : '') + '"><div class="ttl">% de garantías del mes: ' + gc7Pct(d.pct) + '</div>' +
     '<div>' + d.gar + ' garantías de ' + d.piezas + ' piezas que la llevan, del ' + esc(gc7Fecha(d.desde)) + ' al ' + esc(gc7Fecha(d.hasta)) + '. Calificado solo con ' + gc7Calif(d.pct) + '.</div>' +
-    '<div class="tiny muted" style="margin-top:6px">' + esc(GC7_REGLA) + '. Fuente: reporte de Steren México' + (d.tomado ? ' del ' + esc(gc7Fecha(d.tomado) + ' ' + ((String(d.tomado).match(/\d{1,2}:\d{2}/) || [''])[0])).trim() : '') + '.</div></div>';
+    '<div class="tiny muted" style="margin-top:6px">' + esc(GC7_REGLA) + '. Fuente: POS Steren, ventas y garantías' + (d.tomado ? ' del ' + esc(gc7Fecha(d.tomado) + ' ' + ((String(d.tomado).match(/\d{1,2}:\d{2}/) || [''])[0])).trim() : '') + '.</div></div>';
 }
 async function gc7Cargar(p){
   GC7.cargando = true;
