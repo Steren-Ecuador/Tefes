@@ -749,6 +749,7 @@ tr.on td{background:var(--accent-soft)}
 .ac4-f{margin-top:10px}
 @media(max-width:600px){.ac4-t{grid-template-columns:1fr;gap:4px}}
 </style>
+<style>/* ac5 */.cal-chip.act{border-left:0;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,var(--surface,#fff));color:var(--c);font-weight:700}</style>
 </head>
 <body>
 <script>
@@ -2030,6 +2031,7 @@ function renderActividades(){
   const fd = i => { const d = new Date(i + 'T12:00'); return DIAS_S[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' ' + MESES_S[d.getMonth()]; };
   const L = st.act.map(a => Object.assign({}, a, {tiendas: a.tiendas.filter(t => enCiudad(t.tienda))})).filter(a => a.tiendas.length);
 /* ac4: actividades solo pendientes */
+  window.ACT_CAL = L;   // ac5
   sec.hidden = false;
   const fdA = i => { const d = new Date(i + 'T12:00'); return DIAS_S[d.getDay()].toLowerCase() + ' ' + d.getDate() + ' ' + MESES_S[d.getMonth()]; };
   const mes0 = hoy.slice(0, 7) + '-01', P = {};
@@ -4474,6 +4476,7 @@ button.cal-fila:hover{background:var(--surface-2)}
       const dow = new Date(d + 'T12:00').getDay(), L = (porDia[d] || []).slice().sort((a, b) => a.quien.localeCompare(b.quien)), S = C.filtro === 'todos' ? (supDia[d] || []) : [];
       const items = [];
       if (FER[d]) items.push(chip(FER[d], 'fer', '#9c36b5'));
+      actDia(d).forEach(x => items.push(chip(x.ch, 'act', x.col, x.a.titulo + ' · ' + x.txt)));   // ac5
       L.forEach(v => items.push(chip((v.est === 'hecha' ? '✓ ' : '') + (v.tienda || v.nota || 'Visita'), v.est, color(v.quien), corto(v.quien) + ' · ' + (v.tienda || v.nota) + (v.est === 'atrasada' ? ' · atrasada' : v.est === 'hecha' ? ' · hecha' : ''))));
       S.forEach(s => items.push(chip('✓ ' + s.tienda, 'hecha suelta', '#868e96', s.tipo + ' · ' + (s.por || ''))));
       const max = 3, mas = items.length - max;
@@ -4504,13 +4507,34 @@ button.cal-fila:hover{background:var(--surface-2)}
         ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x, i) => `<div class="cal-h${i > 4 ? ' fin' : ''}">${x}</div>`).join('')}
         ${celdas.map(celda).join('')}
       </div>
-      <div class="cal-ley small faint"><span><i class="cal-dot" style="background:#0096E0"></i>Agendada</span><span>✓ Hecha</span><span><i class="cal-dot rojo"></i>Atrasada</span><span><i class="cal-dot" style="background:#9c36b5"></i>Feriado</span></div>
+      <div class="cal-ley small faint"><span><i class="cal-dot" style="background:#0096E0"></i>Agendada</span><span>✓ Hecha</span><span><i class="cal-dot rojo"></i>Atrasada</span><span><i class="cal-dot" style="background:#9c36b5"></i>Feriado</span><span><i class="cal-dot" style="background:#f08c00"></i>Entrega de tiendas</span></div>
       <div class="cal-dia" id="calDia">${C.sel ? dia(C.sel, porDia[C.sel] || [], supDia[C.sel] || []) : ''}</div>
       ${atras.length ? `<div class="panel flush"><div class="cal-lh">Atrasadas <span class="pill p-bad">${atras.length}</span></div>${atras.slice(0, 8).map(fila).join('')}</div>` : ''}
       <div class="panel flush"><div class="cal-lh">Próximas 3 semanas</div>${proximas.length ? proximas.map(fila).join('') : '<div class="empty">No hay visitas agendadas.</div>'}</div>
       ${io().icsUrl ? '<div class="cal-sync"><button class="btn" data-a="sync">🔗 Ver en Outlook o Google Calendar</button></div>' : ''}`;
     enlazar(host);
   }
+/* ac5: entregas en el calendario */
+  const ACT_M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const sigP = p => { let y = +p.slice(0, 4), m = +p.slice(5, 7) + 1; if (m > 12) { m = 1; y++; } return y + '-' + p2(m); };
+  const venceP = (p, dia) => { const d = new Date(+p.slice(0, 4), +p.slice(5, 7), Math.min(dia, 28), 12); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1); return isoD(d); };
+  const txtP = (s, p) => String(s).replace(/\{mes\}/g, ACT_M[+p.slice(5, 7) - 1]).replace(/\{mes_sig\}/g, ACT_M[+p.slice(5, 7) % 12]);
+  function actTodas() {
+    const L = window.ACT_CAL || [], out = L.slice(), ya = new Set(L.map(a => a.id + '|' + a.periodo)), defs = {};
+    L.forEach(a => { if (a.id && a.periodo && a.plantilla && a.dia) defs[a.id] = a; });
+    Object.values(defs).forEach(a => { let p = a.periodo; for (let i = 0; i < 4; i++) { p = sigP(p); if (!ya.has(a.id + '|' + p)) out.push({id: a.id, periodo: p, titulo: txtP(a.plantilla, p), vence: venceP(p, a.dia), tiendas: null}); } });
+    return out;
+  }
+  function actDia(d) {
+    return actTodas().filter(a => a.vence === d).map(a => {
+      const corto = String(a.titulo).replace(/^(Reporte de |Planificar el )/i, '').replace(/ de \w+$/, ''), nom = corto.charAt(0).toUpperCase() + corto.slice(1);
+      if (!a.tiendas) return {a, col: '#868e96', ch: nom, txt: 'Se abre el 25 de ' + ACT_M[+a.periodo.slice(5, 7) - 1] + '.', pill: ''};
+      const ok = a.tiendas.filter(t => t.hecho).length, n = a.tiendas.length, falta = a.tiendas.filter(t => !t.hecho).map(t => t.tienda);
+      const col = ok === n ? '#2b8a3e' : d < hoy() ? '#e03131' : '#f08c00';
+      return {a, col, ch: (ok === n ? '✓ ' : '') + nom + ' ' + ok + '/' + n, txt: falta.length ? 'Falta: ' + falta.join(', ') : 'Entregaron todas las tiendas.', pill: ok + ' de ' + n};
+    });
+  }
+  const actFila = x => `<div class="cal-fila"><span class="av" style="background:${x.col};color:#fff">📋</span><span class="cal-fi-t"><b>${e(x.a.titulo)}</b><small>Entrega de las tiendas · ${e(x.txt)}</small></span>${x.pill ? `<span class="pill" style="background:${x.col};color:#fff">${e(x.pill)}</span>` : ''}</div>`;
   function fila(v) {
     const est = v.est === 'hecha' ? '<span class="pill p-good">Hecha</span>' : v.est === 'atrasada' ? '<span class="pill p-bad">Atrasada</span>' : '<span class="pill p-na">Agendada</span>';
     return `<button class="cal-fila" data-v="${e(v.id)}"><span class="av" style="background:${color(v.quien)};color:#fff">${e(ini(v.quien))}</span>
@@ -4520,8 +4544,8 @@ button.cal-fila:hover{background:var(--surface-2)}
     const yo = io().yo ? io().yo() : '';
     return `<div class="panel cal-dia-p"><div class="cal-dia-h"><b>${e(largo(d))}</b>${FER[d] ? ` <span class="pill" style="background:#f3d9fa;color:#862e9c">${e(FER[d])}</span>` : ''}
       <button class="cal-ic" data-a="cerrar" aria-label="Cerrar">✕</button></div>
-      ${L.map(fila).join('')}${S.map(s => `<div class="cal-fila"><span class="av">✓</span><span class="cal-fi-t"><b>${e(s.tienda)}</b><small>${e(s.tipo)} · ${e(s.por || '')}</small></span><span class="pill p-good">Hecha</span></div>`).join('')}
-      ${!L.length && !S.length ? '<div class="empty">Nada este día.</div>' : ''}
+      ${actDia(d).map(actFila).join('')}${L.map(fila).join('')}${S.map(s => `<div class="cal-fila"><span class="av">✓</span><span class="cal-fi-t"><b>${e(s.tienda)}</b><small>${e(s.tipo)} · ${e(s.por || '')}</small></span><span class="pill p-good">Hecha</span></div>`).join('')}
+      ${!L.length && !S.length && !actDia(d).length ? '<div class="empty">Nada este día.</div>' : ''}
       ${yo ? `<button class="btn primary" data-a="nueva" data-d="${d}">＋ Agendar visita este día</button>` : ''}</div>`;
   }
   function enlazar(host) {
