@@ -3,7 +3,7 @@
  * Fuente: pestaña 'Garantías oportunidad' de la hoja de claves (se actualiza cada mañana desde Tableau de Steren México):
  *   [Desde, Hasta, Tienda, Piezas oportunidad, Garantías Tableau, Tomado]
  * % = garantías ÷ piezas oportunidad (piezas Steren de 700 pesos MX o más, regla de Steren México).
- * Regla: 2 = 30 % o más · 1 = 20 a 29,9 % · 0 = menos de 20 %.
+ * Regla: 2 = 35 % o más · 1 = 25 a 34,9 % · 0 = menos de 25 %.
  */
 function apiGarC07(token) {
   const t = exigirTienda_(token).nombre, k = trfClave_(t);
