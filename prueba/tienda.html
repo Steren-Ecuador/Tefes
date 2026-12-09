@@ -1685,7 +1685,7 @@ function fpgHtml(){
   const V0 = (per === 'hoy' ? L.filter(x => x.fecha === hoy) : per === 'sem' ? L.filter(x => x.fecha >= lunes) : L).filter(x => !fo || x.forma === fo);
   const formasHay = [...new Set(L.map(x => x.forma))];
   const V = FPGS.todos ? V0 : V0.slice(0, 10);
-  h += '<div class="fpt-bx fpt-verde" id="fptVerde"><div class="fpt-bh"><div>✅ Ya registradas<small>Listas. No tienes que hacer nada.</small></div><span class="n">' + V0.filter(x => x.estado !== 'Anulada').length + '</span></div>' + (() => { const vv = V0.filter(x => x.estado !== 'Anulada'), t = vv.reduce((a, x) => a + (Number(x.valor) || 0), 0); return '<div class="fpt-tot">Total ' + ({hoy: 'de hoy', sem: 'de esta semana', todas: 'de los últimos 60 días'}[per] || '') + (fo ? ' · ' + esc(FPT_CORTO[fo] || fo) : '') + ': <b>' + fpgUsd(t) + '</b> en ' + vv.length + (vv.length === 1 ? ' pago' : ' pagos') + '</div>'; })() +   /* fv1 (Diego 9-dic): total sumado */
+  h += '<div class="fpt-bx fpt-verde" id="fptVerde"><div class="fpt-bh"><div>✅ Ya registradas<small>Listas. No tienes que hacer nada.</small></div><span class="n fpt-nt">' + (() => { const vv = V0.filter(x => x.estado !== 'Anulada'), t = vv.reduce((a, x) => a + (Number(x.valor) || 0), 0); return fpgUsd(t) + ' · ' + vv.length + (vv.length === 1 ? ' pago' : ' pagos'); })() + '</span></div>' +   /* fv2 (Diego 9-dic): total en $ y n.º de pagos en el encabezado */
     '<div class="fpt-ch">' + [['hoy', 'Hoy'], ['sem', 'Esta semana'], ['todas', 'Últimos 60 días']].map(([k, t]) => '<button data-fptper="' + k + '" class="' + (per === k ? 'on' : '') + '">' + t + '</button>').join('') +
     (formasHay.length > 1 ? formasHay.map(f => '<button data-fptfo="' + esc(f) + '" class="' + (fo === f ? 'on' : '') + '">' + esc(FPT_CORTO[f] || f) + '</button>').join('') : '') + '</div>' +
     (V.length ? V.map(x => '<div class="fpt-it"' + (x.estado === 'Anulada' ? ' style="opacity:.55"' : '') + '><div><b>Fact. ' + esc(x.factura) + '</b><small>' + esc(fpgRefTxt(x)) + (x.vendedor ? ' · vendió ' + esc(x.vendedorVer || x.vendedor) : '') + ' · registró ' + esc(x.registroVer || x.registro) + ' ' + fpgDia(x.fecha) + (x.hora ? ' ' + esc(x.hora) : '') +
@@ -4025,7 +4025,7 @@ a.tk-b.tk-stk{display:inline-flex;align-items:center;justify-content:center;text
 .fpt-rojo{border-color:#f5c2c2}.fpt-rojo .fpt-bh{background:#fdecec;color:#c62828}.fpt-rojo .n{background:#c62828}
 .fpt-ambar{border-color:#f3d9a8}.fpt-ambar .fpt-bh{background:#fff6e5;color:#b45309}.fpt-ambar .n{background:#b45309}
 .fpt-verde .fpt-bh{background:#eaf7ee;color:#15803d}.fpt-verde .n{background:#15803d}
-.fpt-tot{padding:9px 14px;border-top:1px solid #e2e7ee;background:#f6fbf7;font-size:14px;color:#14532d}.fpt-tot b{font-size:16px}
+.fpt-bh .n.fpt-nt{font-size:15px;height:30px;border-radius:15px;padding:0 12px;white-space:nowrap}
 .fpt-azul .fpt-bh{background:#002F57;color:#fff}.fpt-azul .fpt-bh small{color:#cfe3f1}
 .fpt-it{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:center;padding:11px 14px;border-top:1px solid #e2e7ee}
 .fpt-it b{font-size:14.5px}.fpt-it small{display:block;color:#64748b;font-size:12.5px;word-break:break-word}.fpt-it .fpt-v{font-weight:700;font-size:15px;white-space:nowrap}
