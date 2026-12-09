@@ -1,0 +1,43 @@
+# Une solo el PR diario "Stock por tienda: datos del <fecha>".
+# Condiciones: base main, rama del mismo repo, titulo exacto y UNICO archivo stock/data.enc.js.
+name: Unir PR diario de Stock
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  unir:
+    if: "github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.title, 'Stock por tienda: datos del '))"
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Revisar y unir
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            numeros="${{ github.event.pull_request.number }}"
+          else
+            numeros=$(gh api "repos/$REPO/pulls?state=open&base=main&per_page=100" \
+              --jq '.[] | select(.title | startswith("Stock por tienda: datos del ")) | .number')
+          fi
+          for n in $numeros; do
+            pr=$(gh api "repos/$REPO/pulls/$n")
+            titulo=$(echo "$pr" | jq -r .title)
+            cabeza=$(echo "$pr" | jq -r .head.repo.full_name)
+            sha=$(echo "$pr" | jq -r .head.sha)
+            archivos=$(gh api "repos/$REPO/pulls/$n/files?per_page=100" --jq '.[].filename')
+            if [ "$cabeza" != "$REPO" ] || [[ "$titulo" != "Stock por tienda: datos del "* ]] || [ "$archivos" != "stock/data.enc.js" ]; then
+              echo "PR #$n no cumple (archivos: $archivos); no se une."
+              continue
+            fi
+            gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=squash -f sha="$sha" --jq .message
+          done
