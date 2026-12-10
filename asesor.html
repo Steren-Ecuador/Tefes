@@ -232,11 +232,11 @@ function renderMuro(){
     '<p class="small" style="margin:8px 0 0">' + (falta ? 'Entre todos faltan <b>' + usd0(falta) + '</b>' + (quedan > 0 ? ', unos <b>' + usd0(falta / quedan) + ' por día</b>.' : '.') : '¡Meta de la tienda cumplida! 🎉') + '</p></div>';
   const R = rankOrden(segRank), val = p => segRank === 'gar' ? p.gar + ' gar.' : segRank === 'pct' ? Math.round(p.mes / p.meta * 100) + '%' : usd0(p.mes);
   const pod = i => { const p = R[i]; return p ? '<div class="p' + (i + 1) + '">' + avatar(p) + '<small>' + (p === YO ? 'Tú' : esc(nombreCorto(ver(p.nombre)))) + '</small><span class="tiny muted">' + val(p) + '</span><div class="base">' + (i + 1) + '</div></div>' : '<div></div>'; };
-  const rank = '<div class="card"><div class="fila"><h3 style="margin:0">Ranking del mes</h3><span class="tiny muted">al ' + fCorta(sumar(HOY, -1)) + '</span></div>' +
+  const rank = '<div class="card"><div class="fila"><h3 style="margin:0">Ranking del mes</h3><span class="tiny muted">incluye hoy · cada hora</span></div>' +
     '<div class="seg" style="margin-top:10px">' + [['venta', 'Venta'], ['pct', '% de su meta'], ['gar', 'Garantías']].map(([k, l]) => '<button data-rk="' + k + '" class="' + (k === segRank ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
     '<div class="podio">' + pod(1) + pod(0) + pod(2) + '</div>' +
     R.slice(3).map((p, i) => '<div class="rk' + (p === YO ? ' yo' : '') + '"><span class="n">' + (i + 4) + '</span>' + avatar(p) + '<div class="q"><b>' + (p === YO ? 'Tú' : esc(ver(p.nombre))) + '</b><span class="tiny muted">' + esc(p.cargo) + '</span></div><span class="v">' + val(p) + '</span></div>').join('') +
-    '<div class="tiny muted" style="margin-top:6px">Venta según ERP (referencial); garantías del POS. Se actualiza cada noche.</div></div>';
+    '<div class="tiny muted" style="margin-top:6px">Venta según ERP (referencial) más lo de hoy del POS, que se actualiza cada hora; garantías del POS.</div></div>';
   /* publicaciones automáticas a partir de los datos de cada noche */
   const top = EQUIPO.slice().sort((a, b) => b.ayer - a.ayer)[0], garTop = EQUIPO.slice().sort((a, b) => b.gar - a.gar)[0];
   const posts = [];
@@ -374,12 +374,12 @@ function renderMeta(){
   if (!SUELDO.pct) h += '<div class="card" style="background:linear-gradient(135deg,#0b3b5c,#0078be);color:#fff"><div class="fila"><span class="tiny" style="opacity:.8">MI CUENTA DE COMISIONES · ' + MESES[HOY.getMonth()].toUpperCase() + '</span><span style="font-size:20px">💳</span></div>' +
     '<div style="font-weight:800;margin:8px 0 4px">Tu esquema de comisión aún no está cargado.</div><div class="tiny" style="opacity:.85">Tus ventas sí se están contando. Apenas se cargue tu esquema, aquí verás lo que llevas ganado.</div></div>';
   else h += '<div class="card" style="background:linear-gradient(135deg,#0b3b5c,#0078be);color:#fff"><div class="fila"><span class="tiny" style="opacity:.8">MI CUENTA DE COMISIONES · ' + MESES[HOY.getMonth()].toUpperCase() + '</span><span style="font-size:20px">💳</span></div>' +
-    '<div style="font-size:34px;font-weight:900;margin:6px 0 2px">' + usd2(saldo) + '</div><div class="tiny" style="opacity:.85">ganados en comisiones hasta ayer · ' + pctTxt + (GER ? ' de la venta total de la tienda' : ' de tu venta con garantías') + '</div>' +
+    '<div style="font-size:34px;font-weight:900;margin:6px 0 2px">' + usd2(saldo) + '</div><div class="tiny" style="opacity:.85">ganados en comisiones (incluye hoy, provisional) · ' + pctTxt + (GER ? ' de la venta total de la tienda' : ' de tu venta con garantías') + '</div>' +
     (ult && ult.venta * SUELDO.pct > 0 ? '<div style="margin-top:10px;background:rgba(255,255,255,.15);border-radius:10px;padding:8px 10px;font-weight:800">Último día: +' + usd2(ult.venta * SUELDO.pct) + ' 🎉</div>' : '') + '</div>';
   if (GER) h += '<div class="card"><h3>Venta de la tienda</h3><div class="fila" style="padding:8px 0"><div><b class="small">' + esc(TIENDA.nombre) + ' en ' + MESES[HOY.getMonth()] + '</b><div class="tiny muted">Ayer: ' + usd0(TIENDA.ayer) + '</div></div><b>' + usd0(TIENDA.mes) + '</b></div>' +
     '<div class="tiny muted" style="margin-top:6px">Tu comisión es el ' + pctTxt + ' de la venta total de la tienda. Es referencial: el valor final se calcula al cierre del mes con el POS. Tu sueldo fijo va aparte.</div></div>';
   else h += '<div class="card"><h3>Movimientos</h3>' + (D.length ? D.slice().reverse().slice(0, 10).map((x, i) => '<div class="fila" style="padding:8px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '"><div><b class="small">' + fCorta(x.fecha) + '</b><div class="tiny muted">Vendiste ' + usd0(x.venta) + '</div></div>' + (SUELDO.pct ? '<b style="color:var(--ok)">+' + usd2(x.venta * SUELDO.pct) + '</b>' : '') + '</div>').join('') : '<div class="vacio">Tu primer día de venta aparece aquí mañana.</div>') +
-    '<div class="tiny muted" style="margin-top:6px">Se actualiza cada noche. Es referencial: el valor final se calcula al cierre del mes con el POS. Tu sueldo fijo va aparte.</div></div>';
+    '<div class="tiny muted" style="margin-top:6px">Incluye lo vendido hoy, que se actualiza cada hora. Es referencial: el valor final se calcula al cierre del mes con el POS. Tu sueldo fijo va aparte.</div></div>';
   /* 4. ¿QUÉ TE MOTIVA? + frase del día */
   h += '<div class="card"><h3 style="margin-bottom:4px">¿Para qué es tu meta?</h3><div class="tiny muted">Así te damos frases a tu medida.</div><div class="btns">' +
     MOTIVOS.map(([k, l]) => '<button class="btn" data-mot="' + k + '" style="' + (E.motivo === k ? 'background:#eaf4fb;border-color:var(--brand);color:var(--brand)' : '') + '">' + l + '</button>').join('') + '</div></div>';
