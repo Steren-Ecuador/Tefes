@@ -5800,16 +5800,18 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
           (reg ? '<button class="btn primary" data-ccr="' + k + '">' + (p.tipo === 'NC' ? 'Registrar NC' : 'Registrar') + '</button>' : '<span></span>') + '</div>'; }).join('')
         : '<div class="fpt-ok">✓ Nada pendiente. ¡Bien!</div>') + '</div>';
     if (REV.length) h += '<div class="fpt-bx fpt-ambar" id="fptAmbar"><div class="fpt-bh"><div>🟡 Por revisar<small>Ya están registradas, pero algo no cuadra con el POS.</small></div><span class="n">' + REV.length + '</span></div>' +
-      REV.map(y => { const r = y.r, x = r.x;
-        const txt = r.tipo === 'valor' ? 'Registraron ' + usd(r.suma) + ' y el POS tiene ' + usd(r.pos.valor) + ' en esta factura.' :
+      REV.map((y, k) => { const r = y.r, x = r.x, ret = reg && r.tipo === 'valor' && r.suma < r.pos.valor - 0.009 && (P.d.formas || []).indexOf('Retención') >= 0;   /* fret1 */
+        const txt = r.tipo === 'valor' ? 'Registraron ' + usd(r.suma) + ' y el POS tiene ' + usd(r.pos.valor) + ' en esta factura.' + (ret ? ' Si el cliente te hizo retención, registra la diferencia de <b>' + usd(r.pos.valor - r.suma) + '</b> como Retención.' : '') :
           'La factura no está en el POS de ese día.' + (r.sug ? ' El POS tiene ' + (r.sug.tipo === 'NC' ? 'una NC' : 'una transferencia') + ' de ' + usd(r.sug.valor) + ' en la ' + e(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '.' : '');
-        return '<div class="fpt-it"><div><b>' + e(x.id) + ' · Factura ' + e(x.factura) + '</b><small>' + e(y.A.tienda) + ' · ' + e(x.forma) + ' · ' + fC(x.fechaFac || x.fecha) + '</small></div><span class="fpt-v">' + usd(x.valor) + '</span><span></span><div class="fpt-dif">' + txt + '</div></div>'; }).join('') + '</div>';
+        return '<div class="fpt-it"><div><b>' + e(x.id) + ' · Factura ' + e(x.factura) + '</b><small>' + e(y.A.tienda) + ' · ' + e(x.forma) + ' · ' + fC(x.fechaFac || x.fecha) + '</small></div><span class="fpt-v">' + usd(x.valor) + '</span>' + (ret ? '<button class="btn" data-ccret="' + k + '">Registrar retención</button>' : '<span></span>') + '<div class="fpt-dif">' + txt + '</div></div>'; }).join('') + '</div>';
     el.innerHTML = h;
     const g = el.querySelector('#fptG'), gx = el.querySelector('#fptGx');
     if (g) g.onclick = () => { localStorage.setItem('fptGuiaCC', localStorage.getItem('fptGuiaCC') === '0' ? '1' : '0'); pintar(); };
     if (gx) gx.onclick = () => { localStorage.setItem('fptGuiaCC', '0'); pintar(); };
     el.querySelectorAll('[data-fptir]').forEach(b => b.onclick = () => { const z = document.getElementById(b.dataset.fptir); if (z) z.scrollIntoView({behavior: 'smooth', block: 'start'}); });
     el.querySelectorAll('[data-ccr]').forEach(b => b.onclick = () => { const x = PEN[+b.dataset.ccr]; registrar(x.A, x.p); });
+    el.querySelectorAll('[data-ccret]').forEach(b => b.onclick = () => { const y = REV[+b.dataset.ccret], r = y.r, x = r.x;   /* fret1: la diferencia como Retención */
+      registrar(y.A, {tipo: 'TE', ret: true, sec: Number(String(x.factura).replace(/\D/g, '').slice(-9)), fecha: x.fechaFac || x.fecha, total: r.pos.total > 0 ? r.pos.total : r.pos.valor, valor: Math.round((r.pos.valor - r.suma) * 100) / 100, ref: '', banco: ''}); });
     const vn = () => { const n = document.querySelectorAll('#fpgBody .fpg-t tbody tr:not(.fpg-an)').length, z = document.getElementById('fptVn'); if (z) z.textContent = n; };
     vn(); setTimeout(vn, 1500);
   }
@@ -5819,9 +5821,9 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
     const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
     cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.82)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
   function registrar(A, p){
-    const nc = p.tipo === 'NC', F0 = nc ? 'Nota de crédito' : p.banco === '17' ? 'Deuna' : '';
-    const formas = ['Deuna', 'Tipti', 'Transferencias'].filter(f => (P.d.formas || []).indexOf(f) >= 0 || f !== 'Tipti');
-    const m = modal('<h3>Registrar ' + (nc ? 'nota de crédito' : 'pago') + ' · ' + e(A.tienda) + '</h3><p class="sub">Datos del POS ya puestos. Queda en la bitácora a tu nombre.</p>' +
+    const nc = p.tipo === 'NC', F0 = p.ret ? 'Retención' : nc ? 'Nota de crédito' : p.banco === '17' ? 'Deuna' : '';   /* fret1 */
+    const formas = p.ret ? ['Retención'] : ['Deuna', 'Tipti', 'Transferencias'].filter(f => (P.d.formas || []).indexOf(f) >= 0 || f !== 'Tipti');
+    const m = modal('<h3>Registrar ' + (p.ret ? 'retención' : nc ? 'nota de crédito' : 'pago') + ' · ' + e(A.tienda) + '</h3><p class="sub">Datos del POS ya puestos. Queda en la bitácora a tu nombre.</p>' +
       '<div class="p22-g"><div><label>N° de factura</label><input id="p22Fac" value="' + e(fac(A, p.sec)) + '" placeholder="' + e('00X-001-' + ('00000000' + p.sec).slice(-9)) + '"></div>' +
       '<div><label>Fecha de la factura</label><input type="date" id="p22Fe" value="' + e(p.fecha) + '"></div>' +
       '<div><label>Total de la factura</label><input id="p22Tot" inputmode="decimal" value="' + e(Number(p.total > 0 ? p.total : p.valor).toFixed(2)) + '"></div>' +
@@ -5835,7 +5837,7 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
       '<div class="p22-err" id="p22Err"></div><div class="p22-bt"><button class="btn" id="p22No">Cancelar</button><button class="btn primary" id="p22Si">Guardar</button></div>');
     const $ = id => m.querySelector('#' + id); let forma = F0;
     const fx = () => { m.querySelectorAll('#p22Fx button').forEach(b => b.classList.toggle('on', b.dataset.f === forma)); const c = $('p22Cta'); if (c) c.hidden = forma !== 'Transferencias';
-      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : 'Comprobante'; };
+      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : forma === 'Retención' ? 'N° del comprobante de retención' : 'Comprobante'; };
     m.querySelectorAll('#p22Fx button').forEach(b => b.onclick = () => { forma = b.dataset.f; fx(); }); fx();
     $('p22No').onclick = () => m.remove();
     $('p22Si').onclick = async () => {
