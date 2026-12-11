@@ -2886,7 +2886,18 @@ function ventasDato(p){
     dato:'Ticket promedio $' + v.ticket.toFixed(2) + cierre + ' vs. objetivo $' + v.metaTicket, mal: v.ticket < v.metaTicket};
   if (p.id === 'C06' && v.art != null) return {filas:[['Artículos por factura', String(v.art).replace('.', ',')],['Objetivo', String(v.metaArt).replace('.', ',')]],
     dato:'Artículos por factura ' + String(v.art).replace('.', ',') + cierre + ' vs. objetivo ' + String(v.metaArt).replace('.', ','), mal: v.art < v.metaArt};
-  if ((p.id === 'B06' || p.id === 'C08') && v.impulso && v.impulso.length) return {filas: v.impulso.map(i => [i.producto + ' ($' + i.pvp + ')', 'Meta ' + i.meta + ' u.']), titulo:'Productos de impulso del mes', dato: null};
+/* imp1 */
+  if ((p.id === 'B06' || p.id === 'C08') && v.impulso && v.impulso.length) {
+    if (!v.impulso.some(i => i.vendido != null)) return {filas: v.impulso.map(i => [i.producto + ' ($' + i.pvp + ')', 'Meta ' + i.meta + ' u.']), titulo:'Productos de impulso del mes', dato: null};
+    const al = v.impulsoAl ? ' al ' + v.impulsoAl.slice(8,10) + '/' + v.impulsoAl.slice(5,7) : cierre;
+    const dia = v.impulsoAl ? Number(v.impulsoAl.slice(8,10)) : v.diasTrans, ritmo = v.diasMes ? Math.min(1, dia / v.diasMes) : 1;
+    const ven = v.impulso.reduce((s, i) => s + (i.vendido || 0), 0), met = v.impulso.reduce((s, i) => s + i.meta, 0), deb = Math.round(met * ritmo);
+    const filas = v.impulso.map(i => [i.producto + ' ($' + i.pvp + ')', (i.vendido || 0) + ' de ' + i.meta + ' u.' + (i.meta ? ' · ' + Math.round((i.vendido || 0) / i.meta * 100) + ' %' : '')]);
+    filas.push(['Total', ven + ' de ' + met + ' u.' + (met ? ' · ' + Math.round(ven / met * 100) + ' %' : '')]);
+    filas.push(['A esta altura del mes deberían llevar', deb + ' u.']);
+    return {filas, titulo:'Impulso: vendido por la tienda' + al, mal: ven < deb * 0.8,
+      dato:'Impulso' + al + ': ' + v.impulso.map(i => i.producto + ' ' + (i.vendido || 0) + '/' + i.meta).join(', ') + '; total ' + ven + ' de ' + met + ' u. (' + (met ? Math.round(ven / met * 100) : 0) + ' %)'};
+  }
   return null;
 }
 function ventasHtml(p){
