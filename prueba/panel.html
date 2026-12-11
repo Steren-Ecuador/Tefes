@@ -5837,7 +5837,7 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
       '<div class="p22-err" id="p22Err"></div><div class="p22-bt"><button class="btn" id="p22No">Cancelar</button><button class="btn primary" id="p22Si">Guardar</button></div>');
     const $ = id => m.querySelector('#' + id); let forma = F0;
     const fx = () => { m.querySelectorAll('#p22Fx button').forEach(b => b.classList.toggle('on', b.dataset.f === forma)); const c = $('p22Cta'); if (c) c.hidden = forma !== 'Transferencias';
-      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : forma === 'Retención' ? 'N° del comprobante de retención' : 'Comprobante'; };
+      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : forma === 'Retención' ? 'N° del comprobante de retención (si aún no lo tienes, déjalo vacío: lo completa Financiero)' : 'Comprobante'; };   /* fret2 */
     m.querySelectorAll('#p22Fx button').forEach(b => b.onclick = () => { forma = b.dataset.f; fx(); }); fx();
     $('p22No').onclick = () => m.remove();
     $('p22Si').onclick = async () => {
