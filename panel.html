@@ -5940,12 +5940,12 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
     if (A) {
       const adm = P.d.admin, reg = adm || !!(CC && CC.registra);
       if (A.pend.length) h += '<div class="p22-bx p22-reg"><div class="p22-bh">Por registrar en ' + e(A.tienda) + '<span>' + A.pend.length + ' · ' + usd(A.pend.reduce((a, p) => a + p.valor, 0)) + '</span></div>' +
-        A.pend.map((p, i) => '<div class="p22-it"><div><b>Factura ' + e(fac(A, p.sec) || 'N° ' + p.sec) + '</b><small>' + fC(p.fecha) + ' · ' + (p.tipo === 'NC' ? 'Nota de crédito' : 'Transferencia' + (p.banco === '17' ? ' (Deuna)' : '') + (p.ref ? ' · comprobante ' + e(p.ref) : '')) +
+        A.pend.map((p, i) => '<div class="p22-it"><div><b>Factura ' + e(fac(A, p.sec) || 'N° ' + p.sec) + '</b><small>' + fC(p.fecha) + ' · ' + (p.tipo === 'NC' ? 'Nota de crédito' : p.tipo === 'BF' ? 'Bono Corporación Favorita' + (p.ref ? ' · voucher ' + e(p.ref) : '') : 'Transferencia' + (p.banco === '17' ? ' (Deuna)' : '') + (p.ref ? ' · comprobante ' + e(p.ref) : '')) +
           (p.total > p.valor + 0.009 ? ' · factura de ' + usd(p.total) : '') + (p.cc && !(CC && !CC.jefe) ? '<span class="p22-cc">Call center · ' + e(p.cc) + '</span>' : '') + '</small></div><span class="p22-v">' + usd(p.valor) + '</span>' + (reg ? '<button class="btn primary" data-p22r="' + i + '">Registrar</button>' : '<span></span>') + '</div>').join('') + '</div>';
       if (A.rev.length) h += '<div class="p22-bx p22-rev"><div class="p22-bh">Por revisar en ' + e(A.tienda) + '<span>' + A.rev.length + '</span></div>' +
         A.rev.map((r, i) => { const x = r.x;
           const txt = r.tipo === 'valor' ? 'Registraron ' + usd(r.suma) + ' y el POS tiene ' + usd(r.pos.valor) + ' en esta factura.' :
-            'La factura no está en el POS de ese día.' + (r.sug ? ' El POS tiene ' + (r.sug.tipo === 'NC' ? 'una NC' : 'una transferencia') + ' de ' + usd(r.sug.valor) + ' en la ' + e(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '.' : '');
+            'La factura no está en el POS de ese día.' + (r.sug ? ' El POS tiene ' + (r.sug.tipo === 'NC' ? 'una NC' : r.sug.tipo === 'BF' ? 'un bono' : 'una transferencia') + ' de ' + usd(r.sug.valor) + ' en la ' + e(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '.' : '');
           return '<div class="p22-it"><div><b>' + e(x.id) + ' · Factura ' + e(x.factura) + '</b><small>' + e(x.forma) + ' · ' + fC(x.fechaFac || x.fecha) + ' · ' + e(x.registroVer || x.registro || '') + '<br>' + txt + '</small></div><span class="p22-v">' + usd(x.valor) + '</span>' +
             (adm && r.sug ? '<button class="btn" data-p22c="' + i + '">Corregir</button>' : '<span></span>') + '</div>'; }).join('') + '</div>';
       if (!A.pend.length && !A.rev.length) h += '<div class="p22-ok">✓ ' + e(A.tienda) + ' está al día con el POS</div>';
@@ -5972,14 +5972,14 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
       '<button class="a" data-fptir="fptAmbar"><b>' + REV.length + '</b><span>por revisar</span></button><button class="v" data-fptir="fpgBody"><b id="fptVn">·</b><span>ya registradas</span></button></div>';
     h += '<div class="fpt-bx fpt-rojo" id="fptRojo"><div class="fpt-bh"><div>🔴 Por registrar<small>' + (CC.jefe ? 'Ventas del call center que el POS cobró y nadie registró.' : 'El POS las cobró y aún no las registras. Registra cada una.') + '</small></div><span class="n">' + PEN.length + '</span></div>' +
       (PEN.length ? PEN.map((x, k) => { const p = x.p, A = x.A;
-        return '<div class="fpt-it"><div><b>Factura ' + e(fac(A, p.sec) || 'N° ' + p.sec) + '</b><small>' + e(A.tienda) + ' · ' + fC(p.fecha) + ' · ' + (p.tipo === 'NC' ? 'Nota de crédito' : 'Transferencia' + (p.banco === '17' ? ' (Deuna)' : '') + (p.ref ? ' · comprobante ' + e(p.ref) : '')) +
+        return '<div class="fpt-it"><div><b>Factura ' + e(fac(A, p.sec) || 'N° ' + p.sec) + '</b><small>' + e(A.tienda) + ' · ' + fC(p.fecha) + ' · ' + (p.tipo === 'NC' ? 'Nota de crédito' : p.tipo === 'BF' ? 'Bono Corporación Favorita' + (p.ref ? ' · voucher ' + e(p.ref) : '') : 'Transferencia' + (p.banco === '17' ? ' (Deuna)' : '') + (p.ref ? ' · comprobante ' + e(p.ref) : '')) +
           (p.total > p.valor + 0.009 ? ' · factura de ' + usd(p.total) : '') + (CC.jefe && p.cc ? ' · ' + e(p.cc) : '') + '</small></div><span class="fpt-v">' + usd(p.valor) + '</span>' +
-          (reg ? '<button class="btn primary" data-ccr="' + k + '">' + (p.tipo === 'NC' ? 'Registrar NC' : 'Registrar') + '</button>' : '<span></span>') + '</div>'; }).join('')
+          (reg ? '<button class="btn primary" data-ccr="' + k + '">' + (p.tipo === 'NC' ? 'Registrar NC' : p.tipo === 'BF' ? 'Registrar bono' : 'Registrar') + '</button>' : '<span></span>') + '</div>'; }).join('')
         : '<div class="fpt-ok">✓ Nada pendiente. ¡Bien!</div>') + '</div>';
     if (REV.length) h += '<div class="fpt-bx fpt-ambar" id="fptAmbar"><div class="fpt-bh"><div>🟡 Por revisar<small>Ya están registradas, pero algo no cuadra con el POS.</small></div><span class="n">' + REV.length + '</span></div>' +
       REV.map((y, k) => { const r = y.r, x = r.x, ret = reg && r.tipo === 'valor' && r.suma < r.pos.valor - 0.009 && (P.d.formas || []).indexOf('Retención') >= 0;   /* fret1 */
         const txt = r.tipo === 'valor' ? 'Registraron ' + usd(r.suma) + ' y el POS tiene ' + usd(r.pos.valor) + ' en esta factura.' + (ret ? ' Si el cliente te hizo retención, registra la diferencia de <b>' + usd(r.pos.valor - r.suma) + '</b> como Retención.' : '') :
-          'La factura no está en el POS de ese día.' + (r.sug ? ' El POS tiene ' + (r.sug.tipo === 'NC' ? 'una NC' : 'una transferencia') + ' de ' + usd(r.sug.valor) + ' en la ' + e(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '.' : '');
+          'La factura no está en el POS de ese día.' + (r.sug ? ' El POS tiene ' + (r.sug.tipo === 'NC' ? 'una NC' : r.sug.tipo === 'BF' ? 'un bono' : 'una transferencia') + ' de ' + usd(r.sug.valor) + ' en la ' + e(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '.' : '');
         return '<div class="fpt-it"><div><b>' + e(x.id) + ' · Factura ' + e(x.factura) + '</b><small>' + e(y.A.tienda) + ' · ' + e(x.forma) + ' · ' + fC(x.fechaFac || x.fecha) + '</small></div><span class="fpt-v">' + usd(x.valor) + '</span>' + (ret ? '<button class="btn" data-ccret="' + k + '">Registrar retención</button>' : '<span></span>') + '<div class="fpt-dif">' + txt + '</div></div>'; }).join('') + '</div>';
     el.innerHTML = h;
     const g = el.querySelector('#fptG'), gx = el.querySelector('#fptGx');
@@ -5998,9 +5998,9 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
     const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
     cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.82)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
   function registrar(A, p){
-    const nc = p.tipo === 'NC', F0 = p.ret ? 'Retención' : nc ? 'Nota de crédito' : p.banco === '17' ? 'Deuna' : '';   /* fret1 */
-    const formas = p.ret ? ['Retención'] : ['Deuna', 'Tipti', 'Transferencias'].filter(f => (P.d.formas || []).indexOf(f) >= 0 || f !== 'Tipti');
-    const m = modal('<h3>Registrar ' + (p.ret ? 'retención' : nc ? 'nota de crédito' : 'pago') + ' · ' + e(A.tienda) + '</h3><p class="sub">Datos del POS ya puestos. Queda en la bitácora a tu nombre.</p>' +
+    const nc = p.tipo === 'NC', bf = p.tipo === 'BF', F0 = p.ret ? 'Retención' : bf ? 'Bono Corporación Favorita' : nc ? 'Nota de crédito' : p.banco === '17' ? 'Deuna' : '';   /* fret1 */
+    const formas = p.ret ? ['Retención'] : bf ? ['Bono Corporación Favorita'] : ['Deuna', 'Tipti', 'Transferencias'].filter(f => (P.d.formas || []).indexOf(f) >= 0 || f !== 'Tipti');
+    const m = modal('<h3>Registrar ' + (p.ret ? 'retención' : bf ? 'bono Favorita' : nc ? 'nota de crédito' : 'pago') + ' · ' + e(A.tienda) + '</h3><p class="sub">Datos del POS ya puestos. Queda en la bitácora a tu nombre.</p>' +
       '<div class="p22-g"><div><label>N° de factura</label><input id="p22Fac" value="' + e(fac(A, p.sec)) + '" placeholder="' + e('00X-001-' + ('00000000' + p.sec).slice(-9)) + '"></div>' +
       '<div><label>Fecha de la factura</label><input type="date" id="p22Fe" value="' + e(p.fecha) + '"></div>' +
       '<div><label>Total de la factura</label><input id="p22Tot" inputmode="decimal" value="' + e(Number(p.total > 0 ? p.total : p.valor).toFixed(2)) + '"></div>' +
@@ -6008,13 +6008,13 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
       (nc ? '<label>N° de la nota de crédito</label><input id="p22Ref" placeholder="011-001-001400100"><label>Factura devuelta</label><input id="p22Dev" placeholder="011-001-000005700"><label>Motivo (opcional)</label><input id="p22Mot">' :
         '<label>Forma de pago</label><div class="p22-fx" id="p22Fx">' + formas.map(f => '<button data-f="' + e(f) + '"' + (f === F0 ? ' class="on"' : '') + '>' + e(f === 'Transferencias' ? 'Transferencia bancaria' : f) + '</button>').join('') + '</div>' +
         '<div id="p22Cta" hidden><label>Cuenta que recibió</label><select id="p22Ban"><option value="">Elige la cuenta</option>' + CUENTAS.map(c => '<option>' + e(c) + '</option>').join('') + '</select></div>' +
-        '<label id="p22RefL">Comprobante</label><input id="p22Ref" inputmode="numeric" value="' + e(p.ref || '') + '">') +
+        '<label id="p22RefL">Comprobante</label><input id="p22Ref" inputmode="numeric" value="' + e(p.ref || '') + '">' + (bf ? '<label>N° de autorización</label><input id="p22Aut" inputmode="numeric" value="' + e(p.aut || '') + '">' : ''))   /* fbf1 */ +
       (P.d.cc ? '<label>Vendedor</label><input id="p22Ven" value="' + e(P.d.cc.nombre) + '" readonly>' : '<label>Vendedor</label><select id="p22Ven"><option value="">Elige quién vendió</option>' + (A.gente || []).map(n => '<option>' + e(n) + '</option>').join('') + '</select>') +
       '<label>Foto del comprobante' + (P.d.cc ? ' (obligatoria en transferencias)' : ' (opcional)') + '</label><input type="file" id="p22Foto" accept="image/*">' +
       '<div class="p22-err" id="p22Err"></div><div class="p22-bt"><button class="btn" id="p22No">Cancelar</button><button class="btn primary" id="p22Si">Guardar</button></div>');
     const $ = id => m.querySelector('#' + id); let forma = F0;
     const fx = () => { m.querySelectorAll('#p22Fx button').forEach(b => b.classList.toggle('on', b.dataset.f === forma)); const c = $('p22Cta'); if (c) c.hidden = forma !== 'Transferencias';
-      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : forma === 'Retención' ? 'N° del comprobante de retención (si aún no lo tienes, déjalo vacío: lo completa Financiero)' : 'Comprobante'; };   /* fret2 */
+      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : /bono/i.test(forma) ? 'N° de voucher del bono' : forma === 'Retención' ? 'N° del comprobante de retención (si aún no lo tienes, déjalo vacío: lo completa Financiero)' : 'Comprobante'; };   /* fret2 */
     m.querySelectorAll('#p22Fx button').forEach(b => b.onclick = () => { forma = b.dataset.f; fx(); }); fx();
     $('p22No').onclick = () => m.remove();
     $('p22Si').onclick = async () => {
@@ -6023,7 +6023,7 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
       if (!$('p22Ven').value) return err('Elige el vendedor.');
       const d = {factura: $('p22Fac').value, fechaFac: $('p22Fe').value, valorFac: $('p22Tot').value, valor: $('p22Val').value, forma: nc ? 'Nota de crédito' : forma,
         pedido: $('p22Ref').value, vendedor: $('p22Ven').value, confirmo: true};
-      if (nc) { d.banco = $('p22Dev').value; d.otra = $('p22Mot').value; } else if (forma === 'Transferencias') d.banco = $('p22Ban').value;
+      if (nc) { d.banco = $('p22Dev').value; d.otra = $('p22Mot').value; } else if (forma === 'Transferencias') d.banco = $('p22Ban').value; else if ($('p22Aut')) d.banco = $('p22Aut').value;
       b.disabled = true; b.textContent = 'Guardando…'; err('');
       try {
         const f = $('p22Foto').files[0];
