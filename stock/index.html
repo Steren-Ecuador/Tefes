@@ -113,12 +113,25 @@ main{position:relative;z-index:1;padding:0 14px}
 .cam .st{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:0;right:0;text-align:center;color:#fff;font-weight:700;text-shadow:0 1px 3px #000}
 .cam .ctl{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px);display:flex;gap:10px;justify-content:center}
 .cam .ctl button,.cam .ctl label{font:700 16px inherit;font-family:inherit;border:0;border-radius:14px;padding:13px 20px;background:#fff;color:#111;cursor:pointer}
+/* bp1 */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--fg);border-radius:999px;padding:7px 13px;font:600 13.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip small{color:var(--mut);font-weight:500;margin-left:4px}.chip.on small{color:#d7ecfa}
+.ask{font-size:13.5px;font-weight:700;color:var(--fg);margin:16px 2px 8px}
+.ask span{color:var(--mut);font-weight:500}
+.fix{font-size:13.5px;color:var(--mut);margin:14px 2px 0}.fix b{color:var(--fg)}
+.li .st{font-weight:700;color:var(--ok)}.li .st.no{color:var(--mut);font-weight:500}
+.li .tp{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:#d4a017;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.vmas{display:block;width:100%;border:1px dashed var(--line);background:#fff;border-radius:14px;padding:12px;font:700 14px inherit;font-family:inherit;color:var(--acc);cursor:pointer}
+.ej{margin-top:22px}.ej .chips{justify-content:center;flex-wrap:wrap;overflow:visible}
+.web{display:block;text-align:center;margin:14px auto 0;color:var(--acc);font-weight:700}
 </style></head><body>
 <div class="bgblur" id="bg" style="background:radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)"></div>
 <div class="app">
  <div class="top">
   <div class="brand"><img src="logo.png" alt=""><b>Steren</b><span>Stock en<br>tiendas</span><select id="mi" aria-label="Mi tienda"></select></div>
-  <div class="sbar"><input id="q" inputmode="search" autocomplete="off" autocapitalize="characters" placeholder="Código, barras o nombre">
+  <div class="sbar"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="¿Qué busca el cliente?">
   <button class="scanb" id="camb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear</button></div>
   <div class="upd" id="upd"></div>
  </div>
@@ -128,6 +141,7 @@ main{position:relative;z-index:1;padding:0 14px}
 <div class="sheet" id="sheet"><button class="close" id="shx" aria-label="Cerrar">×</button><div id="shc"></div></div>
 <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="guide"></div><div class="st" id="camst">Apunta al código de barras</div>
  <div class="ctl"><label>Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label><button id="camx">Cerrar</button></div></div>
+<script src="buscar.js?v=bp1"></script>
 <script>document.write('<script src="data.enc.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 const T=["Mall del Sol","Urdesa","Samborondón","Condado","El Jardín","Portal","Scala","Megakywi","Megamaxi","Tumbaco","CEDIS Quito","CEDIS Guayaquil"];
@@ -135,7 +149,7 @@ const GYE=[0,1,2],UIO=[3,4,5,6,7,8,9],ALL=[0,1,2,3,4,5,6,7,8,9,10,11],O=12;
 const GEO=[[-2.1545,-79.8919],[-2.1689,-79.9056],[-2.1405,-79.8667],[-0.1023,-78.4898],[-0.1797,-78.4846],[-0.1153,-78.4705],[-0.2003,-78.4327],[-0.1718,-78.4757],[-0.1755,-78.4794],[-0.2108,-78.4048],[-0.1650,-78.4700],[-2.1600,-79.9000]];
 const dist=(a,b)=>Math.hypot(GEO[a][0]-GEO[b][0],(GEO[a][1]-GEO[b][1])*Math.cos(GEO[a][0]*Math.PI/180));
 const ESTC={"Línea":"ok","Nuevo":"ok","Por Rematar":"warn","Por Devolver":"warn","Descontinuado":"bad"};
-let D=[],F="";const byCode=new Map(),byBar=new Map();
+let D=[],F="";const byCode=new Map(),byBar=new Map(),byComp=new Map();
 const $=s=>document.querySelector(s),q=$("#q"),out=$("#out"),fab=$("#fab");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
@@ -153,7 +167,8 @@ async function cargar(){
  const w={};new Function("window",new TextDecoder().decode(pt))(w);
  D=w.STOCK_DATA;F=w.STOCK_FECHA;{const m=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],h=new Date(),hoy=h.getDate()+" "+m[h.getMonth()]+" "+h.getFullYear();
  const [fd,hr]=String(F).split(", ");$("#upd").textContent="Stock actualizado: "+(fd===hoy?"hoy":fd)+(hr?" a las "+hr:"");}
- for(const p of D){byCode.set(p[0].toUpperCase(),p);for(const b of p[2].split(" "))if(b)byBar.set(b,p)}}
+ for(const p of D){byCode.set(p[0].toUpperCase(),p);byComp.set(Buscador.compacto(p[0]),p);for(const b of p[2].split(" "))if(b)byBar.set(b,p)}
+ Buscador.indexar(D,O)}
 const sum=(ix,p)=>ix.reduce((a,i)=>a+Math.max(0,p[O+i]),0);
 const foto=(p,k=0)=>p[8]&&p[8][k]?"img/"+encodeURIComponent(p[8][k]):"";
 const thumb=p=>foto(p)?`<img src="${foto(p)}" alt="" loading="lazy" onerror="this.style.display='none'">`:"";
@@ -202,19 +217,50 @@ function recent(){const r=rec.map(c=>byCode.get(c)).filter(x=>x&&(!cur||x[0]!==c
  return r.length?`<div class="sec">Recientes</div><div class="hs">${r.map(x=>`<button class="rc" data-c="${esc(x[0])}"><div class="ph">${thumb(x)}</div><b>${esc(x[0])}</b><span>${esc(x[1])}</span><em>${x[3]?money(x[3]):""}</em></button>`).join("")}</div>`:""}
 function bind(){out.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const p=byCode.get(b.dataset.c);q.value=p[0];show(p)})}
 function home(){cur=null;fab.classList.remove("on");void "radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)";
- out.innerHTML=`<div class="cover"><img class="big" src="logo.png" alt=""><h1>¿Qué busca<br>tu cliente?</h1><p>Escanea el código de barras o escribe el código para ver precio, fotos y en qué tienda hay.</p>
- <button class="scanb bigscan" id="bigscan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear producto</button></div>${recent()}<div class="meta">Stock del ERP · ${esc(F)}</div>`;
- $("#bigscan").onclick=abrirCam;bind()}
+ out.innerHTML=`<div class="cover"><img class="big" src="logo.png" alt=""><h1>¿Qué busca<br>tu cliente?</h1><p>Escríbelo como en Google, con sus palabras, o escanea el código de barras. Te muestro precio, fotos y en qué tienda hay.</p>
+ <button class="scanb bigscan" id="bigscan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear producto</button><div class="ej"><div class="ask">Prueba con</div><div class="chips">${EJ.map(e=>`<button class="chip" data-q="${esc(e)}">${esc(e)}</button>`).join("")}</div></div></div>${recent()}<div class="meta">Stock del ERP · ${esc(F)}</div>`;
+ $("#bigscan").onclick=abrirCam;out.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{q.value=b.dataset.q;find(q.value,false)});bind()}
+/* bp1 buscador tipo Google: como un asesor, te ayuda a afinar hasta el producto indicado */
+const EJ=["parlante bluetooth","cargador tipo c","cámara wifi exterior","audífonos para correr","foco inteligente","power bank"];
+let R=null,fStock=0,fPrecio=-1,ver=40;
 function find(raw,enter){
  const s=raw.trim();if(!s){home();return}
+ if(/steren\.com/i.test(s)){const sl=s.split(/[?#]/)[0].replace(/\/+$/,"").split("/").pop().toLowerCase();const p=sl&&D.find(x=>x[9]&&x[9].toLowerCase().split("/").pop()===sl);if(p){show(p);q.blur();return}}
  const u=s.toUpperCase(),d=s.replace(/\D/g,"");
- const p=byCode.get(u)||(d.length>=6&&d===s?(byBar.get(d)||byBar.get(d.replace(/^0+/,""))||byBar.get("0"+d)):null);
+ const p=byCode.get(u)||(d.length>=6&&d===s?(byBar.get(d)||byBar.get(d.replace(/^0+/,""))||byBar.get("0"+d)):null)||(/\d/.test(s)&&s.length>=4?byComp.get(Buscador.compacto(s)):null);
  if(p){show(p);if(enter)q.blur();return}
- const k=norm(s).split(/\s+/),hits=[];
- for(const x of D){const h=norm(x[0]+" "+x[1]+" "+x[2]);if(k.every(w=>h.includes(w))){hits.push(x);if(hits.length>=40)break}}
- if(hits.length===1&&enter){show(hits[0]);q.blur();return}
- cur=null;fab.classList.remove("on");
- out.innerHTML=hits.length?`<div class="sec">${hits.length>=40?"Primeros 40 resultados":hits.length+" resultados"}</div>`+hits.map(x=>`<button class="li" data-c="${esc(x[0])}"><div class="ph">${thumb(x)}</div><div><b>${esc(x[0])}</b> · ${x[3]?money(x[3]):""}<span>${esc(x[1])}</span><span>${sum(ALL,x)} disponibles</span></div></button>`).join(""):`<div class="msg">No encontré “${esc(s)}”.</div>`;
+ const r=Buscador.buscar(s,{O,mi});
+ if(r.todos.length===1&&enter){show(r.todos[0].p);q.blur();return}
+ if(enter)q.blur();
+ R={s,r,sug:Buscador.sugerencias(r,10),rangos:rangos(r.todos)};fPrecio=-1;ver=40;pintar()}
+function rangos(l){const ps=l.map(x=>x.p[3]).filter(x=>x>0).sort((a,b)=>a-b);if(ps.length<6)return [];
+ const r=v=>v<10?Math.round(v):v<50?Math.round(v/5)*5:Math.round(v/10)*10;
+ let a=r(ps[Math.floor(ps.length/3)]),b=r(ps[Math.floor(ps.length*2/3)]);if(b<=a)return [];
+ return [[0,a,"Hasta $"+a],[a,b,"$"+a+" a $"+b],[b,1e9,"Más de $"+b]]}
+const aquiN=p=>mi>=0?Math.max(0,p[O+mi]):0;
+function pintar(){cur=null;fab.classList.remove("on");
+ const {s,r,sug,rangos:rg}=R;
+ const pasa=x=>(fStock===0||(fStock===1?sum(ALL,x.p)>0:aquiN(x.p)>0))&&(fPrecio<0||(x.p[3]>rg[fPrecio][0]&&x.p[3]<=rg[fPrecio][1]));
+ const l=r.todos.filter(pasa),par=r.parecidos.filter(pasa);
+ const cor=Object.keys(r.corregidas||{});
+ let h=cor.length?`<div class="fix">Busqué <b>${esc(cor.map(k=>r.corregidas[k].toLowerCase()).join(", "))}</b> en vez de “${esc(cor.join(", ").toLowerCase())}”.</div>`:"";
+ if(sug.length)h+=`<div class="ask">¿Cómo lo quiere el cliente? <span>toca para afinar</span></div><div class="chips">${sug.map(x=>`<button class="chip" data-add="${esc(x.label)}">${esc(x.label)}<small>${x.n}</small></button>`).join("")}</div>`;
+ if(r.todos.length>3||rg.length){h+=`<div class="ask">${rg.length?"¿Cuánto quiere gastar?":"Mostrar"}</div><div class="chips">`+
+  rg.map((x,k)=>`<button class="chip${fPrecio===k?" on":""}" data-pr="${k}">${x[2]}</button>`).join("")+
+  `<button class="chip${fStock===1?" on":""}" data-fs="1">Con stock</button>`+(mi>=0?`<button class="chip${fStock===2?" on":""}" data-fs="2">Hay en ${esc(T[mi])}</button>`:"")+`</div>`}
+ const item=x=>{const p=x.p,a=aquiN(p),t=sum(ALL,p);
+  const st=mi>=0?(a>0?`<span class="st">✓ ${a} en tu tienda${t>a?` · ${t-a} en otras`:""}</span>`:`<span class="st no">No hay aquí${t>0?` · ${t} en otras`:" · sin stock"}</span>`):`<span class="st${t>0?"":" no"}">${t>0?t+" disponibles":"Sin stock"}</span>`;
+  return `<button class="li" data-c="${esc(p[0])}"><div class="ph">${thumb(p)}</div><div><b>${esc(p[0])}</b> · ${p[3]?money(p[3]):""}${p[6]?'<span class="tp">TOP</span>':""}<span>${esc(p[1])}</span>${st}</div></button>`};
+ if(l.length){h+=`<div class="sec">${l.length} ${l.length===1?"producto":"productos"}</div>`+l.slice(0,ver).map(item).join("");
+  if(l.length>ver)h+=`<button class="vmas" id="vmas">Ver ${Math.min(40,l.length-ver)} más</button>`}
+ if(par.length)h+=`<div class="sec">${l.length?"También se parecen":"No encontré uno con todo eso. Estos se parecen"}</div>`+par.slice(0,20).map(item).join("");
+ if(!l.length&&!par.length)h+=`<div class="msg">No encontré “${esc(s)}”${fStock||fPrecio>=0?" con esos filtros":""}.<br>Prueba con otras palabras (por ejemplo, para qué lo quiere el cliente).</div>`;
+ if(!l.length||l.length<4)h+=`<a class="web" href="https://www.steren.com.mx/catalogsearch/result/?q=${encodeURIComponent(s)}" target="_blank" rel="noopener">Buscar “${esc(s)}” en steren.com.mx ›</a>`;
+ out.innerHTML=h;
+ out.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{q.value=s+" "+b.dataset.add.replace(/\s*\(.*\)$/,"").toLowerCase();find(q.value,false);window.scrollTo(0,0)});
+ out.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{fPrecio=fPrecio===+b.dataset.pr?-1:+b.dataset.pr;ver=40;pintar()});
+ out.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{fStock=fStock===+b.dataset.fs?0:+b.dataset.fs;ver=40;pintar()});
+ const vm=$("#vmas");if(vm)vm.onclick=()=>{ver+=40;pintar()};
  bind()}
 let tm;
 q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>find(q.value,false),150)});
