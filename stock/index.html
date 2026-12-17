@@ -141,7 +141,7 @@ main{position:relative;z-index:1;padding:0 14px}
 <div class="sheet" id="sheet"><button class="close" id="shx" aria-label="Cerrar">×</button><div id="shc"></div></div>
 <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="guide"></div><div class="st" id="camst">Apunta al código de barras</div>
  <div class="ctl"><label>Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label><button id="camx">Cerrar</button></div></div>
-<script src="buscar.js?v=bp1"></script>
+<script src="buscar.js?v=ec1"></script>
 <script>document.write('<script src="data.enc.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 const T=["Mall del Sol","Urdesa","Samborondón","Condado","El Jardín","Portal","Scala","Megakywi","Megamaxi","Tumbaco","CEDIS Quito","CEDIS Guayaquil"];
@@ -226,7 +226,7 @@ function show(p,keep){cur=p;
  if(s&&d.children.length){s.addEventListener("scroll",()=>{const k=Math.round(s.scrollLeft/s.clientWidth);[...d.children].forEach((x,j)=>x.classList.toggle("on",j===k))},{passive:true});
   d.onclick=e=>{const i=e.target.closest("i");if(i)s.scrollTo({left:s.clientWidth*+i.dataset.k,behavior:"smooth"})}}
  out.querySelectorAll(".slides img").forEach(im=>im.onerror=()=>{im.remove();if(s&&!s.children.length)s.parentNode.innerHTML=`<div class="noimg">${esc(cod)}<small>Sin foto</small></div>`});
- const m=$("#more");if(m)m.onclick=()=>{$("#shc").innerHTML=`<h3>${esc(nm)}</h3><div class="code">Código ${esc(cod)}</div>${txt?`<p>${esc(txt)}</p>`:""}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Ver ficha completa en steren.com.mx</a>`:""}`;$("#sheet").classList.add("on")};
+ const m=$("#more");if(m)m.onclick=()=>{$("#shc").innerHTML=`<h3>${esc(nm)}</h3><div class="code">Código ${esc(cod)}</div>${txt?`<p>${esc(txt)}</p>`:""}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Ver ficha en ${/steren\.com\.ec/.test(url)?"steren.com.ec":"steren.com.mx"}</a>`:""}${p[O+15]?`<br><a href="${esc(p[O+15])}" target="_blank" rel="noopener">Ver ficha en steren.com.mx</a>`:""}`;$("#sheet").classList.add("on")};
  bind();fab.classList.add("on");window.scrollTo(0,0)}
 function recent(){const r=rec.map(c=>byCode.get(c)).filter(x=>x&&(!cur||x[0]!==cur[0]));
  return r.length?`<div class="sec">Recientes</div><div class="hs">${r.map(x=>`<button class="rc" data-c="${esc(x[0])}"><div class="ph">${thumb(x)}</div><b>${esc(x[0])}</b><span>${esc(x[1])}</span><em>${x[3]?money(x[3]):""}</em></button>`).join("")}</div>`:""}
@@ -271,7 +271,7 @@ function pintar(){cur=null;fab.classList.remove("on");
   if(l.length>ver)h+=`<button class="vmas" id="vmas">Ver ${Math.min(40,l.length-ver)} más</button>`}
  if(par.length)h+=`<div class="sec">${l.length?"También se parecen":"No encontré uno con todo eso. Estos se parecen"}</div>`+par.slice(0,20).map(item).join("");
  if(!l.length&&!par.length)h+=`<div class="msg">No encontré “${esc(s)}”${fStock||fPrecio>=0?" con esos filtros":""}.<br>Prueba con otras palabras (por ejemplo, para qué lo quiere el cliente).</div>`;
- if(!l.length||l.length<4)h+=`<a class="web" href="https://www.steren.com.mx/catalogsearch/result/?q=${encodeURIComponent(s)}" target="_blank" rel="noopener">Buscar “${esc(s)}” en steren.com.mx ›</a>`;
+ if(!l.length||l.length<4)h+=`<a class="web" href="https://www.steren.com.ec/catalogsearch/result/?q=${encodeURIComponent(s)}" target="_blank" rel="noopener">Buscar “${esc(s)}” en steren.com.ec ›</a>`;
  out.innerHTML=h;
  out.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{q.value=s+" "+b.dataset.add.replace(/\s*\(.*\)$/,"").toLowerCase();find(q.value,false);window.scrollTo(0,0)});
  out.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{fPrecio=fPrecio===+b.dataset.pr?-1:+b.dataset.pr;ver=40;pintar()});
