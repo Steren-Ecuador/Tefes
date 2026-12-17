@@ -6,7 +6,7 @@
   "use strict";
   // Sinónimos: cada grupo vale lo mismo en las dos direcciones.
   const GRUPOS = [
-    "AUDIFONO AUDIF AURICULAR HEADPHONE HEADSET EARBUD TWS DIADEMA CASCO",
+    "AUDIFONO AUDIF AURICULAR HEADPHONE HEADSET EARBUD TWS CASCO",
     "PARLANTE BOCINA ALTAVOZ ALTAVOCES SPEAKER BAFLE",
     "BLUETOOTH BT",
     "WIFI WLAN",
@@ -73,13 +73,14 @@
     GYM: "DEPORTIVO",
     CARRO: "AUTO VEHICULO",
     AUTO: "CARRO VEHICULO",
-    FIESTA: "KARAOKE PARLANTE LUZ",
+    FIESTA: "KARAOKE PARLANTE RGB DISCO DJ HUMO ESCENARIO",
     KARAOKE: "MICROFONO PARLANTE",
     NINO: "INFANTIL",
     BEBE: "INFANTIL MONITOR",
     OFICINA: "ESCRITORIO",
     RAPIDA: "PD QC GAN",
     RAPIDO: "PD QC GAN",
+    DIADEMA: "OVEREAR ONEAR",
   };
   // Frases que el cliente dice juntas; en el producto se agrega la palabra unida.
   const FRASES = [
@@ -187,9 +188,11 @@
       palabrasProducto(slug).forEach(w => poner(w, i, PESO.web));
       (p[10] || []).forEach(b => palabrasProducto(b).forEach(w => poner(w, i, PESO.vin)));
       palabrasProducto(p[O + 12] || "").forEach(w => poner(w, i, PESO.txt));
+      palabrasProducto(p[O + 13] || "").forEach(w => poner(w, i, PESO.vin));   // categorías de steren.com.ec
+      palabrasProducto(p[O + 14] || "").forEach(w => poner(w, i, PESO.web));   // título en steren.com.ec
       POS.set(p, i);
-      PT[i] = new Set([...palabrasProducto(p[1]), ...palabrasProducto(slug)].map(canon));
-      anotarEtiqueta(p[1]); anotarEtiqueta((p[10] || []).join(" ")); anotarEtiqueta(p[O + 12]);
+      PT[i] = new Set([...palabrasProducto(p[1]), ...palabrasProducto(slug), ...palabrasProducto(p[O + 14] || "")].map(canon));
+      anotarEtiqueta(p[1]); anotarEtiqueta(p[O + 14]); anotarEtiqueta((p[10] || []).join(" ")); anotarEtiqueta(p[O + 12]);
     });
     VOC = [...IDX.keys()].sort();
   }
