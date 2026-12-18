@@ -126,6 +126,20 @@ main{position:relative;z-index:1;padding:0 14px}
 .vmas{display:block;width:100%;border:1px dashed var(--line);background:#fff;border-radius:14px;padding:12px;font:700 14px inherit;font-family:inherit;color:var(--acc);cursor:pointer}
 .ej{margin-top:22px}.ej .chips{justify-content:center;flex-wrap:wrap;overflow:visible}
 .web{display:block;text-align:center;margin:14px auto 0;color:var(--acc);font-weight:700}
+/* rp1 */
+.repo{display:flex;align-items:center;gap:12px;width:100%;margin:18px 0 0;padding:14px 14px;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(16,32,48,.08);text-align:left;font-family:inherit;color:var(--fg);cursor:pointer;border-left:5px solid var(--bad)}
+.repo .ri{font-size:24px}.repo b{display:block;font-size:16.5px;font-weight:800}.repo small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.repo .fl{margin-left:auto;font-size:26px;color:var(--mut)}
+.rph{display:flex;align-items:center;gap:10px;margin:16px 0 4px}.rph h1{font-size:22px;font-weight:900;line-height:1.15}
+.rpb{border:0;background:#fff;border-radius:12px;min-width:44px;min-height:44px;font-size:22px;box-shadow:0 1px 4px rgba(16,32,48,.1);cursor:pointer}
+.rpn{color:var(--mut);font-size:13.5px;margin:0 2px 6px}
+.rps{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 2px 8px}.rps .sec{margin:0}
+.rpc{border:1px solid var(--line);background:#fff;border-radius:999px;padding:0 14px;min-height:36px;font:700 13px inherit;font-family:inherit;color:var(--acc);cursor:pointer}
+.rpg{font-size:13px;font-weight:800;color:var(--acc);margin:12px 2px 6px}
+.rl{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-bottom:6px;border:0;border-radius:12px;background:#fff;text-align:left;font-family:inherit;color:var(--fg);cursor:pointer;box-shadow:0 1px 3px rgba(16,32,48,.06)}
+.rl .rt{flex:1;min-width:0}.rl b{font-size:14.5px}.rl span{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl em{font-style:normal;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}.rl em.z{background:#fbe4e2;color:var(--bad)}.rl em.a{background:#fff1d6;color:var(--warn)}
+.rl .ru{font-size:20px;font-weight:900;color:var(--acc);text-align:right;white-space:nowrap}.rl .ru small{display:block;font-size:10.5px;font-weight:700;color:var(--mut)}
+.rpv{color:var(--mut);font-size:14px;padding:10px 2px}
 </style></head><body>
 <div class="bgblur" id="bg" style="background:radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)"></div>
 <div class="app">
@@ -149,7 +163,7 @@ const GYE=[0,1,2],UIO=[3,4,5,6,7,8,9],ALL=[0,1,2,3,4,5,6,7,8,9,10,11],O=12;
 const GEO=[[-2.1545,-79.8919],[-2.1689,-79.9056],[-2.1405,-79.8667],[-0.1023,-78.4898],[-0.1797,-78.4846],[-0.1153,-78.4705],[-0.2003,-78.4327],[-0.1718,-78.4757],[-0.1755,-78.4794],[-0.2108,-78.4048],[-0.1650,-78.4700],[-2.1600,-79.9000]];
 const dist=(a,b)=>Math.hypot(GEO[a][0]-GEO[b][0],(GEO[a][1]-GEO[b][1])*Math.cos(GEO[a][0]*Math.PI/180));
 const ESTC={"Línea":"ok","Nuevo":"ok","Por Rematar":"warn","Por Devolver":"warn","Descontinuado":"bad"};
-let D=[],F="";const byCode=new Map(),byBar=new Map(),byComp=new Map();
+let D=[],F="",RP=null;const byCode=new Map(),byBar=new Map(),byComp=new Map();
 const $=s=>document.querySelector(s),q=$("#q"),out=$("#out"),fab=$("#fab");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase();
@@ -180,7 +194,7 @@ async function cargar(){
  const key=await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]);
  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ENC.iv)},key,b64(ENC.ct));
  const w={};new Function("window",new TextDecoder().decode(pt))(w);
- D=w.STOCK_DATA;F=w.STOCK_FECHA;{const m=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],h=new Date(),hoy=h.getDate()+" "+m[h.getMonth()]+" "+h.getFullYear();
+ D=w.STOCK_DATA;F=w.STOCK_FECHA;RP=w.STOCK_REPONER||null;{const m=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],h=new Date(),hoy=h.getDate()+" "+m[h.getMonth()]+" "+h.getFullYear();
  const [fd,hr]=String(F).split(", ");$("#upd").textContent="Stock actualizado: "+(fd===hoy?"hoy":fd)+(hr?" a las "+hr:"");}
  for(const p of D){byCode.set(p[0].toUpperCase(),p);byComp.set(Buscador.compacto(p[0]),p);for(const b of p[2].split(" "))if(b)byBar.set(b,p)}
  Buscador.indexar(D,O)}
@@ -188,7 +202,7 @@ const sum=(ix,p)=>ix.reduce((a,i)=>a+Math.max(0,p[O+i]),0);
 const foto=(p,k=0)=>p[8]&&p[8][k]?"img/"+encodeURIComponent(p[8][k]):"";
 const thumb=p=>foto(p)?`<img src="${foto(p)}" alt="" loading="lazy" onerror="this.style.display='none'">`:"";
 function selMi(){const s=$("#mi");s.innerHTML=`<option value="-1">Mi tienda…</option>`+T.slice(0,10).map((t,i)=>`<option value="${i}"${i==mi?" selected":""}>${t}</option>`).join("");
- s.onchange=()=>{mi=+s.value;try{localStorage.setItem("st.tienda",mi)}catch(_){}if(cur)show(cur,true)}}
+ s.onchange=()=>{mi=+s.value;try{localStorage.setItem("st.tienda",mi)}catch(_){}if(cur)show(cur,true);else if(enRepo)reponer();else if(!q.value.trim())home()}}
 function orden(){
  if(mi<0)return [10,...UIO,11,...GYE];
  const uio=UIO.includes(mi),bod=uio?10:11,otraB=uio?11:10;
@@ -231,10 +245,36 @@ function show(p,keep){cur=p;
 function recent(){const r=rec.map(c=>byCode.get(c)).filter(x=>x&&(!cur||x[0]!==cur[0]));
  return r.length?`<div class="sec">Recientes</div><div class="hs">${r.map(x=>`<button class="rc" data-c="${esc(x[0])}"><div class="ph">${thumb(x)}</div><b>${esc(x[0])}</b><span>${esc(x[1])}</span><em>${x[3]?money(x[3]):""}</em></button>`).join("")}</div>`:""}
 function bind(){out.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const p=byCode.get(b.dataset.c);if(bqUlt)bqCerrar(p[0]);q.value=p[0];show(p)})}
-function home(){cur=null;fab.classList.remove("on");void "radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)";
+
+/* rp1 */ let enRepo=false;
+const TN=i=>i==10?"Bodega Quito":i==11?"Bodega Guayaquil":T[i];
+function repoDe(t){if(!RP||t<0)return null;const L=RP.l;return{bod:L.filter(l=>l[1]==t&&l[0]>9),tie:L.filter(l=>l[1]==t&&l[0]<10),env:L.filter(l=>l[0]==t)}}
+function repoBtn(){const r=repoDe(mi);if(!r)return"";const n=r.bod.length+r.tie.length;if(!n&&!r.env.length)return"";
+ const z=r.bod.concat(r.tie).filter(l=>!l[4]).length;
+ return `<button class="repo" id="repo"><span class="ri">🔁</span><span><b>Reponer mi tienda</b><small>${z?z+" productos en cero · ":""}${r.bod.length} a bodega · ${r.tie.length} a otras tiendas${r.env.length?" · "+r.env.length+" por enviar":""}</small></span><span class="fl">›</span></button>`}
+function rlin(l,campo){const p=byCode.get(String(l[2]).toUpperCase());const d=p?p[1]:"";
+ return `<button class="rl" data-c="${esc(l[2])}"><span class="rt"><b>${esc(l[2])}</b><em class="${l[4]?"a":"z"}">${l[4]?"se agota":"en cero"}</em><span>${esc(d)}</span>${campo?`<span>${esc(campo)}</span>`:""}</span><span class="ru">${l[3]}<small>unid.</small></span></button>`}
+function rtxt(t,titulo,ls,quien){return `${titulo} · ${T[t]} · ${RP.f}\n`+ls.map(l=>`${quien(l)}\t${l[2]}\t${(byCode.get(String(l[2]).toUpperCase())||[,""])[1]}\t${l[3]} u`).join("\n")}
+function reponer(){enRepo=true;cur=null;fab.classList.remove("on");const t=mi;const r=repoDe(t);
+ if(!r){enRepo=false;home();return}
+ const grp=(ls,key)=>{const g={};ls.forEach(l=>(g[l[key]]=g[l[key]]||[]).push(l));return g};
+ const sec=(id,tit,ls,html)=>`<div class="rps"><div class="sec">${tit} (${ls.length})</div>${ls.length?`<button class="rpc" data-cp="${id}">Copiar lista</button>`:""}</div>${ls.length?html:`<div class="rpv">Nada por ahora 👍</div>`}`;
+ const gB=grp(r.bod,0),gT=grp(r.tie,0),gE=grp(r.env,1);
+ out.innerHTML=`<div class="rph"><button class="rpb" id="rpx" aria-label="Volver">‹</button><h1>Reponer ${esc(T[t])}</h1></div>
+ <p class="rpn">Productos que vendes y se te terminaron o se te acaban en menos de 5 días. Unidades para 2 semanas de venta. Datos del ${esc(RP.f)}.</p>`+
+ sec("b","Pedir a bodega",r.bod,Object.keys(gB).map(o=>`<div class="rpg">Desde ${esc(TN(+o))}</div>`+gB[o].map(l=>rlin(l,"")).join("")).join(""))+
+ sec("t","Pedir a otra tienda",r.tie,Object.keys(gT).map(o=>`<div class="rpg">Desde ${esc(TN(+o))}</div>`+gT[o].map(l=>rlin(l,"Desde "+TN(l[0])+" (le sobra)")).join("")).join(""))+
+ sec("e","Enviar a otras tiendas",r.env,Object.keys(gE).map(d=>`<div class="rpg">Hacia ${esc(TN(+d))}</div>`+gE[d].map(l=>rlin(l,"Hacia "+TN(l[1]))).join("")).join(""))+
+ `<div class="meta">Solo se pide a otra tienda de tu ciudad lo que le sobra: se le deja lo que vende en 3 semanas.</div>`;
+ $("#rpx").onclick=()=>{enRepo=false;home()};
+ out.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const k=b.dataset.cp;
+  const txt=k=="b"?rtxt(t,"Pedido a bodega",r.bod,l=>"Desde "+TN(l[0])):k=="t"?rtxt(t,"Pedido a otras tiendas",r.tie,l=>"Desde "+TN(l[0])):rtxt(t,"Envíos a otras tiendas",r.env,l=>"Hacia "+TN(l[1]));
+  navigator.clipboard.writeText(txt).then(()=>{b.textContent="Copiada ✓";setTimeout(()=>b.textContent="Copiar lista",1500)},()=>{b.textContent="No se pudo"})});
+ bind();scrollTo(0,0)}
+function home(){enRepo=false;cur=null;fab.classList.remove("on");void "radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)";
  out.innerHTML=`<div class="cover"><img class="big" src="logo.png" alt=""><h1>¿Qué busca<br>tu cliente?</h1><p>Escríbelo como en Google, con sus palabras, o escanea el código de barras. Te muestro precio, fotos y en qué tienda hay.</p>
- <button class="scanb bigscan" id="bigscan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear producto</button><div class="ej"><div class="ask">Prueba con</div><div class="chips">${EJ.map(e=>`<button class="chip" data-q="${esc(e)}">${esc(e)}</button>`).join("")}</div></div></div>${recent()}<div class="meta">Stock del ERP · ${esc(F)}</div>`;
- $("#bigscan").onclick=abrirCam;out.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{q.value=b.dataset.q;find(q.value,false)});bind()}
+ <button class="scanb bigscan" id="bigscan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear producto</button><div class="ej"><div class="ask">Prueba con</div><div class="chips">${EJ.map(e=>`<button class="chip" data-q="${esc(e)}">${esc(e)}</button>`).join("")}</div></div></div>${repoBtn()}${recent()}<div class="meta">Stock del ERP · ${esc(F)}</div>`;
+ $("#bigscan").onclick=abrirCam;{const rb=$("#repo");if(rb)rb.onclick=reponer}out.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{q.value=b.dataset.q;find(q.value,false)});bind()}
 /* bp1 buscador tipo Google: como un asesor, te ayuda a afinar hasta el producto indicado */
 const EJ=["parlante bluetooth","cargador tipo c","cámara wifi exterior","audífonos para correr","foco inteligente","power bank"];
 let R=null,fStock=0,fPrecio=-1,ver=40;
@@ -318,6 +358,6 @@ function cerrarCam(){scanOn=false;cam.classList.remove("on");if(stream){stream.g
 $("#camb").onclick=abrirCam;fab.onclick=abrirCam;$("#camx").onclick=cerrarCam;
 addEventListener("pagehide",cerrarCam);
 selMi();
-cargar().then(home).catch(()=>{out.innerHTML=`<div class="msg">Abre la app con el enlace completo que te mandaron.</div>`});
+cargar().then(()=>{/ver=reponer/.test(location.hash)&&repoDe(mi)?reponer():home()}).catch(()=>{out.innerHTML=`<div class="msg">Abre la app con el enlace completo que te mandaron.</div>`});
 </script>
 </body></html>
