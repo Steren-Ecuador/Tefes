@@ -3240,7 +3240,7 @@ async function invAbrir(tienda, sem, filtro){
 }
 /* ---------- detalle de inventario de una tienda: producto por producto y revisión de Diego (hoja privada MueCorrecciones) ---------- */
 const IV_VEND = 'Vendido antes del conteo';
-const IV_DEC = ['Cuadra, fue error de conteo', IV_VEND, 'Ajustar en el sistema', 'Faltante a cargo del personal', 'Sobrante cargar a la tienda', 'Sistema tiene error en stock', 'Pendiente para el próximo inventario', 'Sigue en revisión'];   /* es1 */
+const IV_DEC = ['Cuadra, fue error de conteo', IV_VEND, 'Ajustar en el sistema', 'Faltante a cargo del personal', 'Cruce con otro código', 'Sobrante cargar a la tienda', 'Sistema tiene error en stock', 'Pendiente para el próximo inventario', 'Sigue en revisión'];   /* es1 */
 const ivDecN = d => d === 'Faltante a cargo de la tienda' ? 'Faltante a cargo del personal' : d;   // nombre anterior de la decisión
 /* pt2 → pt4: un producto no queda pendiente en más de 3 inventarios (Diego 2026-11-10) */
 const IV_PEND = 'Pendiente para el próximo inventario';
@@ -3355,7 +3355,7 @@ const AF_TXT = 'Agregado fuera de la lista', AF_DEC = 'Faltante a cargo del pers
 const AF_N = {'Mall Sol': 0, 'Urdesa': 1, 'Samborondón': 2, 'Condado': 3, 'Mall Jardín': 4, 'Portal': 5, 'Scala': 6, 'Megakywi': 7, 'Megamaxi': 8, 'Tumbaco': 9};
 function ivAgr(sem, tienda, corr){
   const enLista = new Set(((st.mue && st.mue.ml) || []).slice(1).filter(r => r[0] === sem && r[1] === tienda).map(r => sinApo(r[3])));
-  return Object.keys(corr).filter(c => !enLista.has(c) && String(corr[c][11] || '').indexOf(AF_TXT) === 0).map(c => {
+  return Object.keys(corr).filter(c => !enLista.has(c) && (String(corr[c][11] || '').indexOf(AF_TXT) === 0 || crDe(corr[c]))).map(c => {
     const cr = corr[c], teo = ivN(cr[5]) || 0, fin = ivN(cr[8]) || 0, pvp = ivN(cr[13]) || 0, find = ivN(cr[9]);
     const mot = String(cr[11]).replace(/^[^:]*:\s*/, '');
     return {n: 9999, cod: c, desc: cr[4], grupo: '', mot: '', barras: '', teo, costo: find != null && fin ? find / fin : 0, c1: null, c2: null, contado: null,
@@ -3459,6 +3459,117 @@ async function afQuitar(o, b){
     ui.exp = null; toast(o.cod + ' quitado'); invPintar(); if (typeof renderInventario === 'function') renderInventario();
   } catch (e) { b.disabled = false; b.textContent = 'Quitar del inventario'; toast('No se pudo quitar: ' + (e && e.message || e), 5000); }
 }
+/* cr1 (Diego 14-dic-2026): "Cruce con otro código". Un faltante se cruza con un sobrante de otro código (ej. 295-503 con 299-503).
+   Cada cruce lleva su código CRU-###. Se guardan dos revisiones en MueCorrecciones (decisión "Cruce con otro código", col N = PVP):
+   la del faltante y la del sobrante (si el sobrante no estaba en la lista entra como agregado). Ninguno de los dos sale suelto:
+   su diferencia final queda neta del cruce. En el informe sale una línea CRU-### con el valor a pagar:
+   (PVP faltante − PVP sobrante) × cantidad si es positivo; si el sobrante vale más, no se cobra. Base PVP (las tiendas no ven costo). */
+const CR_DEC = 'Cruce con otro código';
+(function(){ const x = document.createElement('style'); x.textContent = '#ivVendBox[hidden],#crBox[hidden]{display:none!important}'; document.head.appendChild(x); })();
+const crM = n => (Math.round(Number(n) * 100) / 100).toFixed(2).replace('.', ',');
+const crNum = s => Number(String(s).replace(/\./g, '').replace(',', '.')) || 0;
+/* lee el texto del faltante: "CRU-001 · falta 295-503 ($14,98) ↔ sobra 299-503 ($12,98) · 1 u · …" */
+function crLeer(cr){
+  const m = /^(CRU-\d+) · falta (\S+) \(\$([\d.,]+)\) ↔ sobra (\S+) \(\$([\d.,]+)\) · (\d+) u/.exec(String((cr && cr[11]) || ''));
+  if (!m) return null;
+  const pf = crNum(m[3]), ps = crNum(m[5]), q = Number(m[6]);
+  return {id: m[1], f: m[2], s: m[4], pf, ps, q, pagar: Math.max(0, Math.round((pf - ps) * q * 100) / 100)};
+}
+const crDe = cr => cr && cr[10] === CR_DEC ? (/^(CRU-\d+)/.exec(String(cr[11] || '')) || [])[1] || '' : '';
+function crLista(FA){ return FA.filter(o => o.cr && o.cr[10] === CR_DEC).map(o => crLeer(o.cr)).filter(Boolean); }
+/* líneas del informe: una por cruce (faltante de la tabla) con el valor a pagar */
+function crItems(FA){
+  const desc = c => (FA.find(o => o.cod === c) || {}).desc || '';
+  return crLista(FA).map(x => ({cod: x.id, desc: `Cruce: falta ${x.f} ${desc(x.f)} ($${crM(x.pf)}) con sobra ${x.s} ${desc(x.s)} ($${crM(x.ps)})`, sis: '', cont: '', dif: -x.q,
+    pvp: Math.max(0, Math.round((x.pf - x.ps) * 100) / 100), tot: -x.pagar, dec: CR_DEC + (x.pagar > 0 ? ' · paga la diferencia de PVP' : ' · el sobrante vale igual o más: no se cobra'), des: x.pagar > 0, cru: x.id}));
+}
+function crResumen(FA){
+  const L = crLista(FA); if (!L.length) return '';
+  return '<div class="mt-res"><div class="lbl">Cruces con otro código</div>' + L.map(x => `<div class="small" style="padding:2px 0"><b>${esc(x.id)}</b> · falta <b>${esc(x.f)}</b> ($${crM(x.pf)}) con sobra <b>${esc(x.s)}</b> ($${crM(x.ps)}) · ${x.q} u · ${x.pagar > 0 ? '<b class="bad-t">a pagar $' + crM(x.pagar) + '</b>' : 'sin cobro'}</div>`).join('') + '</div>';
+}
+/* formulario: dentro de la revisión del faltante, buscar el código que sobra (de la lista o del catálogo del ERP) y la cantidad */
+function crPintar(o){
+  const box = $('#crBox'); if (!box || box.dataset.ok) return; box.dataset.ok = '1';
+  const ui = st.ivUI, corr = invCorr(ui.sem, ui.tienda), ti = AF_N[ui.tienda];
+  const lista = st.mue.ml.slice(1).filter(r => r[0] === ui.sem && r[1] === ui.tienda && !ivExhib(r)).map(r => ivFila(r, corr[sinApo(r[3])])).filter(x => x.cod !== o.cod);
+  st.crSel = null;
+  box.innerHTML = `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0">
+    <div class="small"><b>¿Con qué código se cruzó?</b> <span class="faint">el producto que sobró en su lugar</span></div>
+    <input type="search" id="crQ" placeholder="Código, descripción o código de barras" autocomplete="off" style="font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:100%;box-sizing:border-box;margin-top:4px">
+    <div id="crRes" class="small faint">Cargando el catálogo del ERP…</div><div id="crSelBox"></div></div>`;
+  const falta = () => { const v = $('#ivRec').value.trim(), d = v !== '' ? Number(v) - o.teo : o.dif; return d < 0 ? -d : 0; };
+  const calc = () => { const s = st.crSel, el = $('#crCalc'); if (!s || !el) return;
+    const q = Number($('#crCant').value) || 0, pagar = Math.max(0, Math.round((o.pvp - s.pvp) * q * 100) / 100);
+    el.innerHTML = !q ? '' : `Falta <b>${esc(o.cod)}</b> $${crM(o.pvp)} · sobra <b>${esc(s.cod)}</b> $${crM(s.pvp)} · ${q} u → ` +
+      (pagar > 0 ? `<b class="bad-t">el personal paga $${crM(pagar)}</b>` : '<b class="good-t">no se cobra</b> (el sobrante vale igual o más)'); };
+  const pintarSel = () => { const s = st.crSel, el = $('#crSelBox'); if (!s) { el.innerHTML = ''; return; }
+    const tope = s.x ? Math.min(falta(), Math.max(0, s.x.fin || 0)) : falta();
+    el.innerHTML = `<div class="iv-desc" style="margin-top:6px"><b>${esc(s.cod)}</b> · ${esc(s.desc)} <span class="small faint">PVP $${crM(s.pvp)}${s.x ? ' · está en la lista con ' + ivSig(s.x.fin) : s.stk == null ? '' : ' · stock ERP ' + s.stk}</span> <button type="button" class="btn" id="crOtro" style="padding:2px 8px">Cambiar</button></div>
+      <div class="fila"><label class="r-lbl" for="crCant">Unidades cruzadas</label><input type="number" id="crCant" min="1" step="1" inputmode="numeric" value="${Math.max(1, tope)}">
+      ${s.x ? '' : `<label class="r-lbl" for="crSis">Sistema de ${esc(s.cod)}</label><input type="number" id="crSis" min="0" step="1" inputmode="numeric" value="${s.stk == null ? '' : Math.max(0, s.stk)}">`}</div>
+      <div class="small" id="crCalc"></div>`;
+    $('#crCant').oninput = calc; $('#crOtro').onclick = () => { st.crSel = null; pintarSel(); buscar(); }; calc(); };
+  const buscar = () => {
+    const q = $('#crQ').value.trim(), res = $('#crRes'); if (st.crSel) return;
+    if (q.length < 2) { res.innerHTML = 'Escribe al menos 2 letras.'; return; }
+    const Q = q.toUpperCase(), t = Q.split(/\s+/), hay = s => t.every(w => s.toUpperCase().indexOf(w) >= 0);
+    const deLista = lista.filter(x => x.cod.toUpperCase() === Q || hay(x.cod + ' ' + x.desc + ' ' + x.barras)).slice(0, 5);
+    const ya = new Set(lista.map(x => x.cod.toUpperCase()).concat([o.cod.toUpperCase()]));
+    const cat = ((st.afCat && st.afCat.d) || []), deCat = cat.filter(p => !ya.has(p[0].toUpperCase()) && (p[0].toUpperCase() === Q || String(p[2]).split(' ').indexOf(q) >= 0 || hay(p[0] + ' ' + p[1] + ' ' + p[2]))).slice(0, 8);
+    const L = deLista.map(x => ({cod: x.cod, desc: x.desc, pvp: x.pvp, x, nota: 'en la lista · ' + (x.fin > 0 ? 'sobra ' + ivSig(x.fin) : 'sin sobrante')}))
+      .concat(deCat.map(p => ({cod: p[0], desc: p[1], pvp: Number(p[3]) || 0, stk: ti == null ? null : p[12 + ti], nota: ti == null ? '' : 'stock ' + p[12 + ti]})));
+    res.innerHTML = L.length ? L.map((p, i) => `<button type="button" class="iv-row" data-cri="${i}" ${p.x && !(p.x.fin > 0) ? 'disabled title="Está en la lista y no tiene sobrante: corrige primero su conteo"' : ''} style="grid-template-columns:1fr auto auto"><span class="c"><b>${esc(p.cod)}</b><span class="small faint">${esc(p.desc)}</span></span>
+      <span class="small">$${crM(p.pvp)}</span><span class="small faint">${esc(p.nota)}</span></button>`).join('') : (st.afCat ? 'No está en la lista ni en el catálogo del ERP.' : 'Cargando el catálogo del ERP…');
+    res.querySelectorAll('[data-cri]').forEach(b => b.onclick = () => { st.crSel = L[+b.dataset.cri]; res.innerHTML = ''; pintarSel(); });
+  };
+  let tq; $('#crQ').oninput = () => { clearTimeout(tq); tq = setTimeout(buscar, 150); };
+  $('#ivRec').addEventListener('input', () => { if (st.crSel && $('#crCant')) { pintarSel(); } });
+  afCatalogo().then(() => { const r = $('#crRes'); if (r && !st.crSel) { r.textContent = 'Busca en la lista de esta semana o en el catálogo del ERP' + (st.afCat.fecha ? ' (al ' + st.afCat.fecha + ')' : '') + '.'; if ($('#crQ').value) buscar(); } })
+    .catch(e => { st.afCat = {fecha: '', d: []}; const r = $('#crRes'); if (r) r.textContent = 'No pude abrir el catálogo del ERP: busca solo en la lista de esta semana.'; });
+}
+async function crGuardar(o, v, com, b){
+  const ui = st.ivUI, falta = $('#ivFalta'), s = st.crSel, cant = $('#crCant') ? $('#crCant').value.trim() : '';
+  const d = v !== '' ? Number(v) - o.teo : o.dif, q = Number(cant), sisS = s && !s.x ? ($('#crSis').value || '').trim() : '';
+  const msg = v !== '' && !/^\d+$/.test(v) ? 'El recuento debe ser un número entero.' : !(d < 0) ? 'El cruce es para un faltante: este producto no tiene faltante.' :
+    !s ? 'Busca y elige el código con el que se cruzó.' : !/^[1-9]\d*$/.test(cant) ? 'Pon cuántas unidades se cruzaron.' : q > -d ? 'Faltan solo ' + (-d) + ' unidades de ' + o.cod + '.' :
+    s.x && q > (s.x.fin || 0) ? s.cod + ' sobra solo ' + ivSig(s.x.fin) + ' en la lista.' : !s.x && !/^\d+$/.test(sisS) ? 'Pon el sistema de ' + s.cod + ' (unidades enteras).' : !(s.pvp > 0) || !(o.pvp > 0) ? 'Falta el PVP de uno de los dos códigos.' : '';
+  if (msg) { falta.textContent = msg; falta.hidden = false; return; }
+  falta.hidden = true; b.disabled = true; b.textContent = 'Guardando…';
+  const yo = (st.yo && st.yo.nombre) || 'Diego', cic = ui.tipo === 'cic' ? ' (cíclico)' : '';
+  const pagar = Math.max(0, Math.round((o.pvp - s.pvp) * q * 100) / 100), cola = ` · ${q} u · ${pagar > 0 ? 'a pagar $' + crM(pagar) : 'sin cobro'}${cic}${com ? ': ' + com : ''}`;
+  try {
+    const co = await getRange('MueCorrecciones!A1:N', true, CLAVES);
+    const id = 'CRU-' + String(co.slice(1).reduce((m, r) => Math.max(m, Number((/^CRU-(\d+)/.exec(String(r[11] || '')) || [])[1]) || 0), 0) + 1).padStart(3, '0');
+    const fF = d + q, fS = s.x ? (s.x.fin || 0) - q : 0;
+    const filaF = [stamp(), ui.sem, ui.tienda, "'" + o.cod, safe(o.desc), o.teo, o.contado == null ? '' : o.contado, v === '' ? '' : Number(v), fF, Math.round(fF * o.costo * 100) / 100, CR_DEC,
+      safe(`${id} · falta ${o.cod} ($${crM(o.pvp)}) ↔ sobra ${s.cod} ($${crM(s.pvp)})` + cola), yo, Math.round(o.pvp * 100) / 100];
+    const filaS = s.x ? [stamp(), ui.sem, ui.tienda, "'" + s.cod, safe(s.desc), s.x.teo, s.x.contado == null ? '' : s.x.contado, s.x.cr ? s.x.cr[7] : '', fS, Math.round(fS * s.x.costo * 100) / 100, CR_DEC,
+        safe(`${id} · sobra ${s.cod} ($${crM(s.pvp)}) ↔ falta ${o.cod} ($${crM(o.pvp)})` + cola), yo, Math.round(s.pvp * 100) / 100]
+      : [stamp(), ui.sem, ui.tienda, "'" + s.cod, safe(s.desc), Number(sisS), '', Number(sisS) + q, 0, 0, CR_DEC,
+        safe(`${id} · sobra ${s.cod} ($${crM(s.pvp)}) ↔ falta ${o.cod} ($${crM(o.pvp)})` + cola), yo, Math.round(s.pvp * 100) / 100];
+    const n = Math.max(co.length, 1) + 1;
+    const r = await setRange('MueCorrecciones!A' + n + ':N' + (n + 1), [filaF, filaS], CLAVES);   // las dos juntas; en el panel el servidor confirma el número CRU
+    const idS = typeof r === 'string' && /^CRU-\d+$/.test(r) ? r : id;
+    const loc = f => { const l = f.slice(); l[3] = sinApo(l[3]); l[11] = String(l[11]).replace(/^CRU-\d+/, idS); return l; };
+    st.mue.co = (co.length ? co : [['Fecha']]).concat([loc(filaF), loc(filaS)]);
+    ui.exp = o.cod; ui.abierto = null; st.crSel = null;
+    toast(idS + ' guardado: ' + (pagar > 0 ? 'el personal paga $' + crM(pagar) : 'sin cobro')); invPintar(); if (typeof renderInventario === 'function') renderInventario();
+  } catch (e) { b.disabled = false; b.textContent = 'Guardar revisión'; falta.textContent = e && e.code ? errorCopy(e) : 'No se pudo guardar: ' + (e && e.message || e); falta.hidden = false; }
+}
+/* deshacer: anula las dos revisiones del cruce (vuelven a quedar sin revisar) */
+async function crDeshacer(o, b){
+  const ui = st.ivUI, id = crDe(o.cr); if (!id) return;
+  if (!(typeof okToque === 'function' ? okToque(b, '¿Deshacer ' + id + '? Toca otra vez') : confirm('¿Deshacer ' + id + '?'))) return;
+  b.disabled = true; b.textContent = 'Deshaciendo…';
+  const corr = invCorr(ui.sem, ui.tienda), cods = Object.keys(corr).filter(c => crDe(corr[c]) === id), yo = (st.yo && st.yo.nombre) || 'Diego';
+  try {
+    const co = await getRange('MueCorrecciones!A1:M', true, CLAVES); let n = Math.max(co.length, 1) + 1; const nuevas = [];
+    for (const c of cods) { const r = corr[c], fila = [stamp(), ui.sem, ui.tienda, "'" + c, safe(r[4]), r[5], r[6], '', '', '', IV_ANUL, 'Cruce ' + id + ' deshecho', yo];
+      await setRange('MueCorrecciones!A' + n + ':M' + n, [fila], CLAVES); n++; const l = fila.slice(); l[3] = c; nuevas.push(l); }
+    st.mue.co = (co.length ? co : [['Fecha']]).concat(nuevas);
+    ui.exp = null; toast(id + ' deshecho'); invPintar(); if (typeof renderInventario === 'function') renderInventario();
+  } catch (e) { b.disabled = false; b.textContent = 'Deshacer cruce'; toast('No se pudo deshacer: ' + (e && e.message || e), 5000); }
+}
 function invDetalle(tienda, sem, filtro, q0){
   const lista = (st.mue ? st.mue.ml : []).slice(1).filter(r => r[1] === tienda && r[0]);
   const semanas = [...new Set(lista.map(r => String(r[0])))].sort().reverse();
@@ -3504,6 +3615,7 @@ function invPintar(){
       ${kp(ivDin(sum('finp', -1)), 'faltante al PVP', 'costo ' + ivDin(sum('find', -1)) + (cambio ? ' · conteo de la tienda: ' + ivDin(sum('difp', -1)) : ''), sum('finp', -1) < 0 ? 'bad-t' : '')}
       ${kp(ivDin(sum('finp', 1)), 'sobrante al PVP', 'costo ' + ivDin(sum('find', 1)) + (cambio ? ' · conteo de la tienda: ' + ivDin(sum('difp', 1)) : ''))}</div>`;   // la cifra grande es la final (tras la revisión y ajustes)
   { const kp2 = $('#ivKp'); if (kp2 && ui.quien && ui.quien.__mt) kp2.insertAdjacentHTML('beforeend', mtResumen(ui.quien.__mt, FA.map(o => o.cod))); }   /* mt1 */
+  { const k3 = $('#ivKp'); if (k3) k3.insertAdjacentHTML('beforeend', crResumen(FA)); }   /* cr1 */
   let L = FA;
   const FIL = {dif: ['Con diferencia', o => (o.fin != null && o.fin !== 0) || o.estado === 'Reconteo'], falt: ['Faltantes', o => o.fin != null && o.fin < 0],
     sobr: ['Sobrantes', o => o.fin != null && o.fin > 0], sinrev: ['Sin revisar', o => o.cerrado && o.dif !== 0 && !o.cr], rev: ['Revisados', o => !!o.cr], dig: ['Digitados', o => mtMet(ui, o.cod) === 'dig'], todos: ['Todos', () => true]};   /* mt1 */
@@ -3534,15 +3646,16 @@ function invPintar(){
       ${qq ? `<div class="iv-quien">1er conteo: ${esc(qq[1].join(', ') || '–')}${qq[2].length ? ' · 2do: ' + esc(qq[2].join(', ')) : ''}</div>` : ''}
       <div class="iv-quien">PVP $${o.pvp.toLocaleString('es-EC', {minimumFractionDigits: 2})} · costo $${o.costo.toLocaleString('es-EC', {minimumFractionDigits: 2})}${o.barras ? ' · barras ' + esc(String(o.barras).split(/\s+/)[0]) : ''}</div>
       ${cr ? `<div class="iv-rev ${/revisión/.test(cr[10]) ? 'abierta' : ''}"><b>Tu revisión${cr[0] ? ' · ' + esc(fmtF(cr[0])) : ''}:</b> ${cr[7] !== '' && cr[7] != null ? 'recuento ' + esc(cr[7]) + ' · ' : ''}diferencia final ${esc(ivSig(o.fin))} (${esc(ivDin(o.finp))} al PVP) · ${esc(cr[10] || '')}${cr[11] ? '<br>' + esc(cr[11]) : ''}</div>` : ''}
-      ${o.agr ? `<div><button class="btn" data-afq="${esc(o.cod)}">Quitar del inventario</button></div>` : abierto ? invForm(o) : `<div><button class="btn" data-corr="${esc(o.cod)}">${cr ? 'Cambiar revisión' : 'Registrar revisión'}</button></div>`}
+      ${crDe(o.cr) ? `<div><button class="btn" data-crq="${esc(o.cod)}">Deshacer cruce</button></div>` : o.agr ? `<div><button class="btn" data-afq="${esc(o.cod)}">Quitar del inventario</button></div>` : abierto ? invForm(o) : `<div><button class="btn" data-corr="${esc(o.cod)}">${cr ? 'Cambiar revisión' : 'Registrar revisión'}</button></div>`}
     </div>`; }).join('');
   $('#ivList').querySelectorAll('[data-afq]').forEach(b => b.onclick = () => afQuitar(FA.find(o => o.cod === b.dataset.afq), b));   /* af1 */
+  $('#ivList').querySelectorAll('[data-crq]').forEach(b => b.onclick = () => crDeshacer(FA.find(o => o.cod === b.dataset.crq), b));   /* cr1 */
   $('#ivList').querySelectorAll('[data-corr]').forEach(b => b.onclick = () => { ui.abierto = b.dataset.corr; invPintar(); const i = $('#ivRec'); if (i) i.focus(); });
   $('#ivList').querySelectorAll('[data-exp]').forEach(b => b.onclick = () => { ui.exp = b.dataset.exp || null; ui.abierto = null; if (!ui.exp && ui.q) { ui.q = ''; $('#ivQ').value = ''; } invPintar();
     const x = ui.exp && $('#ivList').querySelector('.iv-it'); if (x) x.scrollIntoView({block: 'nearest'}); });
   const fo = $('#ivForm'); if (fo) invFormEventos(F.find(o => o.cod === ui.abierto));
   infLista();
-  if (!ivPuede()) $('#drawer').querySelectorAll('[data-corr],#infNuevo,[data-inffir]').forEach(b => b.remove());
+  if (!ivPuede()) $('#drawer').querySelectorAll('[data-corr],[data-crq],#infNuevo,[data-inffir]').forEach(b => b.remove());
 }
 
 /* ---------- informe de inventario: diferencias al PVP, descuento al personal, firmas (hoja privada 'Informes de inventario') ---------- */
@@ -3724,7 +3837,7 @@ function infNuevo(){
   const FA = F.concat(ivAgr(ui.sem, ui.tienda, corr).filter(o => ui.tipo === 'cic' ? o.cic : !o.cic));   /* af1 */
   const abiertos = F.filter(o => !o.cerrado && !o.cr).length, enRev = F.filter(o => o.cr && /revisión/.test(o.cr[10])).length, sinRev = F.filter(o => o.cerrado && o.dif !== 0 && !o.cr).length;
   const items = FA.filter(o => o.fin != null && o.fin !== 0).map(o => { const dec = o.agr ? o.cr[10] + ' · agregado fuera de la lista' : o.cr ? o.cr[10] : (o.causa ? 'Tienda: ' + o.causa : '');
-    return {cod: o.cod, desc: o.desc, sis: o.teo, cont: o.teo + o.fin, dif: o.fin, pvp: o.pvp, tot: Math.round(o.fin * o.pvp * 100) / 100, dec, des: o.fin < 0 && !(o.cr && INF_NO_DESC.indexOf(o.cr[10]) >= 0)}; })
+    return {cod: o.cod, desc: o.desc, sis: o.teo, cont: o.teo + o.fin, dif: o.fin, pvp: o.pvp, tot: Math.round(o.fin * o.pvp * 100) / 100, dec, des: o.fin < 0 && !(o.cr && INF_NO_DESC.indexOf(o.cr[10]) >= 0)}; }).concat(crItems(FA))   /* cr1 */
     .sort((a, b) => a.tot - b.tot);
   const okF = F.filter(o => o.cerrado && o.fin === 0).length;
   const nv = x => x == null || x === '' ? '' : x, expl = o => [o.causa, o.exp].filter(Boolean).join(': ');
@@ -3834,6 +3947,7 @@ function invForm(o){
     <div class="fila" id="ivVendBox" ${cr[10] === IV_VEND ? '' : 'hidden'}><label class="r-lbl" for="ivVend">Unidades vendidas antes del conteo</label>
       <input type="number" id="ivVend" inputmode="numeric" min="1" step="1" value="${esc(cr[10] === IV_VEND && num(cr[8]) != null && o.dif != null ? num(cr[8]) - o.dif : o.dif < 0 ? -o.dif : 1)}">
       <span class="small faint">El archivo del sistema todavía las tenía; no son faltante.</span></div>
+    <div id="crBox" hidden></div>
     <textarea id="ivCom" placeholder="Comentario: qué encontraste, con quién lo revisaste">${esc(cr[11] || '')}</textarea>
     <p class="r-falta" id="ivFalta" hidden></p>
     <div class="actions" style="margin:0"><button class="btn primary" id="ivGuardar">Guardar revisión</button><button class="btn" id="ivCancel">Cancelar</button>${o.cr ? '<button class="btn" id="ivBorrar" style="margin-left:auto;color:#b91c1c">Borrar revisión</button>' : ''}</div>
@@ -3844,9 +3958,9 @@ function invFormEventos(o){
   const rec = $('#ivRec'), txt = $('#ivRecTxt');
   /* rv2: con Cuadra o Vendido antes del conteo el comentario es opcional; si el recuento cuadra con el sistema se elige Cuadra solo */
   const IV_SIN_COM = [IV_DEC[0], IV_VEND];
-  const marcar = () => { $('#ivDec').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.d === dec)); $('#ivVendBox').hidden = dec !== IV_VEND;
+  const marcar = () => { $('#ivDec').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.d === dec)); $('#ivVendBox').hidden = dec !== IV_VEND; { const cb = $('#crBox'); if (cb) { cb.hidden = dec !== CR_DEC; if (dec === CR_DEC) crPintar(o); } }   /* cr1 */
     const dd = rec.value.trim() !== '' ? Number(rec.value) - o.teo : o.dif;   // faltante o sobrante: solo se ofrece la decisión que corresponde
-    $('#ivDec').querySelectorAll('.chip').forEach(c => { const x = c.dataset.d; c.hidden = x !== dec && (x === 'Faltante a cargo del personal' && !(dd < 0) || x === 'Sobrante cargar a la tienda' && !(dd > 0)); });
+    $('#ivDec').querySelectorAll('.chip').forEach(c => { const x = c.dataset.d; c.hidden = x !== dec && ((x === 'Faltante a cargo del personal' || x === CR_DEC) && !(dd < 0) || x === 'Sobrante cargar a la tienda' && !(dd > 0)); });
     $('#ivCom').placeholder = IV_SIN_COM.includes(dec) ? 'Comentario (opcional)' : 'Comentario: qué encontraste, con quién lo revisaste'; };
   const ver = escribio => { const v = rec.value.trim(); if (v === '') { txt.textContent = 'Déjalo vacío si no recontaste.'; marcar(); return; }
     const d = Number(v) - o.teo; txt.innerHTML = d === 0 ? '<span class="good-t">Cuadra con el sistema</span>' : `Diferencia <b class="${d < 0 ? 'bad-t' : ''}">${ivSig(d)}</b> · ${ivDin(Math.round(d * o.costo * 100) / 100)}`;
@@ -3868,6 +3982,7 @@ function invFormEventos(o){
   };
   $('#ivGuardar').onclick = async () => {
     const v = rec.value.trim(), com = $('#ivCom').value.trim(), falta = $('#ivFalta');
+    if (dec === CR_DEC) return crGuardar(o, v, com, $('#ivGuardar'));   /* cr1 */
     const vend = dec === IV_VEND ? $('#ivVend').value.trim() : '';
     const msg = !dec ? 'Elige una decisión.' : v !== '' && (!/^\d+$/.test(v)) ? 'El recuento debe ser un número entero.' :
       dec === IV_VEND && !/^[1-9]\d*$/.test(vend) ? 'Pon cuántas unidades se vendieron antes del conteo.' : dec === IV_VEND && v === '' && o.dif == null ? 'Pon tu recuento: la tienda todavía no cierra este conteo.' :
@@ -5862,16 +5977,18 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
           (reg ? '<button class="btn primary" data-ccr="' + k + '">' + (p.tipo === 'NC' ? 'Registrar NC' : 'Registrar') + '</button>' : '<span></span>') + '</div>'; }).join('')
         : '<div class="fpt-ok">✓ Nada pendiente. ¡Bien!</div>') + '</div>';
     if (REV.length) h += '<div class="fpt-bx fpt-ambar" id="fptAmbar"><div class="fpt-bh"><div>🟡 Por revisar<small>Ya están registradas, pero algo no cuadra con el POS.</small></div><span class="n">' + REV.length + '</span></div>' +
-      REV.map(y => { const r = y.r, x = r.x;
-        const txt = r.tipo === 'valor' ? 'Registraron ' + usd(r.suma) + ' y el POS tiene ' + usd(r.pos.valor) + ' en esta factura.' :
+      REV.map((y, k) => { const r = y.r, x = r.x, ret = reg && r.tipo === 'valor' && r.suma < r.pos.valor - 0.009 && (P.d.formas || []).indexOf('Retención') >= 0;   /* fret1 */
+        const txt = r.tipo === 'valor' ? 'Registraron ' + usd(r.suma) + ' y el POS tiene ' + usd(r.pos.valor) + ' en esta factura.' + (ret ? ' Si el cliente te hizo retención, registra la diferencia de <b>' + usd(r.pos.valor - r.suma) + '</b> como Retención.' : '') :
           'La factura no está en el POS de ese día.' + (r.sug ? ' El POS tiene ' + (r.sug.tipo === 'NC' ? 'una NC' : 'una transferencia') + ' de ' + usd(r.sug.valor) + ' en la ' + e(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '.' : '');
-        return '<div class="fpt-it"><div><b>' + e(x.id) + ' · Factura ' + e(x.factura) + '</b><small>' + e(y.A.tienda) + ' · ' + e(x.forma) + ' · ' + fC(x.fechaFac || x.fecha) + '</small></div><span class="fpt-v">' + usd(x.valor) + '</span><span></span><div class="fpt-dif">' + txt + '</div></div>'; }).join('') + '</div>';
+        return '<div class="fpt-it"><div><b>' + e(x.id) + ' · Factura ' + e(x.factura) + '</b><small>' + e(y.A.tienda) + ' · ' + e(x.forma) + ' · ' + fC(x.fechaFac || x.fecha) + '</small></div><span class="fpt-v">' + usd(x.valor) + '</span>' + (ret ? '<button class="btn" data-ccret="' + k + '">Registrar retención</button>' : '<span></span>') + '<div class="fpt-dif">' + txt + '</div></div>'; }).join('') + '</div>';
     el.innerHTML = h;
     const g = el.querySelector('#fptG'), gx = el.querySelector('#fptGx');
     if (g) g.onclick = () => { localStorage.setItem('fptGuiaCC', localStorage.getItem('fptGuiaCC') === '0' ? '1' : '0'); pintar(); };
     if (gx) gx.onclick = () => { localStorage.setItem('fptGuiaCC', '0'); pintar(); };
     el.querySelectorAll('[data-fptir]').forEach(b => b.onclick = () => { const z = document.getElementById(b.dataset.fptir); if (z) z.scrollIntoView({behavior: 'smooth', block: 'start'}); });
     el.querySelectorAll('[data-ccr]').forEach(b => b.onclick = () => { const x = PEN[+b.dataset.ccr]; registrar(x.A, x.p); });
+    el.querySelectorAll('[data-ccret]').forEach(b => b.onclick = () => { const y = REV[+b.dataset.ccret], r = y.r, x = r.x;   /* fret1: la diferencia como Retención */
+      registrar(y.A, {tipo: 'TE', ret: true, sec: Number(String(x.factura).replace(/\D/g, '').slice(-9)), fecha: x.fechaFac || x.fecha, total: r.pos.total > 0 ? r.pos.total : r.pos.valor, valor: Math.round((r.pos.valor - r.suma) * 100) / 100, ref: '', banco: ''}); });
     const vn = () => { const n = document.querySelectorAll('#fpgBody .fpg-t tbody tr:not(.fpg-an)').length, z = document.getElementById('fptVn'); if (z) z.textContent = n; };
     vn(); setTimeout(vn, 1500);
   }
@@ -5881,9 +5998,9 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
     const k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
     cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', 0.82)); }; im.src = r.result; }; r.readAsDataURL(file); }); }
   function registrar(A, p){
-    const nc = p.tipo === 'NC', F0 = nc ? 'Nota de crédito' : p.banco === '17' ? 'Deuna' : '';
-    const formas = ['Deuna', 'Tipti', 'Transferencias'].filter(f => (P.d.formas || []).indexOf(f) >= 0 || f !== 'Tipti');
-    const m = modal('<h3>Registrar ' + (nc ? 'nota de crédito' : 'pago') + ' · ' + e(A.tienda) + '</h3><p class="sub">Datos del POS ya puestos. Queda en la bitácora a tu nombre.</p>' +
+    const nc = p.tipo === 'NC', F0 = p.ret ? 'Retención' : nc ? 'Nota de crédito' : p.banco === '17' ? 'Deuna' : '';   /* fret1 */
+    const formas = p.ret ? ['Retención'] : ['Deuna', 'Tipti', 'Transferencias'].filter(f => (P.d.formas || []).indexOf(f) >= 0 || f !== 'Tipti');
+    const m = modal('<h3>Registrar ' + (p.ret ? 'retención' : nc ? 'nota de crédito' : 'pago') + ' · ' + e(A.tienda) + '</h3><p class="sub">Datos del POS ya puestos. Queda en la bitácora a tu nombre.</p>' +
       '<div class="p22-g"><div><label>N° de factura</label><input id="p22Fac" value="' + e(fac(A, p.sec)) + '" placeholder="' + e('00X-001-' + ('00000000' + p.sec).slice(-9)) + '"></div>' +
       '<div><label>Fecha de la factura</label><input type="date" id="p22Fe" value="' + e(p.fecha) + '"></div>' +
       '<div><label>Total de la factura</label><input id="p22Tot" inputmode="decimal" value="' + e(Number(p.total > 0 ? p.total : p.valor).toFixed(2)) + '"></div>' +
@@ -5897,7 +6014,7 @@ table.us td.bad{color:#e5534b}table.us tr.ut-pe{cursor:pointer}table.us tr.ut-pe
       '<div class="p22-err" id="p22Err"></div><div class="p22-bt"><button class="btn" id="p22No">Cancelar</button><button class="btn primary" id="p22Si">Guardar</button></div>');
     const $ = id => m.querySelector('#' + id); let forma = F0;
     const fx = () => { m.querySelectorAll('#p22Fx button').forEach(b => b.classList.toggle('on', b.dataset.f === forma)); const c = $('p22Cta'); if (c) c.hidden = forma !== 'Transferencias';
-      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : 'Comprobante'; };
+      const l = $('p22RefL'); if (l) l.textContent = forma === 'Tipti' ? 'N° de pedido Tipti' : forma === 'Retención' ? 'N° del comprobante de retención (si aún no lo tienes, déjalo vacío: lo completa Financiero)' : 'Comprobante'; };   /* fret2 */
     m.querySelectorAll('#p22Fx button').forEach(b => b.onclick = () => { forma = b.dataset.f; fx(); }); fx();
     $('p22No').onclick = () => m.remove();
     $('p22Si').onclick = async () => {

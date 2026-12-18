@@ -18,7 +18,7 @@
     'apiInitTienda apiInvLeer apiInvPdf apiInventarioPanel apiLogin apiMenusPerfil apiMiUso apiPFPanel apiPPPanel apiPanel apiPoliticaPdf ' +
     'apiPoliticasInformePanel apiPoliticasPanel apiPoliticasTextoPanel apiPreguntasPoliticaSup apiStockPanel apiUniPanel apiVentasPanel apiVisitas ' +
     'apiConsultoriasPanel apiAutoconsumoLista apiFPGLista apiFdClaveTienda apiInitTiendaParte apiPFTienda apiPPTienda apiPreguntaVisita apiPreguntasGuia ' +
-    'apiPreguntasPolitica apiTransfE04 apiUniTienda apiVFCatalogo apiVFLista apiAsesor apiPerfilAsesor apiPFCC').split(' ');
+    'apiPreguntasPolitica apiTransfE04 apiGarC07 apiUniTienda apiVFCatalogo apiVFLista apiAsesor apiPerfilAsesor apiPFCC').split(' ');
   var MSG = 'Modo vista: aquí solo miras. No se guardó ni se envió nada.';
 
   /* 1. Almacenamiento en memoria (no lee ni pisa tu sesión ni tus datos de este navegador) */

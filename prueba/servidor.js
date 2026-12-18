@@ -318,6 +318,7 @@
   var CO_F = [{clave:'ms-ext',tienda:'Mall del Sol',tipo:'op',pendiente:'Recargar extintores',cierre:'4-dic',estado:'Hecho',nota:'Listo',fecha:'04/12/2026 12:37',por:'Diego Revelo'},{clave:'ms-mesa',tienda:'Mall del Sol',tipo:'im',pendiente:'Mesa de experiencia',cierre:'2-dic',estado:'En curso',nota:'',fecha:'',por:''},{clave:'co-ext',tienda:'Condado',tipo:'op',pendiente:'Extintores Condado',cierre:'2-ene',estado:'Pendiente',nota:'',fecha:'',por:''}];
   API.apiConsultoriasPanel = function (p) { panelOk(p); return {tiendas: [{t:'Mall del Sol',g:'Gerente de prueba',op:79,im:98,visita:'24-nov'},{t:'Condado',g:'Gerente de prueba',op:90,im:98,visita:'1-dic'}], filas: CO_F, estados: ['Pendiente','En curso','Hecho']}; };   // co1
   API.apiConsultoriaGuardar = function (p, nombre, clave, estado, nota) { panelOk(p); var s = quien(nombre); if (s.permiso !== 'Seguimiento') throw new Error('Tu acceso es de solo lectura.'); return {clave: clave, estado: estado, nota: nota, fecha: ahora(), por: s.nombre}; };
+  API.apiGarC07 = function (tok) { tiendaDe(tok); return null; };   // C07 automático (#1195): en la prueba no hay % de garantías, se califica a mano
   API.apiUniPanel = function (p) { panelOk(p); return {fecha: '', total: 0, filas: []}; };   // Universidad Steren: en la prueba no hay lecturas de cursos
   API.apiUniTienda = function (tok) {   // c01u: datos de ejemplo, uno sin cuenta, uno con carreras a medias y uno sin entrar hace 20 días
     var t = tiendaDe(tok), g = gente(t), hoy = DB.isoDe(new Date());

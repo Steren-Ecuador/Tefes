@@ -39,5 +39,17 @@ jobs:
               echo "PR #$n no cumple (archivos: $archivos); no se une."
               continue
             fi
-            gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=squash -f sha="$sha" --jq .message
+            if [ "$(echo "$pr" | jq -r .state)" != "open" ]; then
+              echo "PR #$n ya esta cerrado o unido; nada que hacer."
+              continue
+            fi
+            if ! gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=squash -f sha="$sha" --jq .message; then
+              # La ronda de Claude tambien une el PR; si ya quedo unido, no es falla.
+              sleep 5
+              if [ "$(gh api "repos/$REPO/pulls/$n" --jq .merged)" = "true" ]; then
+                echo "PR #$n ya quedo unido."
+              else
+                exit 1
+              fi
+            fi
           done
