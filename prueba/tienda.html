@@ -1457,6 +1457,7 @@ function fpgWizard(o){
       if (pv && pv.valorFac && Math.abs(pv.valorFac - num(D.valorFac)) > 0.004) return 'Esta factura ya está registrada con total ' + usd(pv.valorFac) + '.';
       if (pv && ya() >= num(D.valorFac) - 0.004) return 'Esta factura ya tiene registrado todo su valor (' + usd(ya()) + ').';
       if (NCM) { if (sri(D.banco) === facNorm()) return 'La factura nueva es otra, no la devuelta (' + sri(D.banco) + ').';   // fnc1
+        if (sri(D.banco).slice(0, 8) === facNorm().slice(0, 8) && sri(D.banco) > facNorm()) return 'La factura afectada (' + sri(D.banco) + ') tiene que ser anterior a la factura nueva (' + facNorm() + '). Revisa el PDF de la nota de crédito.';   // fdv1
         if (valorPago() > num(D.valorFac) + 0.004) return 'La nota de crédito (' + usd(valorPago()) + ') es más que el total de la factura nueva.';
         if (ya() + valorPago() > num(D.valorFac) + 0.004) return 'Con lo ya registrado (' + usd(ya()) + ') la nota de crédito pasaría el total de la factura nueva.'; }
       return '';
@@ -1672,7 +1673,7 @@ function fpgHtml(){
   if (rev.length) h += '<div class="fpt-bx fpt-ambar" id="fptAmbar"><div class="fpt-bh"><div>🟡 Por revisar<small>Ya están registrados, pero algo no cuadra con el POS.</small></div><span class="n">' + rev.length + '</span></div>' + rev.map((r, i) => { const x = r.x;
     const txt = r.tipo === 'valor' ? 'Registraste ' + fpgUsd(r.suma) + ', pero en el POS ' + (r.pos.tipo === 'NC' ? 'la nota de crédito' : 'la transferencia') + ' de esta factura es de <b>' + fpgUsd(r.pos.valor) + '</b>. Si te equivocaste, anúlalo y regístralo de nuevo.'
       : r.sug ? 'Pusiste la factura <s>' + esc(x.factura) + '</s>, pero en el POS ' + (r.sug.tipo === 'NC' ? 'la nota de crédito' : 'el pago') + ' de ' + fpgUsd(r.sug.valor) + ' ' + fpgDel(r.sug.fecha) + ' es la <b>' + esc(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '</b>.'
-      : 'No encuentro la factura <b>' + esc(x.factura) + '</b> en el POS ' + fpgDel(x.fechaFac || x.fecha) + '. Revisa el número' + (x.fecha === hoy ? ': si está mal, anúlalo y regístralo de nuevo.' : ' y avisa a Financiero.');
+      : 'No encuentro la factura <b>' + esc(x.factura) + '</b> en el POS ' + fpgDel(x.fechaFac || x.fecha) + '. Revisa el número' + (x.fecha === hoy ? ': si está mal, anúlalo y regístralo de nuevo.' : ' y avisa a Diego Revelo.');
     return '<div class="fpt-it"><div><b>' + esc([x.id, fpgNom(x.forma), x.vendedorVer || x.registroVer].filter(Boolean).join(' · ')) + '</b><small>Registrado ' + fpgDia(x.fecha) + ' ' + esc(x.hora || '') + '</small></div><span class="fpt-v">' + fpgUsd(x.valor) + '</span>' +
       (r.tipo === 'factura' && r.sug ? '<button class="btn" data-fpgc="' + i + '">Corregir a ' + r.sug.sec + '</button>' : x.fecha === hoy && x.estado !== 'Anulada' ? '<button class="btn" data-fpgan="' + esc(x.id) + '">Anular</button>' : '<span></span>') +
       '<div class="fpt-dif">' + txt + '</div></div>'; }).join('') + '</div>';
@@ -1744,7 +1745,7 @@ function fpgPosHtml(){
   if (rev.length) h += '<div class="fpg-bx fpg-rev"><div class="fpg-bh">Por revisar <span>' + rev.length + '</span></div>' + rev.map((r, i) => { const x = r.x;
     const txt = r.tipo === 'valor' ? 'Registraste ' + fpgUsd(r.suma) + ', pero en el POS ' + (r.pos.tipo === 'NC' ? 'la nota de crédito' : 'la transferencia') + ' de esta factura es de <b>' + fpgUsd(r.pos.valor) + '</b>. Si te equivocaste, anúlalo y regístralo de nuevo.'
       : r.sug ? 'Pusiste la factura <s>' + esc(x.factura) + '</s>, pero en el POS ' + (r.sug.tipo === 'NC' ? 'la nota de crédito' : 'el pago') + ' de ' + fpgUsd(r.sug.valor) + ' ' + fpgDel(r.sug.fecha) + ' es la <b>' + esc(String(x.factura).slice(0, 8) + ('00000000' + r.sug.sec).slice(-9)) + '</b>.'
-      : 'No encuentro la factura <b>' + esc(x.factura) + '</b> en el POS ' + fpgDel(x.fechaFac || x.fecha) + '. Revisa el número' + (x.fecha === (FPGS.hoy || '') ? ': si está mal, anúlalo y regístralo de nuevo.' : ' y avisa a Financiero.');
+      : 'No encuentro la factura <b>' + esc(x.factura) + '</b> en el POS ' + fpgDel(x.fechaFac || x.fecha) + '. Revisa el número' + (x.fecha === (FPGS.hoy || '') ? ': si está mal, anúlalo y regístralo de nuevo.' : ' y avisa a Diego Revelo.');
     return '<div class="fpg-it"><div><b>' + esc([x.id, fpgNom(x.forma), x.vendedorVer || x.registroVer].filter(Boolean).join(' · ')) + '</b><small>Registrado ' + fpgDia(x.fecha) + ' ' + esc(x.hora || '') + '</small></div><b class="fpg-v">' + fpgUsd(x.valor) + '</b>' +
       '<div class="fpg-dif">' + txt + '</div>' + (r.tipo === 'factura' && r.sug ? '<button class="btn fpg-cor" data-fpgc="' + i + '">Corregir a ' + r.sug.sec + '</button>' : '') + '</div>'; }).join('') + '</div>';
   return h;
