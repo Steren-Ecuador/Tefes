@@ -140,6 +140,12 @@ main{position:relative;z-index:1;padding:0 14px}
 .rl em{font-style:normal;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}.rl em.z{background:#fbe4e2;color:var(--bad)}.rl em.a{background:#fff1d6;color:var(--warn)}
 .rl .ru{font-size:20px;font-weight:900;color:var(--acc);text-align:right;white-space:nowrap}.rl .ru small{display:block;font-size:10.5px;font-weight:700;color:var(--mut)}
 .rpv{color:var(--mut);font-size:14px;padding:10px 2px}
+/* uni1 */
+.glo{background:#fff8e1;border:1px solid #f3dc8a;border-radius:14px;padding:12px 14px;margin-top:12px}
+.glo b{display:block;font-size:13.5px;margin-bottom:4px}.glo p{font-size:13.5px;line-height:1.45;color:var(--fg)}
+.glo button{margin-top:6px;background:none;border:0;color:var(--acc);font:700 13.5px inherit;font-family:inherit;padding:0;cursor:pointer}
+.gch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gch button{border:1px solid #f3dc8a;background:#fff8e1;border-radius:999px;padding:5px 11px;font:600 12.5px inherit;font-family:inherit;cursor:pointer;color:var(--fg)}
+.tip{font-size:12.5px;color:var(--mut);margin:-2px 2px 8px;font-style:italic}
 </style></head><body>
 <div class="bgblur" id="bg" style="background:radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)"></div>
 <div class="app">
@@ -156,6 +162,7 @@ main{position:relative;z-index:1;padding:0 14px}
 <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="guide"></div><div class="st" id="camst">Apunta al código de barras</div>
  <div class="ctl"><label>Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label><button id="camx">Cerrar</button></div></div>
 <script src="buscar.js?v=ec1"></script>
+<script src="glosario.js?v=uni1"></script>
 <script>document.write('<script src="data.enc.js?t='+Date.now()+'"><\/script>')</script>
 <script>
 const T=["Mall del Sol","Urdesa","Samborondón","Condado","El Jardín","Portal","Scala","Megakywi","Megamaxi","Tumbaco","CEDIS Quito","CEDIS Guayaquil"];
@@ -227,6 +234,7 @@ function show(p,keep){cur=p;
  <div class="info"><div class="tags"><span class="tag ${ESTC[est]||"bad"}">${esc(est)}</span>${top?'<span class="tag top">Top ventas</span>':""}</div>
   <div class="name">${esc(nm)}</div><div class="code">Código ${esc(cod)}</div>
   ${bul&&bul.length?`<ul class="feat">${bul.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}
+  ${gloFicha(p)}
   ${txt||url?`<button class="more" id="more">Ver más</button>`:""}
   <div class="price">${pre?`<div class="pcol"><small>Precio</small><strong>${money(pre)}</strong></div><div class="iva">Incluye IVA</div>`:`<div class="iva">Precio por confirmar</div>`}</div>
   ${noerp?'<div class="aviso">Este código todavía no está creado en el ERP.</div>':""}
@@ -234,12 +242,14 @@ function show(p,keep){cur=p;
  <div class="sec">¿Dónde hay?</div>${donde(p)}
  ${lleg?`<div class="lleg">${esc(lleg)}</div>`:""}
  ${rems.length?`<div class="sec">Ofrécele este reemplazo</div><div class="hs">${rems.map(x=>`<button class="rc" data-c="${esc(x[0])}"><div class="ph">${thumb(x)}</div><b>${esc(x[0])}</b><span>${esc(x[1])}</span><em>${money(x[3])}</em> · ${sum(ALL,x)} disp.</button>`).join("")}</div>`:""}
+ ${venta(p)}
  ${recent()}
  <div class="meta">Stock del ERP · ${esc(F)}</div>`;
  const s=out.querySelector(".slides"),d=out.querySelector(".dots");
  if(s&&d.children.length){s.addEventListener("scroll",()=>{const k=Math.round(s.scrollLeft/s.clientWidth);[...d.children].forEach((x,j)=>x.classList.toggle("on",j===k))},{passive:true});
   d.onclick=e=>{const i=e.target.closest("i");if(i)s.scrollTo({left:s.clientWidth*+i.dataset.k,behavior:"smooth"})}}
  out.querySelectorAll(".slides img").forEach(im=>im.onerror=()=>{im.remove();if(s&&!s.children.length)s.parentNode.innerHTML=`<div class="noimg">${esc(cod)}<small>Sin foto</small></div>`});
+ gloBind();
  const m=$("#more");if(m)m.onclick=()=>{$("#shc").innerHTML=`<h3>${esc(nm)}</h3><div class="code">Código ${esc(cod)}</div>${txt?`<p>${esc(txt)}</p>`:""}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">Ver ficha en ${/steren\.com\.ec/.test(url)?"steren.com.ec":"steren.com.mx"}</a>`:""}${p[O+15]?`<br><a href="${esc(p[O+15])}" target="_blank" rel="noopener">Ver ficha en steren.com.mx</a>`:""}`;$("#sheet").classList.add("on")};
  bind();fab.classList.add("on");window.scrollTo(0,0)}
 function recent(){const r=rec.map(c=>byCode.get(c)).filter(x=>x&&(!cur||x[0]!==cur[0]));
@@ -289,6 +299,44 @@ function find(raw,enter){
  bqNota(s,"Texto",r.todos.length);
  if(enter)q.blur();
  R={s,r,sug:Buscador.sugerencias(r,10),rangos:rangos(r.todos)};fPrecio=-1;ver=40;pintar()}
+
+/* uni1: lo aprendido en Universidad Steren (glosario + cross-selling / up-selling) */
+const GLO=(window.GLOSARIO||[]).map(g=>({...g,re:new RegExp("(^|[^A-Z0-9])("+g.k.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?=[^A-Z0-9]|$)")}));
+const gloN=t=>norm(String(t||"")).replace(/\s+/g," ");
+function gloEn(t,gen){const x=" "+gloN(t)+" ";return GLO.filter(g=>(gen||!g.g)&&g.re.test(x))}
+function gloVer(t){const g=GLO.find(x=>x.t===t);if(!g)return;
+ $("#shc").innerHTML=`<h3>💡 ${esc(g.t)}</h3><div class="code">Glosario · Universidad Steren</div><p>${esc(g.d)}</p>${g.v.length?`<div class="gch">${g.v.filter(v=>GLO.some(x=>x.t===v)).map(v=>`<button data-g="${esc(v)}">${esc(v)}</button>`).join("")}</div>`:""}`;
+ $("#shc").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>gloVer(b.dataset.g));$("#sheet").classList.add("on")}
+function gloBind(el){(el||out).querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>gloVer(b.dataset.g))}
+function gloCaja(q){const g=gloEn(q,true)[0];if(!g)return "";
+ return `<div class="glo"><b>💡 ${esc(g.t)} · Universidad Steren</b><p>${esc(g.d.length>230?g.d.slice(0,g.d.lastIndexOf(" ",230))+"…":g.d)}</p><button data-g="${esc(g.t)}">Leer más</button></div>`}
+const VSTOP=new Set("DE CON PARA Y EL LA EN DEL LOS LAS MINI KIT SET JUEGO NUEVO NUEVA".split(" "));
+const vtok=t=>gloN(t).split(/[^A-Z0-9]+/).filter(w=>w.length>2&&!VSTOP.has(w));
+const vstock=x=>sum(ALL,x)>0&&(x[4]==="Línea"||x[4]==="Nuevo");
+const vorden=(a,b)=>(aquiN(b)>0)-(aquiN(a)>0)||sum(ALL,b)-sum(ALL,a);
+function subir(p){if(!p[3])return [];const tp=vtok(p[1])[0],tk=new Set(vtok(p[1]+" "+(p[O+14]||"")));
+ const cw=x=>new Set(gloN(x[O+13]).split(/[^A-Z0-9]+/).filter(w=>w.length>3)),pc=cw(p);
+ const parece=x=>{const xc=cw(x);if(pc.size&&xc.size){let i=0;xc.forEach(w=>{if(pc.has(w))i++});return i/Math.max(pc.size,xc.size)>=0.6}
+  return vtok(x[1]+" "+(x[O+14]||"")).filter(w=>w!==tp&&tk.has(w)).length>=2};
+ return D.filter(x=>x!==p&&x[3]>=p[3]*1.15&&x[3]<=p[3]*2.5&&vstock(x)&&vtok(x[1])[0]===tp&&parece(x))
+  .sort((a,b)=>vorden(a,b)||a[3]-b[3]).slice(0,2)}
+const COMPL=[["PROYECTOR",["pantalla para proyector","soporte proyector","bocina bluetooth"]],["CAMARA",["memoria microsd","eliminador 12v"]],
+ ["AUDIFONO",["cargador usb c","estuche"]],["BOCINA",["microfono inalambrico","cable auxiliar 3.5"]],["BAFLE",["microfono inalambrico","tripie para bafle"]],
+ ["MICROFONO",["base microfono","bocina bluetooth"]],["CARGADOR",["cable usb c","cable lightning"]],["POWER",["cable usb c","cable lightning"]],
+ ["SOPORTE",["cable hdmi","supresor de picos"]],["MOUSE",["teclado","mouse pad"]],["TECLADO",["mouse inalambrico"]],["TIRA",["eliminador tira led","control tira led"]],
+ ["ROUTER",["cable utp cat6","no break modem"]],["REPETIDOR",["cable utp cat6"]],["SMARTWATCH",["correa smartwatch"]],["SMW",["correa smw"]],
+ ["CELULAR",["cargador usb c","cable usb c"]],["TV",["cable hdmi","soporte tv"]],["LAPTOP",["mouse inalambrico","base laptop"]],["CONSOLA",["cable hdmi"]]];
+function complementar(p){const n=" "+gloN(p[1])+" ",c=COMPL.find(([k])=>new RegExp("(^|[^A-Z])"+k).test(n));if(!c)return [];
+ const out=[],ya=new Set([p[0]]);
+ for(const q of c[1]){const r=Buscador.buscar(q,{O,mi}).todos.map(x=>x.p).filter(x=>!ya.has(x[0])&&vstock(x)&&x[3]>0&&vtok(x[1])[0]===vtok(q)[0]);
+  r.sort(vorden);if(r[0]){out.push(r[0]);ya.add(r[0][0])}if(out.length>=3)break}
+ return out}
+const vcard=x=>`<button class="rc" data-c="${esc(x[0])}"><div class="ph">${thumb(x)}</div><b>${esc(x[0])}</b><span>${esc(x[1])}</span><em>${money(x[3])}</em> · ${aquiN(x)>0?aquiN(x)+" aquí":sum(ALL,x)+" disp."}</button>`;
+function venta(p){const up=subir(p),cr=complementar(p);
+ return (cr.length?`<div class="sec">Compleméntalo · cross-selling</div><div class="tip">“Para aprovechar todo el potencial de tu compra, te recomiendo…” Máximo 2 o 3 ideas.</div><div class="hs">${cr.map(vcard).join("")}</div>`:"")+
+  (up.length?`<div class="sec">Súbele de nivel · up-selling</div><div class="tip">“Por una pequeña diferencia de precio, obtienes una gran mejora.” Escucha primero, sin presionar.</div><div class="hs">${up.map(vcard).join("")}</div>`:"")}
+function gloFicha(p){const t=gloEn([p[1],p[O+14],(p[10]||[]).join(" ")].join(" "),false).slice(0,4);
+ return t.length?`<div class="gch">${t.map(g=>`<button data-g="${esc(g.t)}">💡 ${esc(g.t)}</button>`).join("")}</div>`:""}
 function rangos(l){const ps=l.map(x=>x.p[3]).filter(x=>x>0).sort((a,b)=>a-b);if(ps.length<6)return [];
  const r=v=>v<10?Math.round(v):v<50?Math.round(v/5)*5:Math.round(v/10)*10;
  let a=r(ps[Math.floor(ps.length/3)]),b=r(ps[Math.floor(ps.length*2/3)]);if(b<=a)return [];
@@ -299,7 +347,7 @@ function pintar(){cur=null;fab.classList.remove("on");
  const pasa=x=>(fStock===0||(fStock===1?sum(ALL,x.p)>0:aquiN(x.p)>0))&&(fPrecio<0||(x.p[3]>rg[fPrecio][0]&&x.p[3]<=rg[fPrecio][1]));
  const l=r.todos.filter(pasa),par=r.parecidos.filter(pasa);
  const cor=Object.keys(r.corregidas||{});
- let h=cor.length?`<div class="fix">Busqué <b>${esc(cor.map(k=>r.corregidas[k].toLowerCase()).join(", "))}</b> en vez de “${esc(cor.join(", ").toLowerCase())}”.</div>`:"";
+ let h=gloCaja(s)+(cor.length?`<div class="fix">Busqué <b>${esc(cor.map(k=>r.corregidas[k].toLowerCase()).join(", "))}</b> en vez de “${esc(cor.join(", ").toLowerCase())}”.</div>`:"");
  if(sug.length)h+=`<div class="ask">¿Cómo lo quiere el cliente? <span>toca para afinar</span></div><div class="chips">${sug.map(x=>`<button class="chip" data-add="${esc(x.label)}">${esc(x.label)}<small>${x.n}</small></button>`).join("")}</div>`;
  if(r.todos.length>3||rg.length){h+=`<div class="ask">${rg.length?"¿Cuánto quiere gastar?":"Mostrar"}</div><div class="chips">`+
   rg.map((x,k)=>`<button class="chip${fPrecio===k?" on":""}" data-pr="${k}">${x[2]}</button>`).join("")+
@@ -316,7 +364,7 @@ function pintar(){cur=null;fab.classList.remove("on");
  out.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{q.value=s+" "+b.dataset.add.replace(/\s*\(.*\)$/,"").toLowerCase();find(q.value,false);window.scrollTo(0,0)});
  out.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>{fPrecio=fPrecio===+b.dataset.pr?-1:+b.dataset.pr;ver=40;pintar()});
  out.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{fStock=fStock===+b.dataset.fs?0:+b.dataset.fs;ver=40;pintar()});
- const vm=$("#vmas");if(vm)vm.onclick=()=>{ver+=40;pintar()};
+ const vm=$("#vmas");if(vm)vm.onclick=()=>{ver+=40;pintar()};gloBind();
  bind()}
 let tm;
 q.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(()=>find(q.value,false),150)});
