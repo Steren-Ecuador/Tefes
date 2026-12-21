@@ -48,7 +48,7 @@ main{position:relative;z-index:1;padding:0 14px}
 .info{margin-top:8px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;background:#fff;border:1px solid var(--line)}
-.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.top{background:#d4a017;color:#fff;border-color:#d4a017}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}.tag.top{background:#d4a017;color:#fff;border-color:#d4a017}.lk{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .name{font-size:20px;font-weight:800;line-height:1.2}
 .code{font-size:12.5px;color:var(--mut);font-weight:600;margin:3px 0 8px}
 .feat{list-style:none;color:var(--fg);font-size:14.5px;line-height:1.4}
@@ -161,7 +161,7 @@ main{position:relative;z-index:1;padding:0 14px}
 <div class="sheet" id="sheet"><button class="close" id="shx" aria-label="Cerrar">×</button><div id="shc"></div></div>
 <div class="cam" id="cam"><video id="vid" playsinline muted autoplay></video><div class="guide"></div><div class="st" id="camst">Apunta al código de barras</div>
  <div class="ctl"><label>Foto<input id="foto" type="file" accept="image/*" capture="environment" hidden></label><button id="camx">Cerrar</button></div></div>
-<script src="buscar.js?v=ec1"></script>
+<script src="buscar.js?v=pn1"></script>
 <script src="glosario.js?v=uni1"></script>
 <script>document.write('<script src="data.enc.js?t='+Date.now()+'"><\/script>')</script>
 <script>
@@ -225,19 +225,20 @@ function donde(p){
   (sin.length?`<div class="sin">Sin stock: ${sin.map(nom).join(", ")}</div>`:"")+`</div>`}
 function show(p,keep){cur=p;
  if(!keep){rec=[p[0],...rec.filter(c=>c!==p[0])].slice(0,10);try{localStorage.setItem("st.rec",JSON.stringify(rec))}catch(e){}}
- const [cod,nm,bar,pre,est,lleg,top,rem,fotos,url,bul,noerp]=p,txt=p[O+12]||"";
+ const [cod,nm,bar,pre,est,lleg,top,rem,fotos,url,bul,noerp]=p,txt=p[O+12]||"",pn=p[O+16]||{};
  const fs=(fotos||[]).map((f,k)=>`<img ${k?'loading="lazy" ':''}src="img/${encodeURIComponent(f)}" alt="${esc(nm)}">`).join("");
  void fotos&&fotos.length?`center/cover url('${foto(p)}')`:"radial-gradient(circle at 30% 20%,#ffd40044,#000 60%)";
  const rems=(rem||[]).map(c=>byCode.get(c)).filter(Boolean);
  out.innerHTML=`<div class="stage"><div class="card${fs?"":" np"}">${fs?`<div class="slides">${fs}</div>`:`<div class="noimg">${esc(cod)}<small>Sin foto</small></div>`}</div>
   <div class="dots">${fotos&&fotos.length>1?fotos.map((f,k)=>`<i${k?"":' class="on"'} data-k="${k}"></i>`).join(""):""}</div></div>
- <div class="info"><div class="tags"><span class="tag ${ESTC[est]||"bad"}">${esc(est)}</span>${top?'<span class="tag top">Top ventas</span>':""}</div>
+ <div class="info"><div class="tags"><span class="tag ${ESTC[est]||"bad"}">${esc(est)}</span>${top?'<span class="tag top">Top ventas</span>':""}${pn.n?'<span class="tag top">Nuevo</span>':""}</div>
   <div class="name">${esc(nm)}</div><div class="code">Código ${esc(cod)}</div>
+  ${pn.por?`<div class="code">Modelo nuevo que lo reemplaza: ${pn.por.map(c=>byCode.get(c)?`<button class="lk" data-c="${esc(c)}">${esc(c)}</button>`:esc(c)).join(", ")}</div>`:""}
   ${bul&&bul.length?`<ul class="feat">${bul.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:""}
   ${gloFicha(p)}
   ${txt||url?`<button class="more" id="more">Ver más</button>`:""}
   <div class="price">${pre?`<div class="pcol"><small>Precio</small><strong>${money(pre)}</strong></div><div class="iva">Incluye IVA</div>`:`<div class="iva">Precio por confirmar</div>`}</div>
-  ${noerp?'<div class="aviso">Este código todavía no está creado en el ERP.</div>':""}
+  ${noerp?`<div class="aviso">${pn.n?"Producto nuevo de Steren: todavía no está creado en el ERP de Ecuador.":"Este código todavía no está creado en el ERP."}</div>`:""}
  </div>
  <div class="sec">¿Dónde hay?</div>${donde(p)}
  ${lleg?`<div class="lleg">${esc(lleg)}</div>`:""}
@@ -354,7 +355,7 @@ function pintar(){cur=null;fab.classList.remove("on");
   `<button class="chip${fStock===1?" on":""}" data-fs="1">Con stock</button>`+(mi>=0?`<button class="chip${fStock===2?" on":""}" data-fs="2">Hay en ${esc(T[mi])}</button>`:"")+`</div>`}
  const item=x=>{const p=x.p,a=aquiN(p),t=sum(ALL,p);
   const st=mi>=0?(a>0?`<span class="st">✓ ${a} en tu tienda${t>a?` · ${t-a} en otras`:""}</span>`:`<span class="st no">No hay aquí${t>0?` · ${t} en otras`:" · sin stock"}</span>`):`<span class="st${t>0?"":" no"}">${t>0?t+" disponibles":"Sin stock"}</span>`;
-  return `<button class="li" data-c="${esc(p[0])}"><div class="ph">${thumb(p)}</div><div><b>${esc(p[0])}</b> · ${p[3]?money(p[3]):""}${p[6]?'<span class="tp">TOP</span>':""}<span>${esc(p[1])}</span>${st}</div></button>`};
+  return `<button class="li" data-c="${esc(p[0])}"><div class="ph">${thumb(p)}</div><div><b>${esc(p[0])}</b> · ${p[3]?money(p[3]):""}${p[6]?'<span class="tp">TOP</span>':""}${(p[O+16]||{}).n?'<span class="tp">NUEVO</span>':""}<span>${esc(p[1])}</span>${st}</div></button>`};
  if(l.length){h+=`<div class="sec">${l.length} ${l.length===1?"producto":"productos"}</div>`+l.slice(0,ver).map(item).join("");
   if(l.length>ver)h+=`<button class="vmas" id="vmas">Ver ${Math.min(40,l.length-ver)} más</button>`}
  if(par.length)h+=`<div class="sec">${l.length?"También se parecen":"No encontré uno con todo eso. Estos se parecen"}</div>`+par.slice(0,20).map(item).join("");

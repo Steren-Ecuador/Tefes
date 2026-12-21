@@ -133,7 +133,8 @@
   const juntar = (a, b) => { if (!SIN.has(a)) SIN.set(a, new Set([a])); SIN.get(a).add(b); };
   for (const g of GRUPOS) { const ws = g.split(" ").map(w => raiz(w)); for (const a of ws) for (const b of ws) juntar(a, b); }
   const DE_IDA = new Set();
-  for (const k in IDA) for (const b of IDA[k].split(" ")) { juntar(raiz(k), raiz(b)); DE_IDA.add(raiz(b)); }
+  const IDAP = new Set();  // pares "pedida|sugerida": la palabra que el cliente dijo pesa más que la sugerida
+  for (const k in IDA) for (const b of IDA[k].split(" ")) { juntar(raiz(k), raiz(b)); DE_IDA.add(raiz(b)); IDAP.add(raiz(k) + "|" + raiz(b)); }
 
   // Distancia de edición (con trasposición) con corte temprano.
   function dist(a, b, max) {
@@ -208,14 +209,16 @@
 
   // Puntaje de cada producto para una palabra de la consulta.
   function puntajePalabra(w) {
-    const res = new Map();
+    const res = new Map(); res.fuerte = new Set();   // fuerte: tiene la palabra que dijo el cliente (o un sinónimo de verdad)
+    let duro = true;
     const sumar = (tok, f) => {
       const m = IDX.get(tok); if (!m) return;
-      for (const [i, peso] of m) { const v = peso * f; if ((res.get(i) || 0) < v) res.set(i, v); }
+      for (const [i, peso] of m) { const v = peso * f; if ((res.get(i) || 0) < v) res.set(i, v); if (duro) res.fuerte.add(i); }
     };
     const alts = SIN.get(w) || new Set([w]);
     for (const a of alts) {
-      const f = a === w ? 1 : 0.85;
+      const f = a === w ? 1 : IDAP.has(w + "|" + a) ? 0.45 : 0.85;
+      duro = f >= 0.85;
       sumar(a, f);
       const pre = a === w ? (a.length >= 2 && !/^\d+$/.test(a)) || a.length >= 3 : a.length >= 5 || (DE_IDA.has(a) && a.length >= 3);
       if (pre) for (const t of prefijos(a)) if (t !== a) sumar(t, f * (a.length >= 4 ? 0.8 : 0.6));
@@ -265,7 +268,8 @@
       return b;
     };
     const cq = compacto(texto);
-    const total = (i, ls) => ls.reduce((a, m) => a + (m.get(i) || 0), 0) + extra(i) + (compacto(LIST[i][0]) === cq ? 50 : 0);
+    // lo principal: que tenga TODO lo que pidió el cliente, con sus palabras, en el nombre o título, pesa más que el stock
+    const total = (i, ls) => ls.reduce((a, m) => a + (m.get(i) || 0), 0) + extra(i) + (compacto(LIST[i][0]) === cq ? 50 : 0) + (ls.every(m => m.fuerte && m.fuerte.has(i) && m.get(i) >= 4) ? 10 : 0);
     // Todas las palabras
     let base = listas.slice().sort((a, b) => a.size - b.size);
     const todos = [];
