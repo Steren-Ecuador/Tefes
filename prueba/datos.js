@@ -468,4 +468,12 @@
     token: function (tienda) { var c = filas('Claves').filter(function (r) { return r[0] === tienda; })[0]; return c ? c[1] : ''; },
     tiendaDeToken: function (tok) { var c = filas('Claves').filter(function (r) { return r[1] === tok && !/^__/.test(r[0]); })[0]; return c ? c[0] : ''; },
     tiendas: function () { return filas('Tiendas').map(function (r) { return r[0]; }); }};
+  /* ci1: consejos del día de ejemplo (siempre con la fecha de hoy) */
+  try {
+    var ciF = [['Fecha', 'Tipo', 'Tienda', 'Persona', 'Resumen', 'Acciones'], [hoyISO(), 'Pie', '', 'Tienda', 'Datos de ejemplo.', '']];
+    filas('Tiendas').forEach(function (r, i) { var mal = i % 3 === 0; ciF.push([hoyISO(), 'Tienda', r[0], '',
+      'La tienda lleva **$20.000** de $40.000 (**50 %**). Faltan **$20.000** en 10 días: **$2.000 por día**. Viene vendiendo ' + (mal ? '$1.500 por día, así que hay que subir el ritmo.' : '$2.100 por día, así que va a buen ritmo.'),
+      'Pide hoy a bodega: :: ABC-100 está en cero y en bodega hay 8.\nMueve el producto de impulso. :: ABC-200 lleva 4 de 15 y hay 17 en stock.\nGarantías: buen nivel. :: Van en 40 %, sobre la referencia de 35 %.']); });
+    escribir('Consejos IA!A1:F' + ciF.length, ciF);
+  } catch (e) {}
 })();
