@@ -3379,8 +3379,8 @@ async function afCatalogo(){
   const b64 = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - x.length % 4) % 4)), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', b64(f.k), 'AES-GCM', false, ['decrypt']);
   const pt = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(iv[1])}, key, b64(ct[1])));
-  const i = pt.indexOf('window.STOCK_DATA='), fe = /STOCK_FECHA="([^"]*)"/.exec(pt);
-  return (st.afCat = {fecha: fe ? fe[1] : '', d: JSON.parse(pt.slice(i + 18, pt.lastIndexOf(']') + 1))});
+  const i = pt.indexOf('window.STOCK_DATA='), fe = /STOCK_FECHA="([^"]*)"/.exec(pt), j = pt.indexOf('window.', i + 18);   // cr2: después vienen STOCK_REPONER y otros
+  return (st.afCat = {fecha: fe ? fe[1] : '', d: JSON.parse(pt.slice(i + 18, pt.lastIndexOf(']', j < 0 ? pt.length : j) + 1))});
 }
 function afAbrir(){
   const ui = st.ivUI; if (!ui) return;
