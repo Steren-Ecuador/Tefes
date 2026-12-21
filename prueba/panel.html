@@ -666,6 +666,18 @@ tr.on td{background:var(--accent-soft)}
 @media(min-width:701px){.tem-on{display:none!important}}
 @media(max-width:700px){.tem-nav,.tem-sub{display:none!important}.tem-buscar{flex-basis:100%;max-width:none;order:9;margin:4px 0 6px}}
 </style>
+<style>/* ci1 */
+.ci{background:var(--surface,var(--card,#fff));border:1px solid var(--line,#e3e7eb);border-radius:14px;padding:14px 16px;margin:0 0 12px;color:inherit;font-size:14.5px;line-height:1.45}
+.ci-h{font-weight:700;color:var(--brand,#0078be);font-size:13.5px;margin-bottom:6px}
+.ci p{margin:0 0 8px}
+.ci ul{list-style:none;margin:0;padding:0}.ci li{border-top:1px solid var(--line,#e3e7eb);padding:8px 0}.ci li b{display:block}
+.ci-pie{border-top:1px solid var(--line,#e3e7eb);padding-top:8px;font-size:12px;opacity:.7}
+.ci summary{cursor:pointer;padding:8px 0;font-weight:600}.ci>details>summary{padding:0;color:var(--brand,#0078be);font-weight:700}
+.ci details details{border-top:1px solid var(--line,#e3e7eb)}.ci>details[open]>summary{margin-bottom:8px}
+.ci-t{float:right;font-size:12.5px;font-weight:600}.ci-ok{color:var(--ok,#1a8f5a)}.ci-ba{color:var(--warn,#b4650a)}
+.tk-d .ci-l{margin:6px 0 0;padding:0;list-style:none}.tk-d .ci-l li{padding:5px 0;border-top:1px solid rgba(255,255,255,.2)}
+.tk-s.tk-apr2 .ci-l li{padding:3px 0;font-size:12.5px;line-height:1.3}
+</style>
 <style>.dato-dia{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(90deg,#fff7e0,#fffdf6);border:1px solid #f2d58a;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#5a4300}.dato-dia b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#a07400;margin-bottom:2px}.dato-dia .dd-ico{font-size:22px;line-height:1}@media (prefers-color-scheme:dark){.dato-dia{background:#3a3010;border-color:#6b5520;color:#f5e6b8}.dato-dia b{color:#e8c25a}}</style>
 <style>/* gt1 garantías extendidas (igual que el admin) */
 #garBody{margin-top:30px}
@@ -1380,6 +1392,15 @@ function desdeGuardado(){
 }
 function guardarPanel(){ try { const c = JSON.parse(localStorage.getItem(CACHE_P) || '{}'); Object.assign(c, arguments[0], {t: Date.now()}); localStorage.setItem(CACHE_P, JSON.stringify(c)); } catch (e) {} }
 // liviano = true: actualización automática o tras un cambio; no recarga lo que cambia poco (avisos, textos, contactos, uso)
+/* ci1 */ const ciB = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const ciLista = (c, k) => '<ul class="' + (k || '') + '">' + (c.p || []).map(a => '<li><b>' + esc(a[0]) + '</b> ' + ciB(a[1] || '') + '</li>').join('') + '</ul>';
+function ciPanelHtml(L){ if (!L || !L.length) return '';
+  const lento = c => /subir el ritmo/.test(c.r), n = L.filter(lento).length;
+  return '<div class="ci"><details><summary>✨ Cómo van las tiendas hoy' + (n ? ' · ' + n + (n === 1 ? ' debe' : ' deben') + ' subir el ritmo' : '') + '</summary>' +
+    L.map(c => '<details><summary>' + esc(c.tienda) + '<span class="ci-t ' + (lento(c) ? 'ci-ba' : 'ci-ok') + '">' + esc((c.r.match(/\*\*([\d,]+ %)\*\*/) || ['', '✓'])[1]) + (lento(c) ? ' · subir el ritmo' : ' · buen ritmo') + '</span></summary><p>' + ciB(c.r) + '</p>' + ciLista(c) + '</details>').join('') +
+    (L[0].pie ? '<div class="ci-pie">' + esc(L[0].pie) + '</div>' : '') + '</details></div>'; }
+const CI = {dato: '', tiendas: ''};
+function ciPintar(k, h){ CI[k] = h; const el = document.getElementById('datoDia'); if (el) el.innerHTML = CI.dato + CI.tiendas; }
 function datoHtml(x){ /* dd1 */ if (!x || !x.texto) return ''; const t = String(x.texto); const m = t.match(/^\p{Extended_Pictographic}\uFE0F?\s*/u); return '<div class="dato-dia"><span class="dd-ico">' + (m ? m[0].trim() : '🌟') + '</span><div><b>Dato positivo del día</b>' + esc(m ? t.slice(m[0].length) : t) + '</div></div>'; }
 async function cargar(liviano){
   $('#status').textContent = 'Actualizando…';
@@ -1391,7 +1412,8 @@ async function cargar(liviano){
     $('#status').textContent = 'Actualizado ' + fmtF(hoyISO(), new Date().toTimeString().slice(0,5));
     if (!liviano) miUso();
     render();
-    api('apiDatoPanel').then(x => { const el = $('#datoDia'); if (el) el.innerHTML = datoHtml(x); }).catch(() => {});   // dd1c
+    api('apiDatoPanel').then(x => ciPintar('dato', datoHtml(x))).catch(() => {});   // dd1c
+    Promise.resolve().then(() => api('apiConsejosPanel')).then(x => ciPintar('tiendas', ciPanelHtml(x))).catch(() => {});   // ci1
     api('apiVentasPanel').then(v => { st.ventas = v; guardarPanel({v: v}); render(); }).catch(() => {});
     api('apiInventarioPanel').then(x => { st.inv = x; renderInventario(); }).catch(() => { st.inv = null; renderInventario(); });
     api('apiPoliticasPanel').then(x => { st.pol = x; renderPoliticas(); }).catch(() => { st.pol = null; renderPoliticas(); });
@@ -3317,8 +3339,8 @@ async function afCatalogo(){
   const b64 = x => Uint8Array.from(atob(x.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - x.length % 4) % 4)), c => c.charCodeAt(0));
   const key = await crypto.subtle.importKey('raw', b64(f.k), 'AES-GCM', false, ['decrypt']);
   const pt = new TextDecoder().decode(await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(iv[1])}, key, b64(ct[1])));
-  const i = pt.indexOf('window.STOCK_DATA='), fe = /STOCK_FECHA="([^"]*)"/.exec(pt);
-  return (st.afCat = {fecha: fe ? fe[1] : '', d: JSON.parse(pt.slice(i + 18, pt.lastIndexOf(']') + 1))});
+  const i = pt.indexOf('window.STOCK_DATA='), fe = /STOCK_FECHA="([^"]*)"/.exec(pt), j = pt.indexOf('window.', i + 18);   // cr2: después vienen STOCK_REPONER y otros
+  return (st.afCat = {fecha: fe ? fe[1] : '', d: JSON.parse(pt.slice(i + 18, pt.lastIndexOf(']', j < 0 ? pt.length : j) + 1))});
 }
 function afAbrir(){
   const ui = st.ivUI; if (!ui) return;
