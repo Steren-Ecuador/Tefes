@@ -333,6 +333,11 @@
   API.apiFdClaveTienda = function (tok) { tiendaDe(tok); throw new Error('en el entorno de pruebas no hay detalle de ventas'); };
   API.apiPPPanel = function (p) { panelOk(p); return []; };
   API.apiDatoPanel = function (p) { panelOk(p); return {fecha: new Date().toISOString().slice(0, 10), texto: '🏆 Dato de prueba: Portal tuvo su mejor lunes desde que abrió.', tienda: 'Todas'}; };   // dd1
+  /* ci1: consejos del día */
+  function ciObj(r) { return {fecha: r[0], tienda: r[2], r: r[4], p: r[5].split('\n').map(function (l) { return l.split(' :: '); }), pie: 'Datos de ejemplo.'}; }
+  function ciT() { return DB.filas('Consejos IA').filter(function (r) { return r[1] === 'Tienda'; }); }
+  API.apiConsejoTienda = function (tok) { var t = tiendaDe(tok), r = ciT().filter(function (x) { return x[2] === t; })[0]; return r ? ciObj(r) : null; };
+  API.apiConsejosPanel = function (p) { panelOk(p); return ciT().map(ciObj); };
   API.apiGarantiasPanel = function (p) { panelOk(p); return {mesA: '2026-11', mesP: '2026-10', hasta: '2026-11-04', tomado: '2026-11-04 22:31', filas: [['2026-10-01','2026-10-31','Portal','ASESOR1',30,280.5,8],['2026-10-01','2026-10-31','Scala','ASESOR2',25,210,6],['2026-11-01','2026-11-04','Portal','ASESOR1',4,38.9,8],['2026-11-01','2026-11-04','Scala','ASESOR2',3,27,6]]}; };   // gt1
   API.apiStockPanel = function (p) { panelOk(p); return '../stock/'; };   // stk1
   /* aco1: facturas de autoconsumo */
