@@ -337,10 +337,17 @@
     // fuera los que solo lo mencionan de pasada (p. ej. una cámara "con bocina" al buscar parlante)
     const rel = i => listas.reduce((a, m) => a + (m.get(i) || 0), 0);
     if (todos.length > 8 && firmes.length === listas.length) { const mx = Math.max(...todos.map(x => rel(POS.get(x.p)))); for (let k = todos.length - 1; k >= 0; k--) if (rel(POS.get(todos[k].p)) < mx * 0.4) todos.splice(k, 1); }
+    // Código a medio escribir ("scl-10", "boom-30"): los códigos que empiezan así van primero
+    const esCodigo = /^[A-Z]{2,}[0-9]{1,}[A-Z0-9]*$/.test(cq) && /^\s*[A-Za-z]{2,}[\s-]*\d[\w-]*\s*$/.test(texto);
+    if (esCodigo) {
+      const ya = new Set(todos.map(x => x.p[0]));
+      for (let i = 0; i < LIST.length; i++) { const c = compacto(LIST[i][0]); if (c !== cq && c.startsWith(cq) && !ya.has(LIST[i][0])) todos.push({ p: LIST[i], s: 0 }); }
+      for (const x of todos) if (compacto(x.p[0]).startsWith(cq)) x.s = total(POS.get(x.p), listas) + 40;
+    }
     todos.sort((a, b) => b.s - a.s);
     // Coinciden todas las palabras pero ninguno ES lo que pidió ("micrófono para grabar videos" → una cámara): pasan a parecidos
     let flojos = [];
-    if (ws.length >= 2 && todos.length && !todos.some(x => es(POS.get(x.p)) > 0)) { let hay = false; for (const i of listas[0].keys()) if (es(i) > 0) { hay = true; break; } if (hay) flojos = todos.splice(0); }
+    if (!esCodigo && ws.length >= 2 && todos.length && !todos.some(x => es(POS.get(x.p)) > 0)) { let hay = false; for (const i of listas[0].keys()) if (es(i) > 0) { hay = true; break; } if (hay) flojos = todos.splice(0); }
     // Si no hay nada (o casi), mostrar los que tienen casi todas las palabras
     let parecidos = [];
     if ((todos.length < 3 || flojos.length) && ws.length >= 2) {
