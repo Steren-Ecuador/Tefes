@@ -5,7 +5,7 @@
   var L = window.localStorage, S = window.sessionStorage, u = g(L, 'ventasU') || 'publico', equipo = g(L, 'ventasE') || azar(); g(L, 'ventasE', equipo);
   var disp = /iPad|Tablet/i.test(navigator.userAgent) ? 'Tableta' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Celular' : 'Computadora';
   var cola = [], visita, ult = Date.now(), PAUSA = 30 * 60e3, act = 0, zona = '', zonas = [], enviado = '', abierta = null;
-  var pon = function (ev, det, seg) { cola.push({t: Date.now(), ev: ev, det: det || '', seg: Math.round(seg || 0)}); };
+  var pon = function (ev, det, seg) { cola.push({u: u, v: visita, t: Date.now(), ev: ev, det: det || '', seg: Math.round(seg || 0)}); };
   var nueva = function (ev) { visita = azar(); zonas = []; enviado = ''; act = 0; pon(ev, (document.getElementById('fuente') || {}).textContent); };
   /* recargar la página o volver antes de 30 minutos es la misma visita */
   var previa = (g(S, 'ventasV') || '').split('|');
@@ -14,13 +14,18 @@
   /* tiempo activo: página a la vista y con movimiento en los últimos 2 minutos */
   setInterval(function () { if (!viva()) return; act++; if (abierta) abierta.seg++; }, 1000);
   var cierra = function () { if (abierta) { pon('Abrió', abierta.n, Math.max(1, abierta.seg)); abierta = null; } };
+  /* los eventos esperan en este equipo hasta que el servidor confirma que los guardó; si no hay red, se mandan en la próxima visita */
+  var leer = function () { try { return JSON.parse(g(L, 'ventasCola') || '[]'); } catch (e) { return []; } }, guarda = function (q) { g(L, 'ventasCola', JSON.stringify(q.slice(-400))); }, enviando = 0;
+  var envia = function () {
+    var q = leer(); if (!q.length || Date.now() - enviando < 20e3) return; enviando = Date.now();
+    var v = q[0].v, n = 0; while (n < q.length && n < 60 && q[n].v === v) n++;
+    fetch(URL_, {method: 'POST', body: JSON.stringify({fn: 'apiVentasUso', args: [q[0].u, v, disp, equipo, q.slice(0, n)]}), keepalive: true}).then(function (r) { return r.json(); })
+      .then(function (r) { enviando = 0; if (r && r.ok && r.r === true) { guarda(leer().slice(n)); envia(); } }).catch(function () { enviando = 0; });
+  };
   var manda = function (fin) {
     if (fin) { cierra(); if (act) { pon('Tiempo', '', act); act = 0; } if (zona && zona !== enviado) { pon('Llegó hasta', zona); enviado = zona; } }
     g(S, 'ventasV', visita + '|' + Date.now() + '|' + enviado);
-    if (!cola.length) return;
-    var b = JSON.stringify({fn: 'apiVentasUso', args: [u, visita, disp, equipo, cola.splice(0, 60)]});
-    try { if (navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([b], {type: 'text/plain'}))) return; } catch (e) {}
-    fetch(URL_, {method: 'POST', mode: 'no-cors', body: b, keepalive: true}).catch(function () {});
+    guarda(leer().concat(cola.splice(0))); envia();
   };
   ['pointerdown', 'scroll', 'keydown', 'pointermove'].forEach(function (e) { addEventListener(e, function () { toque = Date.now(); }, {passive: true, capture: true}); });
   /* hasta dónde bajó: guarda lo más abajo que vio */
