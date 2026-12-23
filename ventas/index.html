@@ -23,10 +23,12 @@
 </head>
 <body><p id="m">Abriendo ventas…</p>
 <script>
-/* La página llega cifrada (datos.txt) y se abre con la clave que viaja en el enlace después de #k=; esa parte nunca se envía a ningún servidor. */
+/* La página llega cifrada (datos.txt) y se abre con la clave que viaja en el enlace después de #k=; la clave nunca se envía a ningún servidor. */
 (async function () {
   var m = document.getElementById('m'), b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
   var k = (/[#&]k=([\w-]{22})/.exec(location.hash) || [])[1];
+  var u = (/[#&]u=([\w-]{3,20})/.exec(location.hash) || [])[1]; /* de quién es el enlace; sin eso, cuenta como público */
+  try { if (u) localStorage.setItem('ventasU', u); else if (k) localStorage.setItem('ventasU', 'publico'); } catch (e) {}
   try { if (k) localStorage.setItem('ventasK', k); else k = localStorage.getItem('ventasK'); } catch (e) {}
   if (!k) { location.replace('https://claude.ai/artifact/PsJNXkVfwP3PohR9EwqVyD'); return; } /* enlaces compartidos antes del 23-dic, sin clave */
   var txt, pag;
@@ -43,7 +45,7 @@
   });
   var cab = '<link rel="icon" href="../icono-192.png"><link rel="apple-touch-icon" href="../icono-180.png"><meta name="theme-color" content="#002f57"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">';
   if (!/name="?viewport/.test(pag)) cab += '<meta name="viewport" content="width=device-width,initial-scale=1">';
-  document.open(); document.write(pag.replace('</title>', function (t) { return t + cab; })); document.close();
+  document.open(); document.write(pag.replace('</title>', function (t) { return t + cab; }).replace('</body>', function (t) { return '<script src="uso.js"><\/script>' + t; })); document.close();
 })();
 </script></body>
 </html>
