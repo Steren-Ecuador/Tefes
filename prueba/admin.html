@@ -5128,8 +5128,8 @@ function crPintar(o){
     el.innerHTML = !q ? '' : `Falta <b>${esc(o.cod)}</b> $${crM(o.pvp)} · sobra <b>${esc(s.cod)}</b> $${crM(s.pvp)} · ${q} u → ` +
       (pagar > 0 ? `<b class="bad-t">el personal paga $${crM(pagar)}</b>` : '<b class="good-t">no se cobra</b> (el sobrante vale igual o más)'); };
   const pintarSel = () => { const s = st.crSel, el = $('#crSelBox'); if (!s) { el.innerHTML = ''; return; }
-    const tope = s.x ? Math.min(falta(), Math.max(0, s.x.fin || 0)) : falta();
-    el.innerHTML = `<div class="iv-desc" style="margin-top:6px"><b>${esc(s.cod)}</b> · ${esc(s.desc)} <span class="small faint">PVP $${crM(s.pvp)}${s.x ? ' · está en la lista con ' + ivSig(s.x.fin) : s.stk == null ? '' : ' · stock ERP ' + s.stk}</span> <button type="button" class="btn" id="crOtro" style="padding:2px 8px">Cambiar</button></div>
+    const tope = s.x && s.x.fin > 0 ? Math.min(falta(), s.x.fin) : falta();
+    el.innerHTML = `<div class="iv-desc" style="margin-top:6px"><b>${esc(s.cod)}</b> · ${esc(s.desc)} <span class="small faint">PVP $${crM(s.pvp)}${s.x ? (s.x.fin > 0 ? ' · está en la lista con ' + ivSig(s.x.fin) : ' · ' + (s.x.fin == null ? 'sin contar' : 'sin sobrante') + ' esta semana: el cruce se guarda igual y su conteo no cambia') : s.stk == null ? '' : ' · stock ERP ' + s.stk}</span> <button type="button" class="btn" id="crOtro" style="padding:2px 8px">Cambiar</button></div>
       <div class="fila"><label class="r-lbl" for="crCant">Unidades cruzadas</label><input type="number" id="crCant" min="1" step="1" inputmode="numeric" value="${Math.max(1, tope)}">
       ${s.x ? '' : `<label class="r-lbl" for="crSis">Sistema de ${esc(s.cod)}</label><input type="number" id="crSis" min="0" step="1" inputmode="numeric" value="${s.stk == null ? '' : Math.max(0, s.stk)}">`}</div>
       <div class="small" id="crCalc"></div>`;
@@ -5141,9 +5141,9 @@ function crPintar(o){
     const deLista = lista.filter(x => x.cod.toUpperCase() === Q || hay(x.cod + ' ' + x.desc + ' ' + x.barras)).slice(0, 5);
     const ya = new Set(lista.map(x => x.cod.toUpperCase()).concat([o.cod.toUpperCase()]));
     const cat = ((st.afCat && st.afCat.d) || []), deCat = cat.filter(p => !ya.has(p[0].toUpperCase()) && (p[0].toUpperCase() === Q || String(p[2]).split(' ').indexOf(q) >= 0 || hay(p[0] + ' ' + p[1] + ' ' + p[2]))).slice(0, 8);
-    const L = deLista.map(x => ({cod: x.cod, desc: x.desc, pvp: x.pvp, x, nota: 'en la lista · ' + (x.fin > 0 ? 'sobra ' + ivSig(x.fin) : 'sin sobrante')}))
+    const L = deLista.map(x => ({cod: x.cod, desc: x.desc, pvp: x.pvp, x, nota: 'en la lista · ' + (x.fin > 0 ? 'sobra ' + ivSig(x.fin) : x.fin == null ? 'sin contar' : 'sin sobrante')}))   /* cr3: se puede elegir cualquiera */
       .concat(deCat.map(p => ({cod: p[0], desc: p[1], pvp: Number(p[3]) || 0, stk: ti == null ? null : p[12 + ti], nota: ti == null ? '' : 'stock ' + p[12 + ti]})));
-    res.innerHTML = L.length ? L.map((p, i) => `<button type="button" class="iv-row" data-cri="${i}" ${p.x && !(p.x.fin > 0) ? 'disabled title="Está en la lista y no tiene sobrante: corrige primero su conteo"' : ''} style="grid-template-columns:1fr auto auto"><span class="c"><b>${esc(p.cod)}</b><span class="small faint">${esc(p.desc)}</span></span>
+    res.innerHTML = L.length ? L.map((p, i) => `<button type="button" class="iv-row" data-cri="${i}" style="grid-template-columns:1fr auto auto"><span class="c"><b>${esc(p.cod)}</b><span class="small faint">${esc(p.desc)}</span></span>
       <span class="small">$${crM(p.pvp)}</span><span class="small faint">${esc(p.nota)}</span></button>`).join('') : (st.afCat ? 'No está en la lista ni en el catálogo del ERP.' : 'Cargando el catálogo del ERP…');
     res.querySelectorAll('[data-cri]').forEach(b => b.onclick = () => { st.crSel = L[+b.dataset.cri]; res.innerHTML = ''; pintarSel(); });
   };
@@ -5157,7 +5157,7 @@ async function crGuardar(o, v, com, b){
   const d = v !== '' ? Number(v) - o.teo : o.dif, q = Number(cant), sisS = s && !s.x ? ($('#crSis').value || '').trim() : '';
   const msg = v !== '' && !/^\d+$/.test(v) ? 'El recuento debe ser un número entero.' : !(d < 0) ? 'El cruce es para un faltante: este producto no tiene faltante.' :
     !s ? 'Busca y elige el código con el que se cruzó.' : !/^[1-9]\d*$/.test(cant) ? 'Pon cuántas unidades se cruzaron.' : q > -d ? 'Faltan solo ' + (-d) + ' unidades de ' + o.cod + '.' :
-    s.x && q > (s.x.fin || 0) ? s.cod + ' sobra solo ' + ivSig(s.x.fin) + ' en la lista.' : !s.x && !/^\d+$/.test(sisS) ? 'Pon el sistema de ' + s.cod + ' (unidades enteras).' : !(s.pvp > 0) || !(o.pvp > 0) ? 'Falta el PVP de uno de los dos códigos.' : '';
+    !s.x && !/^\d+$/.test(sisS) ? 'Pon el sistema de ' + s.cod + ' (unidades enteras).' : !(s.pvp > 0) || !(o.pvp > 0) ? 'Falta el PVP de uno de los dos códigos.' : '';
   if (msg) { falta.textContent = msg; falta.hidden = false; return; }
   falta.hidden = true; b.disabled = true; b.textContent = 'Guardando…';
   const yo = (st.yo && st.yo.nombre) || 'Diego', cic = ui.tipo === 'cic' ? ' (cíclico)' : '';
@@ -5165,7 +5165,7 @@ async function crGuardar(o, v, com, b){
   try {
     const co = await getRange('MueCorrecciones!A1:N', true, CLAVES);
     const id = 'CRU-' + String(co.slice(1).reduce((m, r) => Math.max(m, Number((/^CRU-(\d+)/.exec(String(r[11] || '')) || [])[1]) || 0), 0) + 1).padStart(3, '0');
-    const fF = d + q, fS = s.x ? (s.x.fin || 0) - q : 0;
+    const fF = d + q, fS = s.x ? Math.max(0, (s.x.fin || 0) - q) : 0, conS = !s.x || s.x.fin > 0;   // cr3: sin sobrante en la lista, solo se guarda el faltante
     const filaF = [stamp(), ui.sem, ui.tienda, "'" + o.cod, safe(o.desc), o.teo, o.contado == null ? '' : o.contado, v === '' ? '' : Number(v), fF, Math.round(fF * o.costo * 100) / 100, CR_DEC,
       safe(`${id} · falta ${o.cod} ($${crM(o.pvp)}) ↔ sobra ${s.cod} ($${crM(s.pvp)})` + cola), yo, Math.round(o.pvp * 100) / 100];
     const filaS = s.x ? [stamp(), ui.sem, ui.tienda, "'" + s.cod, safe(s.desc), s.x.teo, s.x.contado == null ? '' : s.x.contado, s.x.cr ? s.x.cr[7] : '', fS, Math.round(fS * s.x.costo * 100) / 100, CR_DEC,
@@ -5173,10 +5173,10 @@ async function crGuardar(o, v, com, b){
       : [stamp(), ui.sem, ui.tienda, "'" + s.cod, safe(s.desc), Number(sisS), '', Number(sisS) + q, 0, 0, CR_DEC,
         safe(`${id} · sobra ${s.cod} ($${crM(s.pvp)}) ↔ falta ${o.cod} ($${crM(o.pvp)})` + cola), yo, Math.round(s.pvp * 100) / 100];
     const n = Math.max(co.length, 1) + 1;
-    const r = await setRange('MueCorrecciones!A' + n + ':N' + (n + 1), [filaF, filaS], CLAVES);   // las dos juntas; en el panel el servidor confirma el número CRU
+    const r = await setRange('MueCorrecciones!A' + n + ':N' + (conS ? n + 1 : n), conS ? [filaF, filaS] : [filaF], CLAVES);   // las dos juntas; en el panel el servidor confirma el número CRU
     const idS = typeof r === 'string' && /^CRU-\d+$/.test(r) ? r : id;
     const loc = f => { const l = f.slice(); l[3] = sinApo(l[3]); l[11] = String(l[11]).replace(/^CRU-\d+/, idS); return l; };
-    st.mue.co = (co.length ? co : [['Fecha']]).concat([loc(filaF), loc(filaS)]);
+    st.mue.co = (co.length ? co : [['Fecha']]).concat(conS ? [loc(filaF), loc(filaS)] : [loc(filaF)]);
     ui.exp = o.cod; ui.abierto = null; st.crSel = null;
     toast(idS + ' guardado: ' + (pagar > 0 ? 'el personal paga $' + crM(pagar) : 'sin cobro')); invPintar(); if (typeof renderInventario === 'function') renderInventario();
   } catch (e) { b.disabled = false; b.textContent = 'Guardar revisión'; falta.textContent = e && e.code ? errorCopy(e) : 'No se pudo guardar: ' + (e && e.message || e); falta.hidden = false; }

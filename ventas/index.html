@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ventas Steren</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#002f57">
+<link rel="icon" href="../icono-192.png"><link rel="apple-touch-icon" href="../icono-180.png">
+<meta name="description" content="Cómo van nuestras tiendas hoy y en el mes. Se actualiza cada hora.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Steren Ecuador">
+<meta property="og:title" content="Ventas Steren">
+<meta property="og:description" content="Cómo van nuestras tiendas hoy y en el mes. Se actualiza cada hora.">
+<meta property="og:url" content="https://steren-ecuador.github.io/Tefes/ventas/">
+<meta property="og:image" content="https://steren-ecuador.github.io/Tefes/ventas/vista2.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>html{background:#002f57}body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.5 Arial,sans-serif;color:#fff;text-align:center}p{max-width:320px;padding:0 20px}button{font:inherit;color:#fff;background:#0093d0;border:0;border-radius:10px;padding:10px 20px}</style>
+</head>
+<body><p id="m">Abriendo ventas…</p>
+<script>
+/* La página llega cifrada (datos.txt) y se abre con la clave que viaja en el enlace después de #k=; la clave nunca se envía a ningún servidor. */
+(async function () {
+  var m = document.getElementById('m'), b64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  var k = (/[#&]k=([\w-]{22})/.exec(location.hash) || [])[1];
+  var u = (/[#&]u=([\w-]{3,20})/.exec(location.hash) || [])[1]; /* de quién es el enlace; sin eso, cuenta como público */
+  try { if (u) localStorage.setItem('ventasU', u); else if (k) localStorage.setItem('ventasU', 'publico'); } catch (e) {}
+  try { if (k) localStorage.setItem('ventasK', k); else k = localStorage.getItem('ventasK'); } catch (e) {}
+  if (!k) { location.replace('https://claude.ai/artifact/PsJNXkVfwP3PohR9EwqVyD'); return; } /* enlaces compartidos antes del 23-dic, sin clave */
+  /* El 2 es la versión comprimida; los teléfonos viejos usan la normal */
+  var zip = 'DecompressionStream' in window, arch = 'datos' + (zip ? '2.txt' : '.txt'), CK = 'ventasC' + arch;
+  var espera = function (ms) { return new Promise(function (s) { setTimeout(s, ms); }); };
+  var guarda = function (t) { try { localStorage.setItem(CK, t); } catch (e) {} return t; };
+  var trae = async function () {
+    var a = new AbortController(), x = setTimeout(function () { a.abort(); }, 15000);
+    try { var r = await fetch(arch + '?' + Date.now(), {cache: 'no-store', signal: a.signal}); if (!r.ok) throw 0; return guarda((await r.text()).trim()); } finally { clearTimeout(x); }
+  };
+  var baja = async function () { for (var i = 0; ; i++) { try { return await trae(); } catch (e) { if (i === 3) throw e; if (m.isConnected) m.textContent = 'La señal está lenta, sigo intentando…'; await espera(1500); } } };
+  var abre = async function (t) {
+    var d = b64(t), c = await crypto.subtle.importKey('raw', b64(k.replace(/-/g, '+').replace(/_/g, '/') + '=='), 'AES-GCM', false, ['decrypt']);
+    d = await crypto.subtle.decrypt({name: 'AES-GCM', iv: d.slice(0, 12)}, c, d.slice(12));
+    return zip ? new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(d);
+  };
+  /* Si ya entró antes y la señal está lenta, a los 1,2 s ve la última copia guardada (cifrada) y la nueva entra sola cuando llega */
+  var txt, pag, red = baja(), copia; red.catch(function () {});
+  try { copia = localStorage.getItem(CK); } catch (e) {}
+  if (copia) { txt = await Promise.race([red.catch(function () {}), espera(1200)]); if (!txt) try { pag = await abre(copia); txt = copia; } catch (e) {} }
+  if (!txt) try { txt = await red; } catch (e) { m.innerHTML = 'No se pudo cargar. Revisa tu internet.<br><br><button onclick="location.reload()">Reintentar</button>'; return; }
+  if (!pag) try { pag = await abre(txt); }
+  catch (e) { try { localStorage.removeItem('ventasK'); } catch (x) {} m.textContent = 'Este enlace no es válido. Pide a Diego el enlace completo.'; return; }
+  var cab = '<link rel="icon" href="../icono-192.png"><link rel="apple-touch-icon" href="../icono-180.png"><meta name="theme-color" content="#002f57"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">';
+  if (!/name="?viewport/.test(pag)) cab += '<meta name="viewport" content="width=device-width,initial-scale=1">';
+  document.open(); document.write(pag.replace('</title>', function (t) { return t + cab; }).replace('</body>', function (t) { return '<script src="uso.js"><\/script>' + t; })); document.close();
+  /* Datos más nuevos: al llegar la descarga pendiente o al volver a la página, se recarga sola (después de document.open, que borra lo anterior) */
+  var nueva = function (t) { if (t !== txt) location.reload(); };
+  red.then(nueva).catch(function () {});
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') trae().then(nueva).catch(function () {}); });
+})();
+</script></body>
+</html>
