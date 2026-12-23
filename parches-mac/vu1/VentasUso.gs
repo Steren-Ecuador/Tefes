@@ -19,7 +19,7 @@ function apiVentasUso(codigo, visita, disp, equipo, eventos) {
   const ahora = new Date();
   const limpio = (v, n) => { v = String(v == null ? '' : v).slice(0, n); return /^[=+\-@]/.test(v) ? "'" + v : v; };
   const filas = eventos.slice(0, 60).filter(e => e && VU_EVENTOS.indexOf(e.ev) >= 0).map(e => {
-    const f = new Date(Number(e.t)), cuando = isNaN(f) || Math.abs(f - ahora) > 864e5 ? ahora : f;
+    const f = new Date(Number(e.t)), cuando = isNaN(f) || Math.abs(f - ahora) > 60 * 864e5 /* lo que esperó en el teléfono conserva su hora real */ ? ahora : f;
     return [Utilities.formatDate(cuando, 'America/Guayaquil', 'yyyy-MM-dd'), Utilities.formatDate(cuando, 'America/Guayaquil', 'HH:mm:ss'),
       fila[1], e.ev, limpio(e.det, 80), Math.max(0, Math.min(7200, Math.round(Number(e.seg) || 0))) || '',
       limpio(visita, 12), limpio(disp, 20), limpio(equipo, 12)];
