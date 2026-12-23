@@ -39,5 +39,4 @@
     else { toque = Date.now(); if (Date.now() - ult > PAUSA) { nueva('Regreso'); manda(false); } }
   });
   addEventListener('pagehide', function () { manda(true); });
-  var pie = document.getElementById('pie'); if (pie) { var p = document.createElement('p'); p.style.margin = '10px 0 0'; p.textContent = 'Esta página registra las visitas y lo que se abre, para mejorarla.'; pie.after(p); p.style.cssText += ';color:#93b6cd;font-size:13px'; }
 })();
