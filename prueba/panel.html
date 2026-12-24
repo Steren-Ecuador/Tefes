@@ -837,8 +837,10 @@ function infHTML(f){
     L.map(x => `<tr style="page-break-inside:avoid"><td style="${td};white-space:nowrap">${e(x.cod)}</td><td style="${td}">${e(x.desc)}</td><td style="${td};text-align:right">${e(x.sis)}</td><td style="${td};text-align:right">${e(x.cont)}</td>
       <td style="${td};text-align:right">${sg(x.dif)}</td><td style="${td};text-align:right">${d(x.pvp)}</td><td style="${td};text-align:right">${d(x.tot)}</td>${cob && conDesc ? `<td style="${td};text-align:right">${x.des ? d(pcU(x)) : '–'}</td><td style="${td};text-align:right">${x.des ? d(Math.round(pcU(x) * x.dif * 100) / 100) : '–'}</td>` : ''}
       <td style="${td}">${e(x.dec || '')}${conDesc ? (x.des ? '<br><b>Se descuenta</b>' : '<br>No se descuenta') : ''}</td></tr>`).join('') + '</tbody></table>';
+  const cuo = r => { const m = Math.round(Number(r.m) || 1); if (m < 2 || !(Number(r.v) > 0)) return ''; const t = Math.round(r.v * 100), c = Math.floor(t / m), u = t - c * (m - 1);   // dm1: cuotas mensuales
+    return `<br><span style="font-size:10px">en <b>${m} meses</b>:<br>${u === c ? m + ' cuotas de ' + d(c / 100) : (m - 1) + (m > 2 ? ' cuotas' : ' cuota') + ' de ' + d(c / 100) + '<br>y la última de ' + d(u / 100)}</span>`; };
   const firma = r => `<table style="width:100%;border-collapse:collapse;border:1px solid #bbb;font-size:11px"><tr><td style="padding:8px 10px;vertical-align:top"><b>${e(r.n)}</b><br><span style="color:#555">${e(r.c)}</span></td>
-      <td style="padding:8px 10px;text-align:right;vertical-align:top;width:120px">Valor a descontar<br><b style="font-size:14px">${d(r.v)}</b></td></tr>
+      <td style="padding:8px 10px;text-align:right;vertical-align:top;width:120px">Valor a descontar<br><b style="font-size:14px">${d(r.v)}</b>${cuo(r)}</td></tr>
       <tr><td style="padding:30px 10px 8px"><div style="border-top:1px solid #333;padding-top:3px;font-size:10px">Firma · C.I.</div></td><td style="padding:30px 10px 8px"><div style="border-top:1px solid #333;padding-top:3px;font-size:10px">Fecha</div></td></tr></table>`;
   const v = x => x == null || x === '' ? '–' : e(x);
   const tb = (cab, filas, fs) => `<table style="width:100%;border-collapse:collapse;font-size:${fs || 10.5}px;margin-top:4px"><thead><tr>` +
@@ -880,7 +882,7 @@ function infHTML(f){
   ${f.obs ? `<p style="margin:10px 0 0"><b>Observaciones:</b> ${e(f.obs)}</p>` : ''}
   <div style="page-break-inside:avoid">
   ${!(Number(f.desc) > 0) ? '<p style="margin:16px 0 0;font-size:11px"><b>Sin valores a descontar:</b> este informe es informativo para el equipo de la tienda y no requiere la firma del personal.</p>' : `<h3 style="font:700 14px Arial;margin:16px 0 4px">Aceptación del personal</h3>
-  <p style="margin:0 0 8px;font-size:11px">Las personas que firmamos este informe declaramos que conocemos el resultado del inventario de ${e(f.tienda)} detallado arriba, que tuvimos la oportunidad de recontar y justificar las diferencias, y que aceptamos y autorizamos a TEFES a descontar de nuestra remuneración el valor indicado junto a nuestro nombre.</p>
+  <p style="margin:0 0 8px;font-size:11px">Las personas que firmamos este informe declaramos que conocemos el resultado del inventario de ${e(f.tienda)} detallado arriba, que tuvimos la oportunidad de recontar y justificar las diferencias, y que aceptamos y autorizamos a TEFES a descontar de nuestra remuneración el valor indicado junto a nuestro nombre${f.reparto.some(r => Number(r.m) > 1) ? ', en las cuotas mensuales ahí detalladas' : ''}.</p>
   ${firmas}`}
   <table style="margin-top:34px;font-size:11px;border-collapse:collapse"><tr><td style="border-top:1px solid #333;padding-top:4px;width:240px">${e(f.elaboro)}<br>Elaboró</td><td style="width:40px"></td>
     <td style="border-top:1px solid #333;padding-top:4px;width:240px">Gerencia del Proyecto<br>Aprobó</td></tr></table></div>
@@ -3639,8 +3641,10 @@ function infHTML(f){
     L.map(x => `<tr style="page-break-inside:avoid"><td style="${td};white-space:nowrap">${e(x.cod)}</td><td style="${td}">${e(x.desc)}</td><td style="${td};text-align:right">${e(x.sis)}</td><td style="${td};text-align:right">${e(x.cont)}</td>
       <td style="${td};text-align:right">${sg(x.dif)}</td><td style="${td};text-align:right">${d(x.pvp)}</td><td style="${td};text-align:right">${d(x.tot)}</td>${cob && conDesc ? `<td style="${td};text-align:right">${x.des ? d(pcU(x)) : '–'}</td><td style="${td};text-align:right">${x.des ? d(Math.round(pcU(x) * x.dif * 100) / 100) : '–'}</td>` : ''}
       <td style="${td}">${e(x.dec || '')}${conDesc ? (x.des ? '<br><b>Se descuenta</b>' : '<br>No se descuenta') : ''}</td></tr>`).join('') + '</tbody></table>';
+  const cuo = r => { const m = Math.round(Number(r.m) || 1); if (m < 2 || !(Number(r.v) > 0)) return ''; const t = Math.round(r.v * 100), c = Math.floor(t / m), u = t - c * (m - 1);   // dm1: cuotas mensuales
+    return `<br><span style="font-size:10px">en <b>${m} meses</b>:<br>${u === c ? m + ' cuotas de ' + d(c / 100) : (m - 1) + (m > 2 ? ' cuotas' : ' cuota') + ' de ' + d(c / 100) + '<br>y la última de ' + d(u / 100)}</span>`; };
   const firma = r => `<table style="width:100%;border-collapse:collapse;border:1px solid #bbb;font-size:11px"><tr><td style="padding:8px 10px;vertical-align:top"><b>${e(r.n)}</b><br><span style="color:#555">${e(r.c)}</span></td>
-      <td style="padding:8px 10px;text-align:right;vertical-align:top;width:120px">Valor a descontar<br><b style="font-size:14px">${d(r.v)}</b></td></tr>
+      <td style="padding:8px 10px;text-align:right;vertical-align:top;width:120px">Valor a descontar<br><b style="font-size:14px">${d(r.v)}</b>${cuo(r)}</td></tr>
       <tr><td style="padding:30px 10px 8px"><div style="border-top:1px solid #333;padding-top:3px;font-size:10px">Firma · C.I.</div></td><td style="padding:30px 10px 8px"><div style="border-top:1px solid #333;padding-top:3px;font-size:10px">Fecha</div></td></tr></table>`;
   const v = x => x == null || x === '' ? '–' : e(x);
   const tb = (cab, filas, fs) => `<table style="width:100%;border-collapse:collapse;font-size:${fs || 10.5}px;margin-top:4px"><thead><tr>` +
@@ -3679,7 +3683,7 @@ function infHTML(f){
   ${f.obs ? `<p style="margin:10px 0 0"><b>Observaciones:</b> ${e(f.obs)}</p>` : ''}
   <div style="page-break-inside:avoid">
   ${!(Number(f.desc) > 0) ? '<p style="margin:16px 0 0;font-size:11px"><b>Sin valores a descontar:</b> este informe es informativo para el equipo de la tienda y no requiere la firma del personal.</p>' : `<h3 style="font:700 14px Arial;margin:16px 0 4px">Aceptación del personal</h3>
-  <p style="margin:0 0 8px;font-size:11px">Las personas que firmamos este informe declaramos que conocemos el resultado del inventario de ${e(f.tienda)} detallado arriba, que tuvimos la oportunidad de recontar y justificar las diferencias, y que aceptamos y autorizamos a TEFES a descontar de nuestra remuneración el valor indicado junto a nuestro nombre.</p></div>
+  <p style="margin:0 0 8px;font-size:11px">Las personas que firmamos este informe declaramos que conocemos el resultado del inventario de ${e(f.tienda)} detallado arriba, que tuvimos la oportunidad de recontar y justificar las diferencias, y que aceptamos y autorizamos a TEFES a descontar de nuestra remuneración el valor indicado junto a nuestro nombre${f.reparto.some(r => Number(r.m) > 1) ? ', en las cuotas mensuales ahí detalladas' : ''}.</p></div>
   ${firmas}`}
   <table style="page-break-inside:avoid;margin-top:34px;font-size:11px;border-collapse:collapse"><tr><td style="border-top:1px solid #333;padding-top:4px;width:240px">${e(f.elaboro)}<br>Elaboró</td><td style="width:40px"></td>
     <td style="border-top:1px solid #333;padding-top:4px;width:240px">Gerencia del Proyecto<br>Aprobó</td></tr></table>
@@ -3692,6 +3696,9 @@ const INF_ENC = ['ID', 'Fecha', 'Hora', 'Semana', 'Tienda', 'Tipo', 'Elaboró', 
 const INF_NO_DESC = ['Sistema tiene error en stock', 'Ajustar en el sistema', 'Sigue en revisión', 'Cuadra, fue error de conteo', 'Pendiente para el próximo inventario'];   // el pendiente entra solo en la lista del próximo Top 50
 const INF_TOL = 10;
 const ivMon = n => '$' + Math.abs(Number(n) || 0).toLocaleString('es-EC', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+/* dm1: descuento diferido en meses. 'en 3 meses (2 de $10,00 y 1 de $10,01)' */
+const dmTxt = (v, m, pre) => { m = Math.round(Number(m) || 1); if (m < 2 || !(Number(v) > 0)) return ''; const t = Math.round(v * 100), c = Math.floor(t / m), u = t - c * (m - 1);
+  return (pre || '') + m + ' meses (' + (u === c ? m + ' de ' + ivMon(c / 100) : (m - 1) + ' de ' + ivMon(c / 100) + ' y 1 de ' + ivMon(u / 100)) + ')'; };
 const infFilas = () => ((st.mue && st.mue.inf) || []).slice(1).filter(r => r[0]);
 const infDatos = r => { try { return JSON.parse(r[15]); } catch (e) { return null; } };
 function infLista(){
@@ -3742,7 +3749,7 @@ async function icCorreoTienda(t){   // admin: filas de Contactos; panel de super
 function icPlantilla(f){
   const lim = new Date(); lim.setDate(lim.getDate() + 3);
   const nf = f.items.filter(x => x.dif < 0).length, ns = f.items.filter(x => x.dif > 0).length;
-  const rep = Number(f.desc) > 0 ? (f.reparto || []).map(r => r.n + ': ' + ivMon(r.v)).join('\n') : '';
+  const rep = Number(f.desc) > 0 ? (f.reparto || []).map(r => r.n + ': ' + ivMon(r.v) + dmTxt(r.v, r.m, ' en ')).join('\n') : '';
   return {asunto: `Informe de inventario ${f.tienda} · semana ${f.semana} (${f.id})`,
     msg: `Hola ${icNombre(f.lider)},\n\nTe envío adjunto el informe de inventario de ${f.tienda} (${f.tipo}, semana ${f.semana}).\n\n` +
       `Resultado:\n• Faltante al PVP: ${ivMon(f.falt)} (${nf} producto${nf === 1 ? '' : 's'})\n• Sobrante al PVP: ${ivMon(f.sobr)} (${ns} producto${ns === 1 ? '' : 's'}; se carga a la tienda)\n` +
