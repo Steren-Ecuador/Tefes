@@ -1,0 +1,40 @@
+# Une solo los PR que abre Claude (rama claude/...) en este repo, para que Diego no tenga que autorizarlos.
+# Pedido de Diego 2026-12-28. Condiciones: base main, rama del mismo repo que empieza con "claude/", no borrador.
+name: Unir PR de Claude
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  unir:
+    if: "github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'claude/') && !github.event.pull_request.draft)"
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Unir
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            numeros="${{ github.event.pull_request.number }}"
+          else
+            numeros=$(gh api "repos/$REPO/pulls?state=open&base=main&per_page=100" \
+              --jq '.[] | select(.head.repo.full_name == "'"$REPO"'" and (.head.ref | startswith("claude/")) and (.draft | not)) | .number')
+          fi
+          for n in $numeros; do
+            pr=$(gh api "repos/$REPO/pulls/$n")
+            if [ "$(echo "$pr" | jq -r .state)" != "open" ]; then echo "PR #$n ya cerrado o unido."; continue; fi
+            sha=$(echo "$pr" | jq -r .head.sha)
+            if ! gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=squash -f sha="$sha" --jq .message; then
+              sleep 5
+              if [ "$(gh api "repos/$REPO/pulls/$n" --jq .merged)" = "true" ]; then echo "PR #$n ya quedo unido."; else exit 1; fi
+            fi
+          done
