@@ -9,6 +9,7 @@
     "AUDIFONO AUDIF AURICULAR HEADPHONE HEADSET EARBUD TWS CASCO",
     "PARLANTE BOCINA ALTAVOZ ALTAVOCES SPEAKER BAFLE",
     "BLUETOOTH BT",
+    "COPLE UNION ACOPLADOR EMPALME",
     "WIFI WLAN",
     "CARGADOR CARGA",
     "POWERBANK",
@@ -338,7 +339,8 @@
     const rel = i => listas.reduce((a, m) => a + (m.get(i) || 0), 0);
     if (todos.length > 8 && firmes.length === listas.length) { const mx = Math.max(...todos.map(x => rel(POS.get(x.p)))); for (let k = todos.length - 1; k >= 0; k--) if (rel(POS.get(todos[k].p)) < mx * 0.4) todos.splice(k, 1); }
     // Código a medio escribir ("scl-10", "boom-30"): los códigos que empiezan así van primero
-    const esCodigo = /^[A-Z]{2,}[0-9]{1,}[A-Z0-9]*$/.test(cq) && /^\s*[A-Za-z]{2,}[\s-]*\d[\w-]*\s*$/.test(texto);
+    const tq = String(texto).trim();
+    const esCodigo = cq.length >= 4 && /\d/.test(cq) && !/\s/.test(tq) && (/-/.test(tq) || /^[A-Za-z]{2,}\d/.test(tq));
     if (esCodigo) {
       const ya = new Set(todos.map(x => x.p[0]));
       for (let i = 0; i < LIST.length; i++) { const c = compacto(LIST[i][0]); if (c !== cq && c.startsWith(cq) && !ya.has(LIST[i][0])) todos.push({ p: LIST[i], s: 0 }); }
