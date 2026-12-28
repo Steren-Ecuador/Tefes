@@ -1814,19 +1814,21 @@ function hlPintar(filas, todas){
     box.dataset.c = '1'; if (!box.innerHTML) box.innerHTML = '<div class="skeleton">Cargando el resumen de stock…</div>';
     const N = ['Mall Sol', 'Urdesa', 'Samborondón', 'Condado', 'Mall Jardín', 'Portal', 'Scala', 'Megakywi', 'Megamaxi', 'Tumbaco', 'Bodega Quito', 'Bodega Guayaquil'];
     const n0 = x => Math.round(x).toLocaleString('es-EC'), d0 = x => '$' + Math.round(x).toLocaleString('es-EC');
-    afCatalogo().then(c => {
+    Promise.all([afCatalogo(), api('apiStockCosto', st.yo ? st.yo.nombre : '').catch(() => null)]).then(([c, K]) => {   // sr4 costo: solo si el servidor lo entrega
+      const C = K && Array.isArray(K.c) && K.c.length === 12 ? K.c : null, cc = x => C ? '<td class="num">' + d0(x) + '</td>' : '';
       const R = N.map(() => ({u: 0, v: 0, k: 0, z: []}));
       c.d.forEach(p => { for (let i = 0; i < 12; i++) { const s = Number(p[12 + i]) || 0, r = R[i];
         if (s > 0) { r.u += s; r.v += s * (Number(p[3]) || 0); r.k++; } else if (p[6] === 1 && i < 10) r.z.push(p); } });
-      const T = R.slice(0, 10).reduce((a, r) => ({u: a.u + r.u, v: a.v + r.v}), {u: 0, v: 0});
+      R.forEach((r, i) => { r.c = C ? Number(C[i]) || 0 : 0; });
+      const T = R.slice(0, 10).reduce((a, r) => ({u: a.u + r.u, v: a.v + r.v, c: a.c + r.c}), {u: 0, v: 0, c: 0});
       const B = R.slice(10), NA = {u: T.u + B[0].u + B[1].u, v: T.v + B[0].v + B[1].v, c: (T.c || 0) + (B[0].c || 0) + (B[1].c || 0),   // sr3 total nacional
         k: c.d.filter(p => { for (let i = 0; i < 12; i++) if ((Number(p[12 + i]) || 0) > 0) return true; return false; }).length};
-      const fila = (r, i) => '<tr' + (i === 10 ? ' class="sr-bod"' : '') + '><td class="store">' + esc(N[i]) + '</td><td class="num">' + n0(r.u) + '</td><td class="num">' + d0(r.v) + '</td><td class="num">' + n0(r.k) + '</td><td class="num">' +
+      const fila = (r, i) => '<tr' + (i === 10 ? ' class="sr-bod"' : '') + '><td class="store">' + esc(N[i]) + '</td><td class="num">' + n0(r.u) + '</td><td class="num">' + d0(r.v) + '</td>' + cc(r.c) + '<td class="num">' + n0(r.k) + '</td><td class="num">' +
         (i > 9 ? '' : r.z.length ? '<details><summary>' + r.z.length + '</summary><div class="small">' + r.z.slice().sort((a, b) => a[0].localeCompare(b[0])).map(p => '<div><b>' + esc(p[0]) + '</b> ' + esc(p[1]) + '</div>').join('') + '</div></details>' : '<span class="zero">0</span>') + '</td></tr>';
-      box.innerHTML = '<div class="sr-h"><b>Resumen de todas las tiendas</b><span class="small faint">Stock del ERP al ' + esc(c.fecha || '') + '</span></div>' +
-        '<div class="scroll"><table class="sr-t"><thead><tr><th>Tienda</th><th class="num">Unidades</th><th class="num">Valor a PVP</th><th class="num">Códigos con stock</th><th class="num">Top 150 en cero</th></tr></thead><tbody>' +
-        R.slice(0, 10).map(fila).join('') + '<tr class="sr-tot"><td class="store">Total tiendas</td><td class="num">' + n0(T.u) + '</td><td class="num">' + d0(T.v) + '</td><td></td><td></td></tr>' +
-        R.slice(10).map((r, j) => fila(r, 10 + j)).join('') + '<tr class="sr-nac"><td class="store">Total nacional</td><td class="num">' + n0(NA.u) + '</td><td class="num">' + d0(NA.v) + '</td>' + '<td class="num">' + n0(NA.k) + '</td><td></td></tr></tbody></table></div>' +
+      box.innerHTML = '<div class="sr-h"><b>Resumen de todas las tiendas</b><span class="small faint">Stock del ERP al ' + esc(c.fecha || '') + (C ? ' · Costo al ' + esc(K.f || '') : '') + '</span></div>' +
+        '<div class="scroll"><table class="sr-t"><thead><tr><th>Tienda</th><th class="num">Unidades</th><th class="num">Valor a PVP</th>' + (C ? '<th class="num">Valor a costo</th>' : '') + '<th class="num">Códigos con stock</th><th class="num">Top 150 en cero</th></tr></thead><tbody>' +
+        R.slice(0, 10).map(fila).join('') + '<tr class="sr-tot"><td class="store">Total tiendas</td><td class="num">' + n0(T.u) + '</td><td class="num">' + d0(T.v) + '</td>' + cc(T.c) + '<td></td><td></td></tr>' +
+        R.slice(10).map((r, j) => fila(r, 10 + j)).join('') + '<tr class="sr-nac"><td class="store">Total nacional</td><td class="num">' + n0(NA.u) + '</td><td class="num">' + d0(NA.v) + '</td>' + cc(NA.c) + '<td class="num">' + n0(NA.k) + '</td><td></td></tr></tbody></table></div>' +
         '<p class="small faint" style="margin:6px 0 0">Top 150 = los más vendidos. Toca el número para ver cuáles están en cero.</p>';
       box.dataset.t = Date.now(); box.dataset.c = '';
     }).catch(e => { box.dataset.c = ''; box.dataset.t = ''; box.innerHTML = '<p class="small faint">No se pudo cargar el resumen de stock (' + esc(e.message || e) + ').</p>'; });
@@ -5364,20 +5366,21 @@ async function fdPintar(){
   const t = el.querySelector('#fdTodos'); if (t) t.onclick = () => { FD.todos = !FD.todos; fdPintar(); };
   const hd = el.querySelector('#fdHm'); if (hd) { hd.ontoggle = () => { if (FD.hm.abierto !== hd.open) { FD.hm.abierto = hd.open; if (hd.open) fdMapa(); } }; if (hd.open) fdMapa(); }   // fd5
 }
-window.fdMes = mes; window.fdVenN = venN; window.fdListo = async () => { if (!FD.idx) await window.fdAbrir(); if (!FD.idx) throw new Error('no se pudo leer el detalle de ventas'); return FD; };
+window.fdMes = mes; window.fdBin = bin; window.fdVenN = venN; window.fdListo = async () => { if (!FD.idx) await window.fdAbrir(); if (!FD.idx) throw new Error('no se pudo leer el detalle de ventas'); return FD; };
 
 /* pps1: Presupuesto por persona, SOLO CONSULTA (Diego 4-nov-2026: "para que solo consulten, no editen").
    Lo reparte Diego en su panel (pestaña privada 'Presupuesto personas'); aquí se ve la meta de cada persona y cuánto lleva vendido
-   (facturas del ERP sin IVA, hasta ayer). window.ppLectura(el, filas, {tiendas: [...], fija: 'Tienda'|null}) */
+   (vp1: hoja 'Ventas asesores', ERP más POS en los días sin vendedor). window.ppLectura(el, filas, {tiendas: [...], fija: 'Tienda'|null}) */
 const PPS = {m: '', t: ''};
 const ppOrd = c => /^GERENTE/.test(c) ? 0 : /^SUB ?GERENTE/.test(c) ? 1 : 2;
 const ppCar = c => /^GERENTE DE TIENDA/.test(c) ? 'Gerente' : /^SUB ?GERENTE/.test(c) ? 'Subgerente' : c === 'ASESOR COMERCIAL' ? 'Asesor' : tit(c);
+const ppK = p => String(p || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().split(/[^A-Z]+/).filter(Boolean).sort().join(' ');   // vp1: mismo nombre aunque cambien orden, tildes o guiones
 const ppNum = v => { const n = Number(String(v == null ? '' : v).replace(/[$\s]/g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
 window.ppLectura = async function(el, filas, op){
   if (!el) return; op = op || {};
   const L = (filas || []).filter(r => /^\d{4}-\d{2}/.test(String(r[0] || '').replace(/^'/, ''))).map(r => ({m: String(r[0]).replace(/^'/, '').slice(0, 7), t: String(r[1] || '').trim(), p: String(r[2] || '').trim(),
     c: String(r[3] || '').trim().toUpperCase(), pc: ppNum(r[4]), meta: ppNum(r[5])})).filter(x => !op.fija || x.t === op.fija);
-  const cab = '<div class="sec-h"><h2>Presupuesto por persona</h2><span class="hint">Solo consulta. Lo reparte la gerencia; la venta es de las facturas del ERP sin IVA, hasta ayer.</span></div>';
+  const cab = '<div class="sec-h"><h2>Presupuesto por persona</h2><span class="hint">Solo consulta. Lo reparte la gerencia; la venta es sin IVA y neta de notas de crédito.</span></div>';
   if (!L.length) { el.innerHTML = cab + '<div class="panel empty">Todavía no hay presupuesto por persona' + (op.fija ? ' para ' + e(op.fija) : '') + '.</div>'; return; }
   const meses = [...new Set(L.map(x => x.m))].sort().reverse(), hoyM = new Date().toISOString().slice(0, 7);
   if (!meses.includes(PPS.m)) PPS.m = meses.includes(hoyM) ? hoyM : meses[0];
@@ -5386,9 +5389,14 @@ window.ppLectura = async function(el, filas, op){
   if (!tiendas.includes(PPS.t)) PPS.t = op.fija || tiendas[0];
   const M = PPS.m, T = PPS.t, G = L.filter(x => x.m === M && x.t === T).sort((a, b) => ppOrd(a.c) - ppOrd(b.c) || b.pc - a.pc || a.p.localeCompare(b.p));
   // venta del mes de cada persona (todas sus facturas del mes, en cualquier local)
-  let V = null, hasta = '';
+  let V = null, hasta = '', parcial = false;
   try {
-    const F = await window.fdListo(), D = await window.fdMes(M);
+    const F = await window.fdListo();
+    if (F.idx.pp) try {   // vp1
+      const P = await (F.ppV || (F.ppV = window.fdBin(F.idx.pp))), X = P.meses[M];
+      if (X) { const k = {}; Object.entries(X.v).forEach(([p, s]) => { k[ppK(p)] = (k[ppK(p)] || 0) + s; }); V = {}; G.forEach(x => V[x.p] = k[ppK(x.p)] || 0); hasta = X.hasta; parcial = P.parcial && P.act === X.hasta; }
+    } catch (err) { F.ppV = null; }
+    const D = V ? null : await window.fdMes(M);
     if (D) { V = {}; const per = {}; Object.entries(F.meta.ase).forEach(([l, x]) => per[l] = x[0]);
       D.R.forEach(x => { const p = per[x.ven]; if (p) V[p] = (V[p] || 0) + x.s; }); hasta = D.dias[D.dias.length - 1] || ''; }
   } catch (err) { V = null; }
@@ -5403,7 +5411,7 @@ window.ppLectura = async function(el, filas, op){
     <div class="panel flush scroll"><table class="exec fd-t pps-t"><thead><tr><th>Persona</th><th class="num">%</th><th class="num">Meta</th>${V ? '<th class="num">Venta</th><th class="num">Avance</th>' : ''}</tr></thead><tbody>
     ${G.map(x => `<tr><td>${e(nom(x.p))}<span class="sub">${e(ppCar(x.c))}</span></td><td class="num" data-l="%">${String(x.pc).replace('.', ',')}%</td><td class="num" data-l="Meta">${usd.format(x.meta)}</td>${V ? `<td class="num" data-l="Venta">${usd.format(V[x.p] || 0)}</td><td class="num" data-l="Avance"><b>${av(V[x.p] || 0, x.meta)}</b></td>` : ''}</tr>`).join('')}
     <tr class="fl-tot"><td>Total ${e(T)}</td><td class="num" data-l="%">${String(Math.round(G.reduce((a, x) => a + x.pc, 0) * 100) / 100).replace('.', ',')}%</td><td class="num" data-l="Meta">${usd.format(tot)}</td>${V ? `<td class="num" data-l="Venta">${usd.format(totV)}</td><td class="num" data-l="Avance"><b>${av(totV, tot)}</b></td>` : ''}</tr></tbody></table></div>
-    ${V && hd ? `<p class="hint" style="margin-top:6px">Venta al ${hd.getDate()} de ${MESES[hd.getMonth()]}${ritmo != null ? '; en verde quien va sobre el ritmo del mes (' + pct(ritmo) + ')' : ''}. La venta de cada persona es la que factura con su usuario del ERP; las ventas sin vendedor no se reparten.</p>` : ''}`;
+    ${V && hd ? `<p class="hint" style="margin-top:6px">Venta al ${hd.getDate()} de ${MESES[hd.getMonth()]}${ritmo != null ? '; en verde quien va sobre el ritmo del mes (' + pct(ritmo) + ')' : ''}. ${parcial ? 'Hoy va hasta la última lectura del POS. ' : ''}La venta es la de cada persona, sin importar en qué tienda la hizo; no incluye call center.</p>` : ''}`;
   el.querySelector('#ppsMes').onchange = ev => { PPS.m = ev.target.value; window.ppLectura(el, filas, op); };
   const s = el.querySelector('#ppsTi'); if (s) s.onchange = ev => { PPS.t = ev.target.value; window.ppLectura(el, filas, op); };
 };
