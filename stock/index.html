@@ -18,7 +18,9 @@ html,body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,Blink
 .brand span{font-size:11.5px;color:#ffffffcc;font-weight:600;border-left:1px solid #fff4;padding-left:8px;line-height:1.15}
 .brand select{margin-left:auto;background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:4px 10px;font:600 12.5px inherit;font-family:inherit;max-width:44%}
 .brand select option{color:#000}
-.sbar{display:flex;gap:8px;margin-top:8px}
+.sbar{display:flex;gap:8px;margin-top:8px;position:relative}
+.ac{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;color:#111;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:60;overflow:hidden;display:none}.ac.on{display:block}
+.ac button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-top:1px solid #eee;padding:11px 14px;font:inherit;font-size:15px;color:inherit;cursor:pointer}.ac button:first-child{border-top:0}.ac button.sel,.ac button:hover{background:#eef6fc}.ac b{white-space:nowrap}.ac span{color:#666;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #q{flex:1;min-width:0;background:#fff;border:1px solid #fff;color:var(--fg);border-radius:14px;padding:11px 14px;font-size:17px;outline:none;font-family:inherit}
 #q::placeholder{color:var(--mut)}
 #q:focus{box-shadow:0 0 0 3px #ffffff66}
@@ -197,7 +199,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7cc
 <div class="app">
  <div class="top">
   <div class="brand"><img src="logo.png" alt=""><b>Steren</b><span>Stock en<br>tiendas</span><select id="mi" aria-label="Mi tienda"></select></div>
-  <div class="sbar"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="¿Qué busca el cliente?">
+  <div class="sbar"><input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="¿Qué busca el cliente?"><div class="ac" id="ac" role="listbox"></div>
   <button class="scanb" id="camb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8"/></svg>Escanear</button></div>
   <div class="upd" id="upd"></div>
  </div>
@@ -435,8 +437,31 @@ function pintar(){enRepo=false;cur=null;fab.classList.remove("on");
  const vm=$("#vmas");if(vm)vm.onclick=()=>{ver+=40;filt()};gloBind();
  bind()}
 let tm;
-q.addEventListener("input",()=>{clearTimeout(tm);if(!D.length)return;tm=setTimeout(()=>find(q.value,false),150)});
-q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);find(q.value,true)}});
+/* ac1: mientras escribe, se le completa (códigos que empiezan así o la palabra que está escribiendo) */
+const acEl=$("#ac");let acL=[],acI=-1,acVoc=null;
+function acVocab(){if(acVoc)return acVoc;const m=new Map();
+ for(const p of D){const t=new Set(gloN(p[1]+" "+(p[O+14]||"")).split(/[^A-Z0-9ÑÁÉÍÓÚ]+/).filter(w=>w.length>3&&!/\d/.test(w)));t.forEach(w=>m.set(w,(m.get(w)||0)+1))}
+ acVoc=[...m].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]);return acVoc}
+function acArmar(raw){const s=raw.trim();acL=[];acI=-1;
+ if(s.length>=2){const cq=Buscador.compacto(s),cod=!/\s/.test(s)&&/\d|-/.test(s)&&cq.length>=2;
+  if(cod){const v=[];for(const p of D){const c=Buscador.compacto(p[0]);if(c!==cq&&c.startsWith(cq))v.push(p)}
+   v.sort((a,b)=>(sum(ALL,b)>0)-(sum(ALL,a)>0)||(+!!b[6])-(+!!a[6])||sum(ALL,b)-sum(ALL,a)||a[0].localeCompare(b[0]));
+   acL=v.slice(0,6).map(p=>({t:p[0],d:p[1],c:1}))}
+  else{const ws=s.split(/\s+/),u=gloN(ws.pop());if(u.length>=2&&!/\d/.test(u)){const pre=ws.join(" ");
+   const ya=new Set();acL=acVocab().filter(x=>{const w=x[0],r1=w.replace(/S$/,""),r2=w.replace(/ES$/,"");if(!w.startsWith(u)||w===u||ya.has(w)||ya.has(r1)||ya.has(r2))return false;ya.add(w);return true}).slice(0,5).map(x=>({t:(pre?pre+" ":"")+x[0].toLowerCase(),d:""}))}}}
+ acEl.innerHTML=acL.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.t)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</button>`).join("");
+ acEl.classList.toggle("on",acL.length>0&&document.activeElement===q);
+ acEl.querySelectorAll("button").forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>acUsar(+b.dataset.i)})}
+function acCerrar(){acEl.classList.remove("on");acI=-1}
+function acUsar(i){const x=acL[i];if(!x)return;clearTimeout(tm);acCerrar();if(x.c){q.value=x.t;find(x.t,true)}else{q.value=x.t+" ";find(x.t,false);q.focus();acArmar(q.value)}}
+function acMarcar(){acEl.querySelectorAll("button").forEach((b,k)=>b.classList.toggle("sel",k===acI))}
+q.addEventListener("input",()=>{clearTimeout(tm);if(!D.length)return;acArmar(q.value);tm=setTimeout(()=>find(q.value,false),150)});
+q.addEventListener("blur",()=>setTimeout(acCerrar,120));
+q.addEventListener("keydown",e=>{const on=acEl.classList.contains("on");
+ if(on&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();acI=(acI+(e.key==="ArrowDown"?1:acL.length-1)+(acI<0&&e.key==="ArrowUp"?1:0))%acL.length;acMarcar();return}
+ if(on&&e.key==="Tab"&&acL.length){e.preventDefault();acUsar(acI<0?0:acI);return}
+ if(e.key==="Escape"){acCerrar();return}
+ if(e.key==="Enter"){e.preventDefault();clearTimeout(tm);if(on&&acI>=0){acUsar(acI);return}acCerrar();find(q.value,true)}});
 q.addEventListener("focus",()=>q.select());
 // La pistola o el teclado escriben siempre en el buscador, aunque no esté seleccionado
 const PC=matchMedia("(min-width:900px) and (hover:hover)").matches;
