@@ -190,7 +190,7 @@ let TIENDA = {nombre: '', presupuesto: 0, mes: 0, ayer: 0};
 const COLORES = ['#0078be', '#7b4bc4', '#d0477a', '#1a8f7a', '#e07b16', '#3d5a80'];
 let ALIAS = {};   // nombre corto → cómo le gusta que le digan (pestaña privada "Alias")
 const ver = n => ALIAS[n] || n;
-let EQUIPO = [], YO = null, SUELDO = {fijo: 0, pct: 0}, DIARIO = [], CORTE = '', CIERRE = null;   // CIERRE = mes cerrado (POS), pestaña privada "Comisión mes"
+let EQUIPO = [], YO = null, SUELDO = {fijo: 0, pct: 0}, DIARIO = [], CORTE = '', CIERRE = null, HIST = [];   // CIERRE = mes cerrado (POS), pestaña privada "Comisión mes"
 const slug = n => String(n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
 const iniciales = n => n.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 const colorDe = id => COLORES[Math.max(EQUIPO.findIndex(p => p.id === id), 0) % COLORES.length];
@@ -392,6 +392,11 @@ function renderMeta(){
     '<div class="tiny muted" style="margin-top:6px">Tu comisión es el ' + pctTxt + ' de la venta de la tienda sin call center. Es referencial: el valor final se calcula al cierre del mes con el POS. Tu sueldo fijo va aparte.</div></div>';
   else h += '<div class="card"><h3>Movimientos</h3>' + (D.length ? D.slice().reverse().slice(0, 10).map((x, i) => '<div class="fila" style="padding:8px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '"><div><b class="small">' + fCorta(x.fecha) + '</b><div class="tiny muted">Vendiste ' + usd0(x.venta) + '</div></div>' + (SUELDO.pct ? '<b style="color:var(--ok)">+' + usd2(x.venta * SUELDO.pct) + '</b>' : '') + '</div>').join('') : '<div class="vacio">Tu primer día de venta aparece aquí mañana.</div>') +
     '<div class="tiny muted" style="margin-top:6px">Incluye lo vendido hoy, que se actualiza cada hora. Es referencial: el valor final se calcula al cierre del mes con el POS. Tu sueldo fijo va aparte.</div></div>';
+  /* 3b. HISTORIAL: comisiones ya pagadas (gcc1) */
+  if (HIST.length) h += '<div class="card"><h3>📜 Mis comisiones pagadas</h3>' + HIST.map((x, i) => {
+      const mN = MESES[Number(x.mes.slice(5, 7)) - 1], fp = x.pago ? new Date(x.pago + 'T12:00:00').toLocaleDateString('es-EC', {day: 'numeric', month: 'short'}) : '';
+      return '<div class="fila" style="padding:8px 0;border-top:' + (i ? '1px solid var(--line)' : '0') + '"><div><b class="small">' + mN.charAt(0).toUpperCase() + mN.slice(1) + ' ' + x.mes.slice(0, 4) + '</b><div class="tiny muted">' + (GER ? 'Venta de la tienda ' : 'Vendiste ') + usd0(x.venta) + (x.pct ? ' · ' + (x.pct * 100).toFixed(2).replace('.', ',') + '%' : '') + (fp ? ' · pagada el ' + fp : '') + '</div></div><b style="color:var(--ok)">' + usd2(x.comision) + '</b></div>';
+    }).join('') + '<div class="tiny muted" style="margin-top:6px">Lo que se te pagó en el rol de cada mes, sin el sueldo fijo.</div></div>';
   /* 4. ¿QUÉ TE MOTIVA? + frase del día */
   h += '<div class="card"><h3 style="margin-bottom:4px">¿Para qué es tu meta?</h3><div class="tiny muted">Así te damos frases a tu medida.</div><div class="btns">' +
     MOTIVOS.map(([k, l]) => '<button class="btn" data-mot="' + k + '" style="' + (E.motivo === k ? 'background:#eaf4fb;border-color:var(--brand);color:var(--brand)' : '') + '">' + l + '</button>').join('') + '</div></div>';
@@ -1278,7 +1283,7 @@ function aplicar(d){
   PFJ = d.pf || null;   /* pf2 */
   UNI.d = d.uni || null;
   ALIAS = d.alias || {};
-  CIERRE = d.cierre || null;
+  CIERRE = d.cierre || null; HIST = Array.isArray(d.hist) ? d.hist : [];   /* gcc1 historial de comisiones pagadas */
   // sin meta repartida todavía: se usa la meta mínima del esquema (venta base) para que el anillo tenga referencia
   EQUIPO.forEach(p => { if (!p.meta) p.meta = Math.max(p.mes, 1); });
 }
