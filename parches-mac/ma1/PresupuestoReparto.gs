@@ -106,14 +106,14 @@ function rpActividad_(tienda, mes, yo) {
 
 /**
  * Meta de cada asesor frente a lo que lleva: califica el punto C10 de la supervisión (ma1).
- * Avance = venta ÷ lo que debería llevar a esta altura del mes. Regla de Diego (31-dic-2026): 2 = 100 % o más · 1 = 90 a 99 % · 0 = menos de 90 %.
+ * Avance = venta ÷ lo que debería llevar a esta altura del mes, solo con días cerrados (el día en curso no cuenta). Regla de Diego (31-dic-2026): 2 = 100 % o más · 1 = 90 a 99 % · 0 = menos de 90 %.
  * Cada persona tiene su nota y la del punto es el promedio del equipo, redondeado. No cuentan quienes tienen 0 % ni quienes llevan menos de 15 días;
  * persona sin meta asignada = 0. Mes sin repartir = 0 desde el día 6 (hasta el 5 se califica a mano, igual que sin ventas del mes).
  */
 function apiMetaAsesores(token) {
   const tienda = exigirTienda_(token).nombre, mes = hoy_().slice(0, 7), meta = rpPresupuesto_(tienda, mes), eq = rpEquipo_(tienda), V = {}, F = {};
   let hasta = '';
-  asFilas_(AS.VENTAS).forEach(r => { const f = asIso_(r[0]); if (f.slice(0, 7) !== mes) return; if (f > hasta) hasta = f; const q = rpKey_(r[2]); V[q] = (V[q] || 0) + asNum_(r[4]); });
+  asFilas_(AS.VENTAS).forEach(r => { const f = asIso_(r[0]); if (f.slice(0, 7) !== mes || f >= hoy_()) return; if (f > hasta) hasta = f; const q = rpKey_(r[2]); V[q] = (V[q] || 0) + asNum_(r[4]); });
   rpFilas_(tienda).filter(x => x.mes === mes).forEach(x => F[rpKey_(x.p)] = x.pct);
   const ing = {}; const pe = ss_().getSheetByName('Personal');
   if (pe) filas_(pe).forEach(r => { if (r[5]) ing[rpKey_(r[0])] = r[5] instanceof Date ? Utilities.formatDate(r[5], TZ, 'yyyy-MM-dd') : asIso_(r[5]); });
