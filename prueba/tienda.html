@@ -475,6 +475,18 @@ input[type=tel],input[type=email]{width:100%;border:1px solid var(--line);border
 /* uni1: informe Universidad Steren */
 .uni-t{overflow-x:auto;-webkit-overflow-scrolling:touch}.uni-t table{width:100%;border-collapse:collapse;font-size:13px}.uni-t th{text-align:left;font-weight:600;opacity:.7;padding:6px 6px;border-bottom:1px solid rgba(127,127,127,.3);white-space:nowrap}.uni-t td{padding:7px 6px;border-bottom:1px solid rgba(127,127,127,.18);vertical-align:top}.uni-t td.n{white-space:nowrap}.uni-e{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.uni-e.r{background:#fde9e7;color:#c0352b}.uni-e.a{background:#fff3e0;color:#b25c00}.uni-e.o{background:#e5f5ec;color:#1a7f4b}.uni-res{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.uni-s{font-size:12px;opacity:.7}
 /* pp1 */ .pprev{font-size:12px;color:var(--warn);margin:4px 0 2px}.pprev.venc{color:var(--bad)}.pprev.mini{margin:0;white-space:nowrap;font-size:11px}
+/* rp1 */
+.rp-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rp-n{min-width:0;flex:1}.rp-n b{display:block}.rp-n small{color:var(--muted);font-size:12px}.rp-d{display:block;font-weight:600;color:var(--brand);font-size:14px;font-variant-numeric:tabular-nums}
+.rp-f.falta .rp-d{color:var(--warn)}
+.rp-c{display:flex;align-items:center;gap:4px;flex:none}.rp-c button{width:44px;height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-size:20px;line-height:1;cursor:pointer}
+.rp-c input{width:62px;height:44px;text-align:center;font-size:17px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0}.rp-f.falta input{border-color:var(--warn)}
+.rp-v{text-align:right;font-weight:700}.rp-v small{display:block;font-weight:400;color:var(--muted)}
+.rp-q{display:flex;gap:6px}.rp-q button{flex:1;min-height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;cursor:pointer}.rp-q button.on{border-color:var(--brand);background:var(--brand-soft)}
+#rpIg{padding:12px 0;min-height:44px}
+.rp-pie{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:#fff;margin:6px -16px 0;padding:10px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.rp-b{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.rp-b i{display:block;height:100%;background:var(--warn);transition:width .15s}.rp-b.ok i{background:var(--ok)}.rp-b.mal i{background:var(--bad)}
+.rp-t{margin:6px 0 10px;font-size:14px}
 </style>
 <style>
 :root{--tem-head:var(--brand);--tem-ink:#fff;--tem-2:rgba(255,255,255,.8);--tem-chip:rgba(255,255,255,.18)}
@@ -2120,15 +2132,17 @@ const FDS_LOC = {'Mall Sol': '2TMSOL', 'Samborondón': '2TSAMB', 'Urdesa': '2TUR
 const FDS = {fd: false, pp: false, ppF: null};
 function fdsHtml(){
   return '<details class="fdw" id="fdsDet"><summary>Explorar ventas: por día, asesor, familia y producto</summary><div id="fdBody"></div></details>' +
-    '<details class="fdw" id="ppsDet"><summary>Presupuesto por persona de ' + esc(S.data.tienda) + '</summary><div id="ppBody"></div></details>';
+    '<details class="fdw" id="ppsDet"><summary>Presupuesto por persona de ' + esc(S.data.tienda) + '</summary><div id="rpLin"></div><div id="ppBody"></div></details>';
 }
 function fdsPP(){
+  rpCargar().then(d => { const x = document.getElementById('rpLin'); if (x) x.innerHTML = d.editable ? '<button class="btn primary" data-rp style="margin:8px 0">' + (d.completo ? 'Cambiar el reparto de ' : 'Repartir la meta de ') + rpMesTxt(d.mes) + '</button>' : ''; }, () => {});   // rp1
   const el = document.getElementById('ppBody'); if (!el) return;
   if (FDS.ppF) return ppLectura(el, FDS.ppF, {fija: S.data.tienda});
   el.innerHTML = '<div class="skeleton">Cargando…</div>';
   api('apiPPTienda').then(f => { FDS.ppF = f; fdsPP(); }, err => { el.innerHTML = '<div class="hint">No se pudo leer el presupuesto (' + esc((err && err.message) || err) + ').</div>'; });
 }
 function fdsMontar(){
+  rpRevisar();   // rp1
   const a = document.getElementById('fdsDet'), b = document.getElementById('ppsDet'); if (!a || !b) return;
   if (FDS_LOC[S.data.tienda]) window.FD_HOST.fijo = {loc: FDS_LOC[S.data.tienda]};
   a.open = FDS.fd; b.open = FDS.pp;
@@ -2137,6 +2151,74 @@ function fdsMontar(){
   if (!window.fdAbrir || !window.ppLectura) return setTimeout(fdsMontar, 300);   // el bloque fds1 va al final de la página
   if (FDS.fd) fdAbrir(); if (FDS.pp) fdsPP();
 }
+/* rp1: el gerente reparte la meta del mes entre su personal (Diego 31-dic-2026; PresupuestoReparto.gs) */
+const RP = {d: null, prom: null, pct: {}, quien: ''};
+const rpMesTxt = m => ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+m.slice(5) - 1];
+const rpUsd = n => '$' + Math.round(n || 0).toLocaleString('es-EC');
+const rpPc = n => String(Math.round(n * 100) / 100).replace('.', ',') + ' %';
+function rpCargar(f){ if (RP.d && !f) return Promise.resolve(RP.d); if (!RP.prom) RP.prom = api('apiRepartoTienda').then(d => { RP.d = d; RP.prom = null; return d; }, e => { RP.prom = null; throw e; }); return RP.prom; }
+/* aviso para el Inicio: alguien nuevo sin meta, alguien que se fue o el mes sin repartir. null = nada que hacer */
+function rpAviso(){
+  const d = RP.d; if (!d || d.completo || !d.editable) return null;
+  const mes = rpMesTxt(d.mes), lista = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L[0];
+  if (!d.repartido) return (S.data.actividades || []).some(a => a.id === 'PP' && !a.hecho) ? null :
+    {ic: '🎯', k: 'Meta de ' + mes, t: 'Falta repartir la meta entre tu equipo', d: rpUsd(d.meta) + ' por repartir. Toma dos minutos.', b: 'Repartir'};
+  if (d.faltan.length) return {ic: '👋', k: 'Persona nueva en la tienda', t: 'Falta la meta de ' + lista(d.faltan), d: 'Asígnale una parte de la meta de ' + mes + ' o déjala en 0.', b: 'Asignar meta'};
+  if (d.fuera.length) return {ic: '🎯', k: 'Meta de ' + mes, t: lista(d.fuera.map(x => x.n)) + (d.fuera.length > 1 ? ' ya no están' : ' ya no está') + ' en la tienda', d: 'Reparte su ' + rpPc(d.fuera.reduce((s, x) => s + x.pct, 0)) + ' entre el resto del equipo.', b: 'Repartir'};
+  return {ic: '🎯', k: 'Meta de ' + mes, t: 'El reparto no suma 100 %', d: 'Revísalo y vuelve a enviarlo.', b: 'Revisar'};
+}
+function rpToca(linea){ const a = rpAviso(); return a ? linea(a.ic + ' ' + esc(a.t), esc(a.d), 'var(--warn)', '<button class="btn primary" data-rp>' + a.b + '</button>') : ''; }
+/* al abrir la página: se consulta una vez y, si hay algo que hacer, se vuelve a pintar el Inicio */
+function rpRevisar(){
+  if (RP.visto || !S.data) return; RP.visto = true;
+  rpCargar().then(() => { const f = document.getElementById('tkFeed'), v = document.getElementById('tkVentas');
+    if (rpAviso() && S.vista === 'inicio' && !$('#modal').innerHTML && (!f || f.scrollTop < 40) && (!v || v.hidden)) renderInicio(); }, () => {});
+}
+async function rpAbrir(){
+  openModal('<div class="skeleton">Cargando…</div>');
+  let d; try { d = await rpCargar(true); } catch (e) { openModal('<h3>Meta del equipo</h3><p class="small muted">No se pudo cargar: ' + esc(e.message || e) + '</p><div class="row"><button class="btn grow" id="rpNo">Cerrar</button></div>'); $('#rpNo').onclick = closeModal; return; }
+  const mes = rpMesTxt(d.mes), J = d.equipo.filter(g => /gerente/i.test(g.cargo)), jefes = J.length ? J : d.equipo;
+  if (!d.meta || !d.equipo.length) { openModal('<h3>Meta de ' + mes + '</h3><p class="small muted">' + (d.meta ? 'No hay personal activo registrado en la tienda.' : 'Todavía no está cargado el presupuesto de ' + mes + '. Vuelve a entrar más tarde.') + '</p><div class="row"><button class="btn grow" id="rpNo">Cerrar</button></div>'); $('#rpNo').onclick = closeModal; return; }
+  if (!d.editable) { openModal('<h3>Meta de ' + mes + ': ' + rpUsd(d.meta) + '</h3><p class="small muted">Ya está repartida al 100 %. Si necesitas un cambio, pídeselo a Diego Revelo.</p>' +
+      d.equipo.map(g => '<div class="rp-f"><div class="rp-n"><b>' + esc(g.n) + '</b></div><div class="rp-v">' + rpPc(g.pct) + '<small>' + rpUsd(d.meta * g.pct / 100) + '</small></div></div>').join('') + '<div class="row" style="margin-top:12px"><button class="btn grow" id="rpNo">Cerrar</button></div>'); $('#rpNo').onclick = closeModal; return; }
+  RP.pct = {}; d.equipo.forEach((g, i) => RP.pct[i] = g.pct != null ? g.pct : d.repartido ? null : g.antes);
+  RP.quien = jefes.length === 1 ? jefes[0].n : jefes.some(g => g.n === RP.quien) ? RP.quien : '';
+  const nota = d.repartido ? (d.fuera.length ? '<b>' + esc(d.fuera.map(x => x.n + ' (' + rpPc(x.pct) + ')').join(', ')) + '</b> ya no está en la tienda: reparte su parte. ' : '') + (d.faltan.length ? 'Falta la meta de <b>' + esc(d.faltan.join(', ')) + '</b>.' : '')
+    : d.mesAntes ? 'Empieza con los porcentajes de ' + rpMesTxt(d.mesAntes) + '. Cámbialos si hace falta.' : 'Pon qué parte de la meta le toca a cada persona.';
+  openModal('<div class="rp"><h3>Meta de ' + mes + ': ' + rpUsd(d.meta) + '</h3><p class="small muted" style="margin:0 0 6px">' + nota + ' Quien no participa va en 0.</p>' +
+    d.equipo.map((g, i) => '<div class="rp-f" data-rpf="' + i + '"><div class="rp-n"><b>' + esc(g.n) + '</b><small>' + esc(g.cargo.charAt(0).toUpperCase() + g.cargo.slice(1).toLowerCase()) + '</small><span class="rp-d"></span></div>' +
+      '<div class="rp-c"><button type="button" data-rpm="-1" aria-label="Bajar a ' + esc(g.n) + '">−</button><input inputmode="decimal" autocomplete="off" aria-label="Porcentaje de ' + esc(g.n) + '" placeholder="?"><button type="button" data-rpm="1" aria-label="Subir a ' + esc(g.n) + '">+</button></div></div>').join('') +
+    '<button type="button" class="link" id="rpIg">Repartir en partes iguales</button>' +
+    (jefes.length > 1 ? '<label class="f">¿Quién reparte?</label><div class="rp-q">' + jefes.map(g => '<button type="button" data-rpq="' + esc(g.n) + '"' + (g.n === RP.quien ? ' class="on"' : '') + '>' + esc(g.n) + '</button>').join('') + '</div>' : '') +
+    '<div class="rp-pie"><div class="rp-b"><i></i></div><div class="rp-t" aria-live="polite"></div><div class="row"><button class="btn ghost" id="rpNo">Cancelar</button><button class="btn ok grow" id="rpSi" disabled></button></div></div></div>');
+  const F = [...document.querySelectorAll('[data-rpf]')], si = $('#rpSi'), lee = s => { s = String(s).replace('%', '').replace(',', '.').trim(); if (s === '') return null; const n = Number(s); return isNaN(n) ? null : Math.min(100, Math.max(0, Math.round(n * 100) / 100)); };
+  const pinta = salvo => {
+    let t = 0, vac = [];
+    F.forEach((f, i) => { const v = RP.pct[i], inp = f.querySelector('input'); if (v == null) vac.push(d.equipo[i].n); t += v || 0;
+      if (i !== salvo) inp.value = v == null ? '' : String(v).replace('.', ','); f.classList.toggle('falta', v == null); f.querySelector('.rp-d').textContent = v == null ? 'Falta poner su %' : rpUsd(d.meta * v / 100); });
+    t = Math.round(t * 100) / 100; const dif = Math.round((100 - t) * 100) / 100, ok = Math.abs(dif) < 0.011;
+    const b = document.querySelector('.rp-b'); b.className = 'rp-b' + (ok ? ' ok' : dif < 0 ? ' mal' : ''); b.firstChild.style.width = Math.min(100, t) + '%';
+    document.querySelector('.rp-t').innerHTML = ok ? '<b>100 % repartido</b>' : dif > 0 ? 'Vas en ' + rpPc(t) + '. <b>Falta ' + rpPc(dif) + '</b> (' + rpUsd(d.meta * dif / 100) + ')' : 'Vas en ' + rpPc(t) + '. <b>Te pasaste ' + rpPc(-dif) + '</b> (' + rpUsd(-d.meta * dif / 100) + ')';
+    si.disabled = !ok || vac.length > 0 || !RP.quien;
+    si.textContent = vac.length ? 'Falta ' + vac[0].split(' ')[0] : !ok ? 'Debe sumar 100 %' : !RP.quien ? 'Elige quién reparte' : 'Guardar reparto';
+  };
+  F.forEach((f, i) => { const inp = f.querySelector('input');
+    inp.oninput = () => { RP.pct[i] = lee(inp.value); pinta(i); }; inp.onblur = () => pinta(); inp.onfocus = () => inp.select();
+    f.querySelectorAll('[data-rpm]').forEach(b => b.onclick = () => { RP.pct[i] = Math.min(100, Math.max(0, Math.round(((RP.pct[i] || 0) + +b.dataset.rpm) * 100) / 100)); pinta(); }); });
+  $('#rpIg').onclick = () => { const n = F.length, base = Math.floor(100 / n); F.forEach((f, i) => RP.pct[i] = base + (i >= n - (100 - base * n) ? 1 : 0)); pinta(); };   // el sobrante va a los últimos (asesores), no al gerente
+  document.querySelectorAll('[data-rpq]').forEach(b => b.onclick = () => { RP.quien = b.dataset.rpq; document.querySelectorAll('[data-rpq]').forEach(x => x.classList.toggle('on', x === b)); pinta(); });
+  $('#rpNo').onclick = closeModal;
+  si.onclick = async () => {
+    si.disabled = true; si.textContent = 'Guardando…';
+    try {
+      RP.d = await api('apiRepartoGuardar', d.mes, RP.quien, d.equipo.map((g, i) => ({p: g.p, pct: RP.pct[i]})));
+      (S.data.actividades || []).forEach(a => { if (a.id === 'PP' && !a.hecho && a.periodo < d.mes) a.hecho = {persona: RP.quien, fecha: S.data.hoy}; });
+      FDS.ppF = null; closeModal(); toast('Listo: la meta de ' + mes + ' quedó repartida. Cada persona ya ve la suya.', 4000); render();
+    } catch (e) { toast(e.message || 'No se pudo guardar. Revisa tu internet.', 5000); pinta(); }
+  };
+  pinta();
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-rp]')) rpAbrir(); });
 /* ---------- ACTIVIDADES DEL MES (actividades-mes): caja chica y otras, Actividades.gs ---------- */
 const diasHasta = i => Math.round((new Date(i + 'T12:00:00') - new Date(S.data.hoy + 'T12:00:00')) / 864e5);
 function actToca(linea){
@@ -2144,7 +2226,7 @@ function actToca(linea){
     const d = diasHasta(a.vence);
     const det = d < 0 ? 'Vencido el ' + fechaCorta(a.vence) : d === 0 ? 'Vence hoy' : 'Entregar hasta el ' + fechaCorta(a.vence) + ' · faltan ' + d + ' día' + (d === 1 ? '' : 's');
     return linea(esc(a.titulo), det, d <= 0 ? 'var(--bad)' : d <= 5 ? 'var(--warn)' : 'var(--muted)',
-      '<button class="btn primary" data-actv="' + esc(a.id + '|' + a.periodo) + '">Ya entregué</button>');
+      a.id === 'PP' ? '<button class="btn primary" data-rp>Repartir</button>' : '<button class="btn primary" data-actv="' + esc(a.id + '|' + a.periodo) + '">Ya entregué</button>');
   }).join('');
 }
 function modalActividad(a){
@@ -2355,7 +2437,7 @@ function renderInicio(){
     linea('Autosupervisión de la semana', auto ? 'Hecha el ' + fechaCorta(auto.fecha) + ' · ' + pct(auto.total) : 'Todavía no se hace',
       auto ? 'var(--muted)' : 'var(--warn)', auto ? '' : '<button class="btn primary" data-ir="sup">Hacer</button>') +
     (D.inventario ? linea('Muestreo Top 50', esc(invTexto(D.inventario)), D.inventario.fase && D.inventario.fase !== 'Enviado' ? 'var(--warn)' : 'var(--muted)', '<button class="btn" data-ir="inv">Ver</button>') : '') +
-    actToca(linea) + /* pch3 apagado: perToca(linea) + */ vfToca(linea) + polToca(linea) + guiaToca(linea) + linea('⏰ Timbradas y $ por hora', '<span id="tmDet">Revisando…</span>', 'var(--muted)', '<button class="btn" id="tmVer">Ver</button>') + linea('Universidad Steren del equipo', '<span id="uniDet">Avance de cada persona</span>', 'var(--muted)', '<button class="btn" id="uniVer">Ver</button>') + linea('📋 Proformas del equipo', '<span id="pfDet">Seguimiento de cada asesor</span>', 'var(--muted)', '<button class="btn" id="pfVer">Ver</button>') + '<details' + (primera ? ' open' : '') + '><summary>¿Cómo funciona?</summary><ol class="pasos">' +
+    rpToca(linea) + actToca(linea) + /* pch3 apagado: perToca(linea) + */ vfToca(linea) + polToca(linea) + guiaToca(linea) + linea('⏰ Timbradas y $ por hora', '<span id="tmDet">Revisando…</span>', 'var(--muted)', '<button class="btn" id="tmVer">Ver</button>') + linea('Universidad Steren del equipo', '<span id="uniDet">Avance de cada persona</span>', 'var(--muted)', '<button class="btn" id="uniVer">Ver</button>') + linea('📋 Proformas del equipo', '<span id="pfDet">Seguimiento de cada asesor</span>', 'var(--muted)', '<button class="btn" id="pfVer">Ver</button>') + '<details' + (primera ? ' open' : '') + '><summary>¿Cómo funciona?</summary><ol class="pasos">' +
       '<li>Cada persona lee los anuncios y confirma con su nombre.</li>' +
       '<li>En <b>Pendientes</b>, corrige lo que encontró el supervisor y envíalo con foto.</li>' +
       '<li>En <b>Inventario</b>, haz el Muestreo Top 50 con el teléfono y anota en la lista de espera lo que un cliente pide y no tenemos.</li>' +
@@ -2969,6 +3051,51 @@ function gc7Auto(p){
   }
   guardarBorrador(); actualizarFooter(); return true;
 }
+/* ma1 */ /* ---------- punto C10: meta de cada asesor contra su avance (apiMetaAsesores, PresupuestoReparto.gs) ---------- */
+const MA = {d: null, cargando: false, error: ''};
+const MA_REGLA = 'Cada persona: 2 con 100 % o más · 1 de 90 a 99 % · 0 con menos de 90 %. La nota es el promedio del equipo';
+function maFijo(){ return !!(MA.d && MA.d.calif != null); }
+function maPlata(v){ return '$' + String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+function maBajos(){ return MA.d.equipo.filter(x => x.nota != null && x.nota < 2); }
+function maDato(){ const d = MA.d;
+  return d.repartido ? 'Avance contra la meta de cada uno al ' + gc7Fecha(d.hasta) + ': ' + d.equipo.filter(x => x.nota != null).map(x => x.n + ' ' + (x.va == null ? 'sin meta' : x.va + ' %')).join(', ') : 'La meta del mes no está repartida entre el equipo'; }
+function maHtml(p){
+  if (p.id !== 'C10' || !S.form) return '';
+  if (MA.d && maAuto(p)) setTimeout(() => pintarPunto(p), 0);
+  const caja = (t, h, mal) => '<div class="vbox' + (mal ? ' mal' : '') + '"><div class="ttl">' + t + '</div>' + h + '</div>', gris = t => '<div class="tiny muted">' + t + '</div>';
+  if (!MA.d) {
+    if (!MA.cargando && !MA.error) maCargar(p);
+    return caja('Meta de cada asesor', gris(MA.error ? esc(MA.error) + ' Califica a mano.' : 'Cargando…') + (MA.error ? '<button class="link" data-maretry>Reintentar</button>' : ''));
+  }
+  const d = MA.d;
+  if (!d.repartido) return caja('Meta de cada asesor', '<div>La meta del mes todavía no está repartida entre el equipo.' + (d.calif === '0' ? ' Calificado solo con 0.' : ' El gerente tiene hasta el día 5. Califica a mano.') + '</div>', true);
+  if (!d.hasta) return caja('Meta de cada asesor', gris('Todavía no hay ventas del mes en el reporte. Califica a mano.'));
+  const col = x => x.nota === 2 ? 'var(--ok,#1a7f4b)' : x.nota === 1 ? 'var(--warn,#b26a00)' : 'var(--bad,#c0352b)', td = 'padding:5px 0;text-align:right';
+  const filas = d.equipo.filter(x => x.pct !== 0).map(x => '<tr><td style="padding:5px 0">' + esc(x.n) + '</td><td style="' + td + '">' + (x.pct == null ? '–' : maPlata(x.meta)) + '</td><td style="' + td + '">' + maPlata(x.venta) + '</td><td style="' + td + ';font-weight:700' + (x.nota == null ? '' : ';color:' + col(x)) + '">' +
+    (x.nuevo ? 'Nuevo' : x.va == null ? 'Sin meta' : x.va + ' %') + '</td></tr>').join('');
+  return caja('Meta de cada asesor al ' + esc(gc7Fecha(d.hasta)), '<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr class="tiny muted"><td>Persona</td><td style="' + td + '">Meta</td><td style="' + td + '">Lleva</td><td style="' + td + '">Avance</td></tr>' + filas + '</table>' +
+    '<div class="tiny muted" style="margin-top:6px">' + (d.calif == null ? 'Califica a mano. ' : 'Calificado solo con ' + d.calif + ' (promedio ' + String(d.prom).replace('.', ',') + '). ') + esc(MA_REGLA) + '. El avance compara lo vendido con lo que debería llevar a esta fecha.</div>', d.calif !== '2');
+}
+async function maCargar(p){
+  MA.cargando = true;
+  try { MA.d = await api('apiMetaAsesores'); if (!MA.d) MA.error = 'No hay datos de esta tienda.'; } catch (e) { MA.error = 'No se pudo leer la meta por asesor: ' + e.message + '.'; }
+  MA.cargando = false; maAuto(p); pintarPunto(p);
+}
+function maAuto(p){
+  const F = S.form; if (!F || !maFijo()) return false;
+  const d = MA.d, c = d.calif, x = F.items[p.id] = F.items[p.id] || {};
+  if (x.calif === c && x.auto === c) return false;
+  const antes = x.calif; x.calif = c; x.auto = c; x.dato = maDato(); x.verDato = true; delete x.abierto;
+  if (antes == null) anotarTiempo(F, p.sec);
+  if (c === '2') { delete x.accion; delete x.responsable; delete x.fechaCompromiso; delete x.prioridad; if (/^Meta por asesor/.test(x.obs || '')) delete x.obs; }
+  else {
+    x.obs = 'Meta por asesor: ' + (d.repartido ? 'por debajo de su ritmo ' + maBajos().map(y => y.n + (y.va == null ? ' (sin meta)' : ' (' + y.va + ' %)')).join(', ') + '.' : 'el mes no está repartido entre el equipo.');
+    x.accion = x.accion || (d.repartido ? 'Revisar con cada persona atrasada su avance y acordar cuánto debe vender por día para llegar a su meta.' : 'Repartir la meta del mes entre el equipo en la página de la tienda.');
+    x.fechaCompromiso = x.fechaCompromiso || sumarDias(S.data.hoy, S.data.diasCompromiso);
+    x.responsable = x.responsable || F.gerente || ''; x.prioridad = c === '0' ? 'Alta' : 'Media';
+  }
+  guardarBorrador(); actualizarFooter(); return true;
+}
 /* ---------- punto E04: transferencias de la tienda en el ERP (TransferenciasE04.gs) ---------- */
 const TV = {d: null, cargando: false, error: ''};
 function trfE04Dato(){
@@ -3049,7 +3176,7 @@ function puntoHtml(p){
   return '<div class="card punto ' + g + '">' + '<div class="tk-sec">' + esc(p.sec + ') ' + sec6) + ' · ' + n6 + ' de ' + ptsF().length + '</div>' +
     '<div><span class="pid">' + esc(p.id) + '</span>' + esc(p.texto) + '</div>' +
     pprevHtml(p) + '<div class="tools"><button class="link" data-guia>Ver criterio</button>' + (!verObs ? '<button class="link" data-ver="verObs">+ Observación</button>' : '') + (!verDato ? '<button class="link" data-ver="verDato">+ Dato</button>' : '') + (it.calif === '2' || it.calif === 'N/A' ? '<button class="link" data-cerrar>Listo ▲</button>' : '') + '</div>' +
-    '<div class="guia">' + esc(p.criterio) + '</div>' + ventasHtml(p) + polVisitaHtml(p) + idcD04Html(p) + gc7Html(p) + trfE04Html(p) +
+    '<div class="guia">' + esc(p.criterio) + '</div>' + ventasHtml(p) + polVisitaHtml(p) + idcD04Html(p) + gc7Html(p) + maHtml(p) + trfE04Html(p) +
     '<div class="cal">' + [['2','c2','Cumple'],['1','c1','Parcial'],['0','c0','Incumple'],['N/A','cna','No aplica']].map(([v,c,l]) => '<button class="' + c + ' ' + (it.calif===v?'on':'') + '" data-c="' + v + '">' + v + '<small>' + l + '</small></button>').join('') + '</div>' +
     (verObs ? '<label class="f">Observación' + (pend ? ' (qué se encontró)' : '') + '</label><textarea data-i="obs" rows="2" placeholder="Qué se encontró">' + esc(it.obs||'') + '</textarea>' : '') +
     (verDato ? '<label class="f">Dato de apoyo' + (p.datoReq ? ' *' : '') + '</label><input type="text" data-i="dato" placeholder="' + (p.datoReq ? 'Obligatorio' : 'Opcional') + '" value="' + esc(it.dato||'') + '">' : '') +
@@ -3081,11 +3208,13 @@ function bindPunto(p, cont){
   idcD04Wire(p, el);
   const td = el.querySelector('[data-tdato]'); if (td) td.onclick = () => { it().dato = trfE04Dato(); it().verDato = true; guardarBorrador(); pintarPunto(p); actualizarFooter(); };
   const gr = el.querySelector('[data-gretry]'); if (gr) gr.onclick = () => { GC7.error = ''; pintarPunto(p); };
+  const mr = el.querySelector('[data-maretry]'); if (mr) mr.onclick = () => { MA.error = ''; pintarPunto(p); };
   const tr = el.querySelector('[data-tretry]'); if (tr) tr.onclick = () => { TV.error = ''; pintarPunto(p); };
   const vd = el.querySelector('[data-vdato]'); if (vd) vd.onclick = () => { const d = ventasDato(p); it().dato = d.dato; it().verDato = true; guardarBorrador(); pintarPunto(p); actualizarFooter(); };
   el.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { it()[b.dataset.ver] = true; pintarPunto(p); const f = cont.querySelector(b.dataset.ver === 'verObs' ? '[data-i=obs]' : '[data-i=dato]'); if (f) f.focus(); });
   const cerrar = el.querySelector('[data-cerrar]'); if (cerrar) cerrar.onclick = () => { delete it().abierto; pintarPunto(p); };
   el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+    if (p.id === 'C10' && maFijo() && b.dataset.c !== MA.d.calif) { toast('C10 se califica solo con el avance de cada asesor contra su meta.', 3500); return; }
     if (p.id === 'C07' && gc7Fijo() && b.dataset.c !== gc7Calif(GC7.d.pct)) { toast('C07 se califica solo con el % de garantías del mes (' + gc7Pct(GC7.d.pct) + ').', 3500); return; }
     const x = it(), antes = x.calif; x.calif = b.dataset.c; delete x.abierto;
     if (antes == null) anotarTiempo(F, p.sec);
@@ -3344,10 +3473,12 @@ setTimeout(() => { if (!S.data) $('#main').innerHTML = '<div class="empty">La co
       venc ? '<b style="color:#ffb4ae">' + venc + ' vencido' + (venc > 1 ? 's' : '') + '</b>. Corrígelos y envíalos con foto.' : 'Todos a tiempo. Corrígelos y envíalos con foto.', bt('Ver pendientes', 'data-ir="pend"')));
     /* 4. Autosupervisión de la semana */
     if (!auto) out.push(sl(2, '<div class="tk-pic">📋</div>', 'Esta semana', 'Falta la autosupervisión', 'Hazla una vez por semana: el teléfono te lleva punto por punto.', bt('Hacer ahora', 'data-ir="sup"')));
+    /* rp1: meta del equipo por repartir o persona nueva sin meta */
+    const rp = rpAviso(); if (rp) out.push(sl(3, '<div class="tk-pic">' + rp.ic + '</div>', esc(rp.k), esc(rp.t), esc(rp.d), bt(rp.b, 'data-rp')));
     /* 5. Actividades del mes (caja chica y otras) */
     (D.actividades || []).filter(a => !a.hecho).forEach(a => { const d = diasHasta(a.vence);
       out.push(sl(3, '<div class="tk-pic">🗓️</div>', 'Actividad del mes', esc(a.titulo), d < 0 ? '<b style="color:#ffb4ae">Vencida el ' + fechaCorta(a.vence) + '</b>' : d === 0 ? 'Vence hoy' : 'Entregar hasta el ' + fechaCorta(a.vence) + ' · faltan ' + d + ' día' + (d === 1 ? '' : 's'),
-        bt('Ya entregué', 'data-actv="' + esc(a.id + '|' + a.periodo) + '"'))); });
+        a.id === 'PP' ? bt('Repartir la meta', 'data-rp') : bt('Ya entregué', 'data-actv="' + esc(a.id + '|' + a.periodo) + '"'))); });
     /* 6. Políticas y guías por leer */
     const P = polPend(), Gu = guiaPend();
     if (P.length) out.push(sl(2, '<div class="tk-stack">' + P.slice(0, 3).map(p => '<div>' + esc(p.titulo) + '<small>' + (G.length ? (G.length - polFaltan(p).length) + ' de ' + G.length + ' la aprobaron' : '') + '</small></div>').join('') + '</div>',
@@ -3892,7 +4023,7 @@ async function fdPintar(){
 window.fdMes = mes; window.fdBin = bin; window.fdVenN = venN; window.fdListo = async () => { if (!FD.idx) await window.fdAbrir(); if (!FD.idx) throw new Error('no se pudo leer el detalle de ventas'); return FD; };
 
 /* pps1: Presupuesto por persona, SOLO CONSULTA (Diego 4-nov-2026: "para que solo consulten, no editen").
-   Lo reparte Diego en su panel (pestaña privada 'Presupuesto personas'); aquí se ve la meta de cada persona y cuánto lleva vendido
+   Lo reparte el gerente en su página o Diego en su panel (pestaña privada 'Presupuesto personas', rp1); aquí se ve la meta de cada persona y cuánto lleva vendido
    (vp1: hoja 'Ventas asesores', ERP más POS en los días sin vendedor). window.ppLectura(el, filas, {tiendas: [...], fija: 'Tienda'|null}) */
 const PPS = {m: '', t: ''};
 const ppOrd = c => /^GERENTE/.test(c) ? 0 : /^SUB ?GERENTE/.test(c) ? 1 : 2;
@@ -3903,7 +4034,7 @@ window.ppLectura = async function(el, filas, op){
   if (!el) return; op = op || {};
   const L = (filas || []).filter(r => /^\d{4}-\d{2}/.test(String(r[0] || '').replace(/^'/, ''))).map(r => ({m: String(r[0]).replace(/^'/, '').slice(0, 7), t: String(r[1] || '').trim(), p: String(r[2] || '').trim(),
     c: String(r[3] || '').trim().toUpperCase(), pc: ppNum(r[4]), meta: ppNum(r[5])})).filter(x => !op.fija || x.t === op.fija);
-  const cab = '<div class="sec-h"><h2>Presupuesto por persona</h2><span class="hint">Solo consulta. Lo reparte la gerencia; la venta es sin IVA y neta de notas de crédito.</span></div>';
+  const cab = '<div class="sec-h"><h2>Presupuesto por persona</h2><span class="hint">Lo reparte el gerente de cada tienda; la venta es sin IVA y neta de notas de crédito.</span></div>';
   if (!L.length) { el.innerHTML = cab + '<div class="panel empty">Todavía no hay presupuesto por persona' + (op.fija ? ' para ' + e(op.fija) : '') + '.</div>'; return; }
   const meses = [...new Set(L.map(x => x.m))].sort().reverse(), hoyM = new Date().toISOString().slice(0, 7);
   if (!meses.includes(PPS.m)) PPS.m = meses.includes(hoyM) ? hoyM : meses[0];
