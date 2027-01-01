@@ -320,6 +320,9 @@
   API.apiConsultoriaGuardar = function (p, nombre, clave, estado, nota) { panelOk(p); var s = quien(nombre); if (s.permiso !== 'Seguimiento') throw new Error('Tu acceso es de solo lectura.'); return {clave: clave, estado: estado, nota: nota, fecha: ahora(), por: s.nombre}; };
   API.apiGarC07 = function (tok) { tiendaDe(tok); return null; };   // C07 automático (#1195): en la prueba no hay % de garantías, se califica a mano
   API.apiStockCosto = function (p) { panelOk(p); return null; };   // sr4: el costo nunca va a la prueba pública
+  API.apiRepartoTienda = function (tok) { tiendaDe(tok); return {mes: new Date().toISOString().slice(0, 7), mesAntes: '', meta: 0, equipo: [], fuera: [], faltan: [], repartido: false, completo: false, editable: false, nota: ''}; };   // rp1: en la prueba no hay presupuesto para repartir
+  API.apiRepartoGuardar = function (tok) { tiendaDe(tok); throw new Error('En la prueba no se guarda el reparto.'); };
+  API.apiMetaAsesores = function (tok) { tiendaDe(tok); return null; };   // ma1: sin metas por asesor en la prueba
   API.apiUniPanel = function (p) { panelOk(p); return {fecha: '', total: 0, filas: []}; };   // Universidad Steren: en la prueba no hay lecturas de cursos
   API.apiUniTienda = function (tok) {   // c01u: datos de ejemplo, uno sin cuenta, uno con carreras a medias y uno sin entrar hace 20 días
     var t = tiendaDe(tok), g = gente(t), hoy = DB.isoDe(new Date());
