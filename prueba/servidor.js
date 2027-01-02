@@ -319,6 +319,9 @@
   API.apiConsultoriasPanel = function (p) { panelOk(p); return {tiendas: [{t:'Mall del Sol',g:'Gerente de prueba',op:79,im:98,visita:'24-nov'},{t:'Condado',g:'Gerente de prueba',op:90,im:98,visita:'1-dic'}], filas: CO_F, estados: ['Pendiente','En curso','Hecho']}; };   // co1
   API.apiConsultoriaGuardar = function (p, nombre, clave, estado, nota) { panelOk(p); var s = quien(nombre); if (s.permiso !== 'Seguimiento') throw new Error('Tu acceso es de solo lectura.'); return {clave: clave, estado: estado, nota: nota, fecha: ahora(), por: s.nombre}; };
   API.apiGarC07 = function (tok) { tiendaDe(tok); return null; };   // C07 automático (#1195): en la prueba no hay % de garantías, se califica a mano
+  API.apiSTD05 = function (tok) { tiendaDe(tok); var h = function (n) { return DB.isoDe(new Date(Date.now() - n * 864e5)); };   // st5: D05 automático, órdenes inventadas
+    return {tomado: h(0) + ' 07:19', viejo: false, ordenes: [{o: '9001', p: 'BOC-PRUEBA', de: 'Cliente', e: 'Finalizado x Entregar a Cliente · Guia de Remision', q: 'Llamar al cliente, entregar y registrar la entrega', desde: h(21), dias: 21},
+      {o: '9002', p: 'AUD-PRUEBA', de: 'Stock de tienda', e: 'Ingresado a Empresa · Ingreso', q: 'Enviar al servicio técnico y registrar la transferencia', desde: h(9), dias: 9}]}; };
   API.apiStockCosto = function (p) { panelOk(p); return null; };   // sr4: el costo nunca va a la prueba pública
   API.apiRepartoTienda = function (tok) { tiendaDe(tok); return {mes: new Date().toISOString().slice(0, 7), mesAntes: '', meta: 0, equipo: [], fuera: [], faltan: [], repartido: false, completo: false, editable: false, nota: ''}; };   // rp1: en la prueba no hay presupuesto para repartir
   API.apiRepartoGuardar = function (tok) { tiendaDe(tok); throw new Error('En la prueba no se guarda el reparto.'); };
